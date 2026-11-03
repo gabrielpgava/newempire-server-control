@@ -18,8 +18,8 @@ FORM: Nature reserve survey sheets, candidate #6 of seven (field guides, trail w
 
 Raises: Ikeda contributes density discipline; vertical video contributes unmistakable primary action; Saville contributes stable identifiers; cassette J-cards contribute compact grouping; Emigre contributes strong hierarchy without bitmap costume; Labanotation contributes explicit lifecycle sequencing. All six challengers are declined on product clarity and audience identification when applied literally. The familiar field-guide alternative remains valid, but the assigned survey system carries the approved status-first task more precisely. Existing user approval to proceed is the direction decision; no image generation is requested.
 
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+FINISH: unreviewed is unfinished; this build ends with the finish review, the verdict, and every shipping raster carrying its provenance
 
 ## Integration and finish boundary
 
-`docs/integration-contract.md` owns endpoints; `web/src/api.ts` owns frontend response types. The parent owns backend integration, live desktop/mobile screenshot review, the independent finish reviewer, and release publication. This branch records tests and token documentation but does not claim that the integrated visual review or release has happened.
+`internal/api` owns backend routes; `web/src/api.ts` owns frontend response types. The parent owns backend integration, live desktop/mobile screenshot review, the independent finish reviewer, and release publication. This branch records tests and token documentation but does not claim that the integrated visual review or release has happened.

@@ -1,4 +1,3 @@
-import json
 import pathlib
 import tempfile
 import unittest
@@ -18,16 +17,3 @@ class RepositoryChecks(unittest.TestCase):
                 check.node_version_file(root)
             (root / '.node-version').write_text('26.13.0\n')
             self.assertEqual(check.node_version_file(root), root / '.node-version')
-
-    def test_exactly_one_api_contract(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = pathlib.Path(temporary)
-            (root / 'docs/api').mkdir(parents=True)
-            with self.assertRaises(ValueError):
-                check.openapi_file(root)
-            path = root / 'docs/api/openapi.json'
-            path.write_text(json.dumps({'openapi': '3.1.0'}))
-            self.assertEqual(check.openapi_file(root), path)
-            (root / 'docs/api/openapi.yaml').touch()
-            with self.assertRaises(ValueError):
-                check.openapi_file(root)

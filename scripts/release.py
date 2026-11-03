@@ -255,8 +255,7 @@ def plan_release(args):
         'Minecraft sustained readiness, complete restart/online-backup/restore/firewall '
         'drills and official signed installation/update/rollback acceptance remain unverified. '
         'Publication alone does not prove that an update leaves a running Minecraft instance unchanged.\n\n'
-        f'Consult the [source-bound acceptance ledger](https://github.com/{REPOSITORY}/blob/{sha}/docs/acceptance.md) '
-        f'for recorded evidence and remaining gaps.\n\n{marker(sha)}')
+        f'{marker(sha)}')
     if args.live and result:
         existing = [row for row in github.releases() if row['tag_name'] == plan['tag']]
         if len(existing) > 1:

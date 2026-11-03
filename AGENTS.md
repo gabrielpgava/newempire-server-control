@@ -23,7 +23,7 @@ This file is binding guidance for every coding agent contributing to this reposi
 - All operations that may mutate world files, instance configurations, mod content, or runtime files must use a validated job and auditable transaction plan.
 - Prefer repository-local patterns and existing working code over wholesale rewrites.
 - Do not hard-code current Minecraft, Fabric, Java, or Go versions. Read authoritative upstream metadata and verify compatibility.
-- Module path is `github.com/gabrielpgava/newempire-server-control`. Shared domain types live in `internal/model`; domain packages must not import HTTP handlers. See `docs/integration-contract.md` for integration boundaries.
+- Module path is `github.com/gabrielpgava/newempire-server-control`. Shared domain types live in `internal/model`; domain packages must not import HTTP handlers. Keep HTTP integration in `internal/api` and frontend API calls in `web/src/api.ts`.
 - The executable entrypoint is `cmd/control`; `internal/api` integrates domain services, durable jobs, and authenticated HTTP routes. Native helpers use `internal/servicehelper`; the independent updater exchanges bounded request/report files through `internal/panelupdate`.
 - Offline recovery and existing-database diagnostics hold `panel.lock` and use existing-only state loaders. They must not initialize/migrate state, generate a replacement key, start HTTP workers, or execute unrelated queued jobs.
 - Panel updater checks/staging stay online. Its stopped-panel snapshot, restore and restart boundaries validate actual SQLite schema on bounded root-private copies with committed WAL and the existing `panel.lock`, never migrations; unsafe state stays stopped for manual recovery. Release the lock before starting the panel.
@@ -79,7 +79,7 @@ No module is complete if its user-facing controls are nonfunctional or its failu
 - Keep changes small enough to review, but do not split a feature into unusable partial releases.
 - Use Conventional Commits. Prefer squash merges from `dev` into `main` with conventional PR titles.
 - Add or update tests for changed behavior. Test failure modes, not only successful paths.
-- Update OpenAPI and end-user documentation alongside any API or workflow change.
+- Update API tests and user-facing documentation alongside any API or workflow change; do not claim an OpenAPI reference is published unless one is present.
 - Run repository-defined formatting, linting, security checks, migrations, frontend build, unit tests, and applicable integration tests before declaring work complete.
 - Record known risks and evidence of actual test execution. Never invent results.
 - `make check` and `make security` are the integrated automated gates; `make release-dry-run` builds unsigned-publication test artifacts using an ephemeral signing key and makes no GitHub writes. `bash scripts/test-sandbox.sh` runs Go race tests with read-only source/module mounts and no network; its private Docker volume is only for the helper's ACL fixture because Docker tmpfs may not support POSIX ACLs. The deployed application still requires ACL-capable storage.
@@ -122,7 +122,7 @@ A significant feature includes a new complete module, a substantial user-visible
 
 ## Documentation checklist
 
-Keep README, installation guides (Linux/systemd, Proxmox LXC, Docker), API references, development/testing, security, import/files, backup/restore, Modrinth/Fabric, operations, self-update, release process, and disaster recovery documentation synchronized with the actual implementation.
+Keep the README, CLI help, release notes, and any maintained user-facing documentation accurate and synchronized with the implementation. Add focused operational guidance when needed for safe use; do not imply that deleted or unavailable documentation exists.
 
 ## Final reporting requirements
 

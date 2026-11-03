@@ -387,7 +387,7 @@ class ReleaseNotes(unittest.TestCase):
         self.assertIn('do not certify production readiness', body)
         self.assertIn('Minecraft sustained readiness', body)
         self.assertIn('installation/update/rollback', body)
-        self.assertIn(f'/blob/{sha}/docs/acceptance.md', body)
+        self.assertNotIn('/docs/acceptance.md', body)
         self.assertTrue(body.endswith(release.marker(sha)))
 
 

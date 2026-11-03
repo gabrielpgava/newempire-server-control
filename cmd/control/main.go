@@ -156,7 +156,7 @@ Put flags before subcommands, for example:
 Offline commands require the initialized panel state, its master key, the panel
 account, and a stopped panel. Minecraft must also be stopped for offline mutations.
 Destructive recovery requires --confirm after reviewing the selected record.
-See docs/disaster-recovery.md before emergency binary or database recovery.
+Never edit the database or clear recovery guards manually.
 `)
 	return nil
 }
