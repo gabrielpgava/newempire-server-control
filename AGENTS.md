@@ -1,129 +1,307 @@
-# AGENTS.md - New Empire Server Control
+# AGENTS.md
 
-## Project mission
+## Rule Zero — Mandatory Reading
 
-New Empire Server Control is a browser-based, headless Linux management application for Minecraft server instances. Implement complete, safe lifecycle management of a Minecraft server with Go, an embedded React frontend, durable job execution, backups, content updates, and GitHub Release-based application updates.
+Before performing any analysis, proposal, edit, test run, document generation, or implementation in this repository, the agent must read and comply with this `AGENTS.md`.
 
-This file is binding guidance for every coding agent contributing to this repository. Read it before making changes, and update it in the same pull request when project architecture or engineering rules change. The exact paths and commands below must be adjusted to match verified repository contents as the implementation evolves.
+This reading is not optional and cannot be replaced by memory from previous conversations.
 
-## Language and public-project policy
+### Bootstrap Verification (mandatory, before anything else)
 
-- **English only** for all user-visible copy, documentation, code comments, errors, CLI messages, issue/PR templates, changelog, and release notes.
-- Never introduce Portuguese as the default language. Future localization is allowed through a proper internationalization layer.
-- Make no false claims about supported features, security guarantees, tests, version compatibility, publishing, or release status.
-- Preserve existing repository licensing. Public source availability is not the same as an OSI-approved open-source license. If PolyForm Shield is used, describe it as source-available.
+Read `.ai/context/project-status.md`.
 
-## Architecture and engineering conventions
+* If `bootstrap: pending` or `bootstrap: in_progress` → **the only permitted action is to run `$bootstrap-project`**. No Intent, PRD, analysis, or implementation may begin. This repository is still an empty harness: it does not know what the project, architecture, or stack is.
+* If `bootstrap: done` → proceed normally with this document.
 
-- Prefer a modular Go monolith: chi router, versioned SQLite migrations, typed SQL, explicit dependency injection, reusable domain services and interfaces.
-- Build the React/TypeScript frontend separately, then embed its distribution into a single Go application binary. The deployed native package must not require Node.js.
-- Linux/systemd is the primary runtime provider; any Docker support must be a distinct runtime adapter with accurately documented limitations.
-- Keep Minecraft server instances isolated by explicit per-instance IDs, data roots, ports, service names, locks, configuration, and role-based permissions.
-- Use RCON only on localhost or a secured internal network. Do not add arbitrary shell execution features.
-- All operations that may mutate world files, instance configurations, mod content, or runtime files must use a validated job and auditable transaction plan.
-- Prefer repository-local patterns and existing working code over wholesale rewrites.
-- Do not hard-code current Minecraft, Fabric, Java, or Go versions. Read authoritative upstream metadata and verify compatibility.
-- Module path is `github.com/gabrielpgava/newempire-server-control`. Shared domain types live in `internal/model`; domain packages must not import HTTP handlers. Keep HTTP integration in `internal/api` and frontend API calls in `web/src/api.ts`.
-- The executable entrypoint is `cmd/control`; `internal/api` integrates domain services, durable jobs, and authenticated HTTP routes. Native helpers use `internal/servicehelper`; the independent updater exchanges bounded request/report files through `internal/panelupdate`.
-- Offline recovery and existing-database diagnostics hold `panel.lock` and use existing-only state loaders. They must not initialize/migrate state, generate a replacement key, start HTTP workers, or execute unrelated queued jobs.
-- Panel updater checks/staging stay online. Its stopped-panel snapshot, restore and restart boundaries validate actual SQLite schema on bounded root-private copies with committed WAL and the existing `panel.lock`, never migrations; unsafe state stays stopped for manual recovery. Release the lock before starting the panel.
-- Runtime version choices come from Fabric and Mojang metadata. Go 1.27 is the verified build baseline; `.go-version` and `go.mod` are the build-toolchain authority.
-- The repository is licensed under PolyForm Shield 1.0.0 by the owner's explicit selection. Describe it as source-available, not OSI-approved open source.
+After confirming that the bootstrap is completed, also consult, depending on the nature of the task:
 
-## Data safety: absolute requirements
+* `.ai/context/business.md`
+* `.ai/context/architecture.md`
+* `.ai/context/coding-standards.md`
+* `.ai/context/testing-standards.md`
+* The applicable skill in `.agents/skills/<skill>/SKILL.md`
 
-1. Never modify a running server's files in a way that can leave a partial world, runtime, or content update.
-2. Before imports, destructive edits, restores, Minecraft/Fabric migrations, or significant content updates, run preflight checks and create an appropriate verified backup or restore point.
-3. Stage downloads and file mutations, verify their hash and origin, then apply only after required checks and graceful shutdown.
-4. Provide meaningful progress, cancellation when safe, durable task state, failure diagnostics, and a recovery path.
-5. Preserve unknown or externally managed mods. Respect explicit version pins and lockfiles.
-6. Never roll back world data automatically just because a content update failed; make world recovery a separate, administrator-confirmed operation.
-7. Keep backups outside managed instance directories and protect them against ordinary file-manager deletion.
-8. Enforce safe relative paths and race-resistant filesystem access. Reject traversal, unsafe archive links, ZIP bombs, filesystem escapes, and access outside allowlisted roots.
+If there is a conflict between existing code and the official documents, the order of truth is:
 
-Full-tree restores persist `restore-pending:<instanceID>` before the data swap. Starts and subsequent mutations must stay blocked if filesystem, helper, or database completion is ambiguous. Clear this guard only after successful completion or an explicitly confirmed offline reconciliation that hashes the selected current tree against its verified snapshot; a terminal job alone is not proof of consistency.
+```text
+AGENTS.md
+  ↓
+Intent
+  ↓
+PRD
+  ↓
+ADR
+  ↓
+Code
+```
 
-## Security requirements
+Existing code never justifies violating a documented architectural rule.
 
-- Use least-privilege accounts and service permissions. The Go web process must not run with general root privileges.
-- Restrict privileged operations to explicit, validated, audited systemd/runtime helper calls.
-- Protect sessions, passwords, API permissions, setup flow, file downloads, uploads, and RCON credentials.
-- Defend third-party downloads and URLs against SSRF and redirection into private networks; inspect source metadata and hashes.
-- Keep secrets out of logs, HTTP responses, and repository history; configure credential encryption/recovery.
-- Never allow unsigned or unverified panel auto-updates. Verify the expected official release identity, signature/attestation, checksum, architecture, and version policy.
-- Build the secret-bearing release signer locally from the verified clean exact-SHA source, without exposing the key to npm, tests or unsigned preparation. Never execute an unverified transferred signer.
-- Never grant a fork pull-request workflow write access to production credentials or GitHub release permissions.
+---
 
-## Required modules and definition of functional completeness
+## Mission
 
-- Secure bootstrap, admin settings, sessions, roles, and audit history.
-- First-run wizard: create instance, import archive/folder, or adopt existing local directory.
-- Lifecycle: start/stop/restart, service integration, logs, console, status, and health.
-- File manager: resumable uploads, folder/archive imports, previews, safe text editing, downloads, cleanup, and recovery.
-- Backups: offline and coordinated online backups, integrity manifests, downloading, restore previews, retention, optional R2/S3, and disaster recovery.
-- Fabric/Java: compatible runtime detection, version choices, migration plans, and safe upgrades.
-- Modrinth: hash-based inventory, browsing, install/update/remove, dependency solving, version pins, `.mrpack`, stable-only default, and unattended compatible updates after opt-in.
-- Distinguish Fabric **mods** from Paper/Purpur **plugins**. Only expose plugin management for implemented and tested plugin-based providers.
-- Players/worlds/settings: whitelist, bans, OPs, safe configuration editing, imports, exports, and runtime controls.
-- Jobs and scheduling: durable state, exclusive per-instance mutation locks, retries, maintenance windows, crash recovery, and truthful progress.
-- Monitoring, diagnostics, actionable notifications, and mobile-friendly UI.
-- Application GitHub Release self-updater with verified download, independent updater process, service restart limited to panel, and health-checked rollback.
-- Local quality/security verification, reproducible installable assets, verified releases, and full English documentation. All checks, builds, signing and publication run locally; do not trigger GitHub Actions or cloud pipelines.
+This repository is a **generic harness** for AI-assisted development: a secure and traceable process (Intent → PRD → Impact Analysis → Reviews → Implementation → Testing → Validation) applicable to any software project, plus a suite of skills invoked by the agent at each step.
 
-No module is complete if its user-facing controls are nonfunctional or its failure path is untested.
+On the initial run, it knows nothing about the application — this is resolved by the `$bootstrap-project` skill, which interviews the user and populates `.ai/context/*.md` with real project context.
 
-## Development and code review workflow
+<!-- BOOTSTRAP:PROJECT-STRUCTURE -->
+### Project Structure
 
-- Before coding: inspect the repository, its branch status, current docs and tests. Do not discard user work.
-- Describe scope and integration boundaries for a large feature. Implement in complete vertical slices.
-- Keep changes small enough to review, but do not split a feature into unusable partial releases.
-- Use Conventional Commits. Prefer squash merges from `dev` into `main` with conventional PR titles.
-- Add or update tests for changed behavior. Test failure modes, not only successful paths.
-- Update API tests and user-facing documentation alongside any API or workflow change; do not claim an OpenAPI reference is published unless one is present.
-- Run repository-defined formatting, linting, security checks, migrations, frontend build, unit tests, and applicable integration tests before declaring work complete.
-- Record known risks and evidence of actual test execution. Never invent results.
-- `make check` and `make security` are the integrated automated gates; `make release-dry-run` builds unsigned-publication test artifacts using an ephemeral signing key and makes no GitHub writes. `bash scripts/test-sandbox.sh` runs Go race tests with read-only source/module mounts and no network; its private Docker volume is only for the helper's ACL fixture because Docker tmpfs may not support POSIX ACLs. The deployed application still requires ACL-capable storage.
-- Run checks and releases locally and record their results. Preserve the unused manual-only `.github/workflows/release.yml` and remote settings; never enable or dispatch it. Before any push, merge, tag or release, verify that no cloud workflow would be triggered; stop if this cannot be established. Preserve branch/environment protections and report blockers rather than bypassing them. A future cloud run requires separate explicit owner authorization, including its cost.
+*(populated by `$bootstrap-project` with the actual list of modules/repositories and the role of each — see `.ai/context/architecture.md` for full details)*
+<!-- /BOOTSTRAP:PROJECT-STRUCTURE -->
 
-## Single development branch and workspace
+---
 
-- All implementation, fixes, documentation, and consolidation MUST happen on the single long-lived `dev` branch in the existing repository checkout. Do not develop directly on `main`; it is the reviewed integration and release destination for `dev`.
-- Before editing, verify that the current branch is `dev`. If it does not exist, create it from `main` in the existing checkout. If another branch has uncommitted changes or switching would disturb existing work, stop and ask the owner; never discard or automatically stash user work.
-- Reuse `dev` across tasks. Do not create per-task, per-feature, per-agent, or temporary branches, additional Git worktrees, or separate repository workspaces, even when a skill recommends isolation.
-- Keep edits sequential in the shared checkout on `dev`. Delegate only read-only analysis or review; agents must not create branches or workspaces or make concurrent edits.
-- Centralize shared migrations, integration contracts, release automation, and `AGENTS.md` maintenance under one integration owner.
-- Run the complete required suite on the consolidated `dev` changes before proposing integration into `main`.
-- Preserve pre-existing branches and worktrees. Deleting or consolidating them requires explicit owner approval and must not discard existing work.
+## Governance Structure
 
-## Mandatory release policy
+```text
+.agents/
+└── skills/
+    ├── bootstrap-project/
+    ├── orchestrator/
+    ├── ub-mode/
+    ├── grill-me/
+    ├── grilling/
+    ├── domain-modeling/
+    ├── to-tickets/
+    ├── resolving-merge-conflicts/
+    ├── create-intent/
+    ├── create-prd/
+    ├── impact-analysis/
+    ├── architecture-review/
+    ├── business-review/
+    ├── security-review/
+    ├── observability-review/
+    ├── generate-tests/
+    ├── implementation-review/
+    ├── validate-delivery/
+    └── reintegrate-main/
 
-**Every completed significant feature MUST result in a new versioned GitHub Release once merged into `main`, after required checks pass. This requirement is part of the definition of done, not a suggestion.**
+.ai/
+├── templates/
+│   ├── intent_template.md
+│   ├── prd_template.md
+│   ├── impact_analysis_template.md
+│   ├── test_plan_template.md
+│   ├── validation_report_template.md
+│   └── adr_template.md
+│
+└── context/
+    ├── project-status.md
+    ├── business.md
+    ├── architecture.md
+    ├── coding-standards.md
+    └── testing-standards.md
 
-A significant feature includes a new complete module, a substantial user-visible capability, a major workflow, a newly supported runtime/storage provider, safety-critical functionality, or a major API/behavior change. Tiny copy changes and internal refactors need not each produce a release.
+intent/
+└── <slug>.md, <slug>_prd.md, <slug>_impact.md, <slug>_test_plan.md, <slug>_*-review.md, <slug>_validation_report.md
 
-- `feat:` for a backward-compatible user-facing feature must lead to a MINOR SemVer bump.
-- `fix:` for a defect must lead to a PATCH SemVer bump.
-- `feat!:` or `BREAKING CHANGE:` must lead to a MAJOR SemVer bump.
-- A significant feature PR must have a conventional release-producing title/commit and an appropriate `release:feature` label or equivalent maintainer-reviewed marker.
-- Before merging: pass local `make check` and `make security`, update tests, complete English documentation, add changelog entries, and verify required migrations.
-- After merging: a maintainer must build, sign and publish locally from clean protected-main source: version tag, Linux amd64 and arm64 assets with embedded UI, machine-readable metadata, checksums, authenticated local provenance and English release notes. Use `sign-local`, `verify-local` and the explicit `--local` publisher; GitHub is artifact storage, not the builder. Keep the private key outside the repository and scoped to signing only. Never extract cloud secrets, spoof workflow context, replace a trust root without explicit owner authorization, or substitute unsigned candidates when publication fails. An exact unpublished draft may be resumed explicitly without overwriting assets.
-- Verify the new release can be discovered and consumed by the application self-updater. If publication is blocked, the feature is NOT fully delivered until the blocker is resolved or accurately reported.
-- Never publish incomplete/untested code just to satisfy a schedule. Never assert that a GitHub Release exists unless it actually exists.
-- Releases are built from trusted protected branches, with minimal permission scopes and safeguards against concurrency, duplicate tags, and release asset mismatch.
+docs/
+└── adr/
+    ├── README.md
+    └── ADR-XXXX-<slug>.md
+```
 
-## Release and self-update acceptance
+---
 
-1. Local gates reject broken builds, failing tests, invalid release metadata, and missing mandatory files; maintainers review the recorded results before merging.
-2. A complete significant `feat:` merge requires a new valid GitHub release on the stable channel; available tooling or a configured key is not proof of successful publication.
-3. Every release contains authenticatable assets for supported host architectures, and the update manifest matches them.
-4. The panel can check an official GitHub release, stage it, verify it, update only itself, and recover automatically from failed post-update health checks.
-5. A panel update must not restart Minecraft or modify world and content files.
-6. If publication is blocked by permissions, signing or protected-main integration, report the exact blocker and preserve local build/release verification; never fabricate publication or enable cloud automation as a workaround.
+## Mandatory Workflow
 
-## Documentation checklist
+Every development request must follow this workflow (coordinated by `$orchestrator`):
 
-Keep the README, CLI help, release notes, and any maintained user-facing documentation accurate and synchronized with the implementation. Add focused operational guidance when needed for safe use; do not imply that deleted or unavailable documentation exists.
+```text
+IDEA
+  ↓
+UNDERSTANDING ($grilling / $grill-me)
+  ↓
+INTENT ($create-intent)
+  ↓
+PRD ($create-prd)
+  ↓
+IMPACT ANALYSIS ($impact-analysis)
+  ↓
+ARCHITECTURE REVIEW ($architecture-review)
+  ↓
+BUSINESS REVIEW ($business-review)
+  ↓
+TICKETS, when delivery requires more than one safe integration into main ($to-tickets)
+  ↓
+IMPLEMENTATION ($ub-mode)
+  ↓
+TESTS ($generate-tests)
+  ↓
+IMPLEMENTATION REVIEW ($implementation-review)
+  ↓
+SECURITY REVIEW ($security-review)
+  ↓
+OBSERVABILITY REVIEW ($observability-review)
+  ↓
+REINTEGRATION INTO MAIN ($reintegrate-main)
+  ↓
+PRD × DELIVERY VALIDATION ($validate-delivery)
+  ↓
+DELIVERY
+```
 
-## Final reporting requirements
+For small bugs and low-risk operational fixes, `$orchestrator` defines a Decision Matrix with a streamlined path — rigor is proportional to risk, not bureaucracy for bureaucracy's sake.
 
-For any substantial change, report what was implemented, tests that actually ran, any skipped or failing tests and why, documentation changes, release version/status and links when confirmed, limitations, and the exact remaining work. Claims such as "production-ready" or "100% complete" require verified evidence across all applicable acceptance criteria.
+---
+
+## Mandatory Execution Strategy
+
+### Context Isolation
+
+Every request that generates an Intent must be treated as an isolated work stream.
+
+* Do not mix two Intents in the same delivery.
+* Do not reuse a PRD from another demand to justify current implementation.
+* Do not alter files outside the scope of the Intent/PRD, except for indispensable fixes documented in the Impact Analysis.
+* If the tool allows creating or using a separate thread/session, each Intent must run in its own thread/session.
+* If not supported, maintain the Intent slug as a strict context boundary and record any deviation in the Validation Report.
+
+### Mandatory Understanding
+
+Before creating an Intent, every request undergoes an understanding interview (`$grilling`, or `$grill-me` for non-technical requests). Verifiable facts in the repository/tooling must be investigated by the agent; the user only decides on preferences, priorities, business logic, or design choices. Do not create an Intent, PRD, Impact Analysis, ADR, or implementation while decisions remain open or without confirmed shared understanding.
+
+Whenever the discussion touches on domain vocabulary (ambiguous terms, project glossary, `CONTEXT.md`) or a candidate decision for a lightweight ADR, use `$domain-modeling` to keep the glossary and decisions recorded as they crystallize — alongside the other workflow steps, not as a replacement for them.
+
+### Tickets for Large Deliveries
+
+After PRD, Impact Analysis, and Architecture Review, execute `$to-tickets` when the change requires more than one safe integration into `main`. Each ticket must be a verifiable vertical slice, with explicit blockers and self-contained scope.
+
+### Mandatory Parallelization of Analysis
+
+When there are multiple independent sources to read or inspect, parallelize context gathering whenever the tool allows (e.g., read `AGENTS.md`, the applicable skill, and `.ai/context/*` in parallel; search for references across multiple modules in parallel). Protracted sequential exploration is prohibited when parallelization tools are available.
+
+### Minimum Order Before Coding
+
+Before any code modification, the agent must have: read this `AGENTS.md`, identified the correct module/project, created/updated Intent, PRD, and Impact Analysis, created an ADR whenever an architectural change is made, and executed an Architecture Review. If any mandatory item is missing, implementation must be blocked.
+
+### Mandatory Synchronization Before Implementing
+
+Before starting code, migrations, tests, or configuration changes in any involved repository or module:
+
+1. Identify all involved Git repositories and modules;
+2. Run `git fetch --prune origin` in each one;
+3. Verify whether the working branch contains current `origin/main`; if not, integrate it before implementation;
+4. Record any pre-existing local changes and preserve them without using destructive commands;
+5. Block implementation if synchronization cannot be completed safely.
+
+Initial synchronization does not replace final reintegration (`$reintegrate-main`). Pending changes outside the current Intent do not block delivery, but they must be preserved, excluded from commits, and listed in the Validation Report.
+
+---
+
+<!-- BOOTSTRAP:FLOW-CONFIG -->
+## Workflow Configuration
+
+*(populated by `$bootstrap-project`: default mode — full vs. streamlined flow by change type —, ticket tracker configured for `$to-tickets` (local files or real tracker), branch/merge convention into main, and any specific rules regarding credential versioning.)*
+<!-- /BOOTSTRAP:FLOW-CONFIG -->
+
+---
+
+## Credential Modification Rule
+
+Existing credentials are operational project configuration. The agent must never remove, replace, rotate, mask, or move them independently.
+
+Removing any key, token, password, certificate, configuration placeholder, or credential line from any file under the assumption that the value will be available in the environment, in a secret manager, in environment variables, or in another file is strictly prohibited. The absence of a value in the environment never authorizes modifying, clearing, or deleting existing configuration.
+
+Upon identifying an exposure risk, the agent must report the risk without printing the value and preserve existing content.
+
+---
+
+## Mandatory Testing
+
+See `.ai/context/testing-standards.md` for project-specific configuration (frameworks, build command, local environment, authorized test database).
+
+Rule for agents: do not claim something works without running the corresponding test. Prohibited: "should work", "probably works", "looks correct". Acceptable: "validated via test", "tests executed successfully" — always with evidence attached.
+
+---
+
+## Multi-Tenancy (when applicable)
+
+If `.ai/context/architecture.md` specifies that this project is multi-tenant, every query and operation must respect the isolation identifier defined there. No data may cross tenants. Every implementation must be reviewed from an isolation standpoint (`$security-review`).
+
+---
+
+## Database
+
+Every structural change must have a versioned migration (using the tool defined in `.ai/context/coding-standards.md`). Never modify schema manually in production. Every migration must have a documented rollback or be reversible.
+
+---
+
+## Implementation Review
+
+Every delivery passes through skills `$implementation-review`, `$security-review`, and `$observability-review`, validating respectively: technical quality/architectural adherence; security and isolation; and production diagnostic readiness.
+
+### Code Authoring Standards
+
+Trigger `$ub-mode` before and during writing or modifying code, adhering to `.ai/context/coding-standards.md` and `.ai/context/testing-standards.md`. The skill guides implementation, behavioral testing, and refactoring within the Intent/PRD. It complements governance; it does not replace bootstrap, reviews, or document hierarchy.
+
+`$implementation-review` verifies adherence to these standards and evidence from configured quality gates. An unexecuted or failing mandatory gate blocks delivery, unless an explicitly approved and recorded exception exists. Unconfigured or non-applicable tools must have their justification and limitations recorded; they are never declared approved without execution.
+
+---
+
+## Final Validation
+
+Every delivery generates `intent/<slug>_validation_report.md`, using `.ai/templates/validation_report_template.md`, via `$validate-delivery`. Validation cross-examines PRD against implemented code, item by item.
+
+---
+
+## Governance Audit
+
+The repository contains an automated validation script for the structural rules of this document:
+
+```bash
+scripts/governance-audit.sh
+```
+
+For generic template maintenance expressly authorized by the requester while keeping `bootstrap: pending`, use `scripts/governance-audit.sh --template` and record authorization in the Validation Report. This mode validates harness structure; it does not authorize application development before bootstrap. Standard mode continues to require `bootstrap: done`.
+
+It validates: duplicate ADR numbers in `docs/adr/`, ADRs missing from the `docs/adr/README.md` index, inconsistent file suffixes in `intent/`, and skills present in `.agents/skills/` that are not listed in this `AGENTS.md`.
+
+The agent must run this script as part of the `$validate-delivery` skill whenever a delivery creates or renames an Intent, PRD, ADR, or skill. A script failure blocks Validation Report approval until corrected.
+
+---
+
+## Supreme Rule
+
+The system truth hierarchy is: Intent → PRD → Code. Code never takes precedence over the PRD.
+
+Every Intent must run in a separate thread/session when supported by tooling to prevent context degradation.
+
+---
+
+## Completion Criteria
+
+No delivery is considered complete without:
+
+* Intent created
+* PRD created
+* Impact Analysis created
+* Code implemented
+* Tests implemented and executed
+* Reviews approved (implementation, security, observability)
+* Validation Report approved
+* When a branch was created for delivery, its final content merged into `main` before completion
+* Resulting `main` pushed to remote repository via `git push origin main`
+
+Upon completing any delivery, the agent always pushes changes to the corresponding remote branch, unless explicitly instructed otherwise.
+
+### Mandatory Code Reintegration
+
+At the conclusion of any task that modifies code or governance artifacts, the agent must ensure, before considering delivery complete (see `$reintegrate-main`):
+
+1. Fetch current `origin/main`;
+2. Integrate `origin/main` into the delivery branch and resolve any conflicts (`$resolving-merge-conflicts`);
+3. Re-run proportional validations if integration changed delivery files;
+4. Commit and push the delivery branch to remote;
+5. Switch to `main`, merge the delivery branch (fast-forward when possible), and resolve conflicts if any;
+6. Re-run proportional validations if the merge introduces conflict resolutions;
+7. Push resulting `main` to `origin/main` via `git push origin main`;
+8. Record the source branch, final `main` SHA, merge type, and push evidence in the Validation Report.
+
+Changes external to the current delivery do not prevent reintegration. They remain outside staging/commits and are listed in the Validation Report as uncommitted items.
+
+This rule may only be waived when the requester expressly requests not to reintegrate, commit, or push.
+
+The agent must always list which files/classes were modified for visual verification by the requester and to facilitate rollback.

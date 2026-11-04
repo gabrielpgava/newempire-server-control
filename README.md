@@ -27,18 +27,16 @@ These describe implemented source areas, not complete host-level acceptance. The
 
 ## Run from source
 
-Use the Go and Node.js versions selected by `.go-version` and `.node-version`. From a non-root account:
+Use the Go and Node.js versions selected by `.go-version` and `.node-version`. From a non-root account, run:
 
 ```sh
-npm --prefix web ci
-npm --prefix web run build
-go run ./cmd/control serve
+make local
 ```
 
-Open <http://127.0.0.1:8080>. On first start, read the setup token locally as the panel account:
+This installs frontend dependencies, builds the embedded UI, and starts the panel with local test data under `data/local`. Open <http://127.0.0.1:8080>. On first start, read the setup token locally as the panel account:
 
 ```sh
-cat data/setup-token
+cat data/local/setup-token
 ```
 
 This starts the panel only; it does not install Java or configure the privileged systemd integration required for Minecraft lifecycle controls. macOS and Windows are not supported for those controls.

@@ -1,4 +1,4 @@
-.PHONY: check test frontend build security dist release-plan release-test release-dry-run test-sandbox
+.PHONY: check test frontend local build security dist release-plan release-test release-dry-run test-sandbox
 
 OUT ?= dist/release-$(VERSION)
 
@@ -10,6 +10,11 @@ frontend:
 	npm --prefix web run typecheck
 	npm --prefix web test
 	npm --prefix web run build
+
+local:
+	npm --prefix web ci
+	npm --prefix web run build
+	NEC_DATA_DIR=./data/local go run ./cmd/control serve
 
 test: frontend
 	python3 -B -m unittest discover -s scripts -p '*_test.py'

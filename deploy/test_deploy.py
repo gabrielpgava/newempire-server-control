@@ -67,7 +67,7 @@ class InstallerDefaultsTests(unittest.TestCase):
             executable.write_text("runtime fixture")
             alias = pathlib.Path(temporary) / "java"
             alias.symlink_to(executable)
-            with mock.patch.object(installer.shutil, "which", return_value=str(alias)), mock.patch.object(installer, "program") as checked:
+            with mock.patch.object(installer.shutil, "which", return_value=str(alias)), mock.patch.object(installer, "program", side_effect=lambda path: path) as checked:
                 self.assertEqual(installer.approved_java(None), [str(executable.resolve())])
                 checked.assert_called_once_with(str(executable.resolve()))
 
@@ -102,6 +102,55 @@ class InstallerDefaultsTests(unittest.TestCase):
             with self.subTest(raw=raw), tempfile.TemporaryDirectory() as temporary:
                 with mock.patch.object(installer, "download", side_effect=lambda url, path, limit: path.write_bytes(raw)), self.assertRaises((ValueError, TypeError, KeyError)):
                     installer.latest_version(pathlib.Path(temporary))
+
+
+class TrustedProgramTests(unittest.TestCase):
+    @staticmethod
+    @contextlib.contextmanager
+    def trusted_directory(path):
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+        try:
+            yield fd
+        finally:
+            os.close(fd)
+
+    def test_program_resolves_safe_system_executable_symlink(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            target = pathlib.Path(temporary) / "visudo.real"
+            target.write_text("trusted executable fixture")
+            target.chmod(0o755)
+            alias = pathlib.Path(temporary) / "visudo"
+            alias.symlink_to(target.name)
+
+            info = SimpleNamespace(st_mode=target.stat().st_mode, st_uid=0)
+            with mock.patch.object(installer, "directory", self.trusted_directory), mock.patch.object(installer.os, "fstat", return_value=info):
+                self.assertEqual(installer.program(str(alias)), str(target.resolve()))
+
+    def test_command_executes_canonical_path_after_validation(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            target = pathlib.Path(temporary) / "visudo.real"
+            target.write_text("trusted executable fixture")
+            target.chmod(0o755)
+            alias = pathlib.Path(temporary) / "visudo"
+            alias.symlink_to(target.name)
+            info = SimpleNamespace(st_mode=target.stat().st_mode, st_uid=0)
+            with mock.patch.object(installer, "directory", self.trusted_directory), mock.patch.object(installer.os, "fstat", return_value=info), mock.patch.object(installer.subprocess, "run") as run:
+                installer.command(str(alias), "--check")
+
+            self.assertEqual(run.call_args.args[0], (str(target.resolve()), "--check"))
+
+    def test_program_rejects_symlink_to_untrusted_executable(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            target = pathlib.Path(temporary) / "visudo.real"
+            target.write_text("untrusted executable fixture")
+            target.chmod(0o777)
+            alias = pathlib.Path(temporary) / "visudo"
+            alias.symlink_to(target.name)
+
+            info = SimpleNamespace(st_mode=target.stat().st_mode, st_uid=0)
+            with mock.patch.object(installer, "directory", self.trusted_directory), mock.patch.object(installer.os, "fstat", return_value=info):
+                with self.assertRaisesRegex(ValueError, "root-owned and not writable"):
+                    installer.program(str(alias))
 
 
 class InstallationAccessTests(unittest.TestCase):
@@ -407,7 +456,7 @@ class ReleaseVerificationTests(unittest.TestCase):
 
     def test_required_security_tool_versions(self):
         for sudo, systemd, valid in ((b"Sudo version 1.9.13p3\n", b"systemd 252 (252)\n", True), (b"Sudo version 1.8.31\n", b"systemd 252\n", False), (b"Sudo version 1.9.13\n", b"systemd 246\n", False)):
-            with mock.patch.object(installer.subprocess, "check_output", side_effect=[sudo, systemd]):
+            with mock.patch.object(installer, "program", side_effect=lambda path: path), mock.patch.object(installer.subprocess, "check_output", side_effect=[sudo, systemd]):
                 if valid:
                     installer.required_versions()
                 else:

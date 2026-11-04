@@ -39,16 +39,16 @@ PINNED_KEY_SHA256 = "d7ab48a9fa4414e04027255f140f6677a451e868470e14ef3c64770420d
 
 
 def command(*args):
-    return subprocess.run(args, check=True, env={"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LANG": "C", "LC_ALL": "C"}, stdin=subprocess.DEVNULL)
+    return subprocess.run((program(args[0]), *args[1:]), check=True, env={"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LANG": "C", "LC_ALL": "C"}, stdin=subprocess.DEVNULL)
 
 
 def required_versions():
     env = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LANG": "C", "LC_ALL": "C"}
-    sudo = subprocess.check_output(["/usr/bin/sudo", "--version"], env=env, stdin=subprocess.DEVNULL).decode("utf-8", errors="replace")
+    sudo = subprocess.check_output([program("/usr/bin/sudo"), "--version"], env=env, stdin=subprocess.DEVNULL).decode("utf-8", errors="replace")
     match = re.search(r"Sudo version (\d+)\.(\d+)\.(\d+)", sudo)
     if not match or tuple(map(int, match.groups())) < (1, 9, 10):
         raise ValueError("sudo 1.9.10+ is required for argument regular expressions")
-    systemd = subprocess.check_output(["/usr/bin/systemctl", "--version"], env=env, stdin=subprocess.DEVNULL).decode("utf-8", errors="replace")
+    systemd = subprocess.check_output([program("/usr/bin/systemctl"), "--version"], env=env, stdin=subprocess.DEVNULL).decode("utf-8", errors="replace")
     match = re.match(r"systemd (\d+)", systemd)
     if not match or int(match.group(1)) < 247:
         raise ValueError("systemd 247+ is required for the service hardening policy")
@@ -92,6 +92,7 @@ def directory(path, create=False, owner=(0, 0), mode=0o755):
 
 
 def program(path):
+    path = str(pathlib.Path(path).resolve(strict=True))
     with directory(str(pathlib.Path(path).parent)) as parent:
         fd = os.open(pathlib.Path(path).name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
         try:
@@ -100,6 +101,7 @@ def program(path):
                 raise ValueError("executable must be root-owned and not writable by other users: " + path)
         finally:
             os.close(fd)
+    return path
 
 
 def write_once(path, data, mode=0o644, gid=0, preserve=False):
@@ -183,13 +185,11 @@ def ensure_panel():
     try:
         group = grp.getgrnam(PANEL)
     except KeyError:
-        program("/usr/sbin/groupadd")
         command("/usr/sbin/groupadd", "--system", PANEL)
         group = grp.getgrnam(PANEL)
     try:
         account = pwd.getpwnam(PANEL)
     except KeyError:
-        program("/usr/sbin/useradd")
         command("/usr/sbin/useradd", "--system", "--gid", PANEL, "--no-create-home", "--home-dir", DATA, "--shell", "/usr/sbin/nologin", PANEL)
         account = pwd.getpwnam(PANEL)
     if account.pw_uid == 0 or group.gr_gid == 0 or account.pw_gid != group.gr_gid or account.pw_shell != "/usr/sbin/nologin" or account.pw_dir != DATA:
@@ -251,8 +251,8 @@ def install(args, stage, java_paths):
 
 def local_addresses():
     try:
-        program("/usr/bin/hostname")
-        raw = subprocess.check_output(["/usr/bin/hostname", "-I"], timeout=3, stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env={"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C"})
+        hostname = program("/usr/bin/hostname")
+        raw = subprocess.check_output([hostname, "-I"], timeout=3, stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env={"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C"})
         if len(raw) > 65536:
             return []
     except (OSError, ValueError, subprocess.SubprocessError):
@@ -348,7 +348,7 @@ def approved_java(values):
         path = str(pathlib.Path(java).resolve(strict=True))
         if not re.fullmatch(r"/[A-Za-z0-9_./-]+", path) or path in paths:
             raise ValueError("Java paths must be distinct canonical executable paths without special characters")
-        program(path)
+        path = program(path)
         paths.append(path)
     return paths
 
