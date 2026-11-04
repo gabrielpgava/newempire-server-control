@@ -6,7 +6,7 @@ do not edit manually without need: this file is updated by the $bootstrap-projec
 
 ## bootstrap
 
-`in_progress`
+`done`
 
 Possible values: `pending` | `in_progress` | `done`
 
@@ -20,14 +20,14 @@ The only permitted action is to run the `$bootstrap-project` skill.
 
 ## Bootstrap completion date
 
-`[filled by bootstrap]`
+`2026-11-03`
 
 ## Project name
 
-`[filled by bootstrap]`
+`New Empire Server Control`
 
 ## Last context review
 
-`[date | pending]`
+`2026-11-03 | Initial bootstrap completed`
 
 The harness is cleared for the normal flow described in `AGENTS.md`.

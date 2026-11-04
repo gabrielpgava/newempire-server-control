@@ -125,4 +125,25 @@ Untested code is a hypothesis. Code validated by tests is evidence. Only evidenc
 > * Minimum expected coverage, if established by the team
 > * `$ub-mode` quality gates: tool/version, compatibility/scope, command, threshold, enforcement status, exclusions, and evidence; or explicit justification for unconfigured/non-applicable status
 
-*(empty — awaiting bootstrap)*
+### Existing test frameworks and commands
+
+- Go: standard `testing` package; the `make test` target runs `go test -race -count=1 -timeout=5m ./...`.
+- Python: standard-library `unittest`; `make test` discovers tests under `scripts/` and `deploy/` with `python3 -B -m unittest`.
+- Frontend: Vitest with React Testing Library and jsdom. `make test` runs the frontend target, which performs `npm ci`, TypeScript typecheck, Vitest, and the Vite production build.
+- Main local suite: `make test` (frontend, Python, and Go race tests).
+- Build: `make build` builds the frontend and then `bin/new-empire-control` from `./cmd/control`.
+- Manual local run: `make local` installs frontend dependencies, builds the UI, and runs `NEC_DATA_DIR=./data/local go run ./cmd/control serve`. Run as a non-root user; the local app uses SQLite and is available at `http://127.0.0.1:8080`. Keep this data directory separate from any valuable server state.
+- Security target: `make security` runs govulncheck v1.9.0 and production dependency `npm audit`; it runs locally but may contact upstream advisory/package services.
+- Tests and manual/E2E checks must use disposable local data only. There is no authorized production or staging database/environment for tests.
+- No minimum coverage percentage is set.
+
+### Required but unconfigured gates
+
+- E2E is required for relevant UI/user-workflow deliveries. Playwright is the selected framework, but this repository currently has no configured Playwright version, project runner/configuration, or reproducible command. Do not install or invent one during unrelated work. This blocks approval of affected UI deliveries until a separate setup task defines and verifies it.
+- CRAP/complexity, duplication, and mutation-testing gates are mandatory, but no compatible tools, versions, commands, scopes, or thresholds are configured. They block affected deliveries until a separate setup task records and validates those details. Do not report them as passed or approved.
+
+### Known command limitations in the current tree
+
+- `make check` currently invokes the missing `scripts/check.sh`; the target is unavailable. Do not silently repair the Makefile as part of unrelated work.
+- The release and sandbox targets (`dist`, `release-plan`, `release-test`, `release-dry-run`, and `test-sandbox`) also reference deleted release/sandbox files. They are not part of the supported `make test` path and must not be reported as passing.
+- No browser E2E suite is configured. Use only the currently reproducible unit/integration suites until the required E2E setup task is completed.

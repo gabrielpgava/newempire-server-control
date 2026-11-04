@@ -167,4 +167,14 @@ Always prefer simple, working code over sophisticated code that is difficult to 
 
 > Populated by `$bootstrap-project` on the initial run and evolved through ADRs. While empty, the bootstrap has not yet run or has not yet gathered this section.
 
-*(empty — awaiting bootstrap)*
+### Go and frontend organization
+
+- Keep the current Go module and idiomatic `cmd/control` + `internal/<domain>` organization. Put behavior in its existing owning package; avoid new layers and wrappers that do not solve a current need.
+- Follow the existing React/TypeScript component, hook, and module patterns in `web/`; keep UI work in the frontend and update the corresponding API caller/tests when behavior changes.
+- Preserve the versioned HTTP/JSON API under `/api/v1`. There is no external compatibility promise during evaluation, but changes must remain safe for existing local state and documented security boundaries.
+
+### Dependencies and persistence
+
+- Go dependencies use Go modules (`go.mod`/`go.sum`); frontend dependencies use npm with the committed lockfile. New dependencies are allowed when justified; follow the generic maintenance, security, and attack-surface review above.
+- SQLite schema changes use embedded, numbered SQL migrations under `internal/database/migrations/`, applied through `internal/database`. Never edit a live schema manually; migrations must be versioned and safe/reversible.
+- Preserve the single-installation trust boundary, instance-scoped authorization, least privilege, and existing credential-preservation rules.

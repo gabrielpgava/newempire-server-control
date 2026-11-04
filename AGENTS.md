@@ -48,7 +48,11 @@ On the initial run, it knows nothing about the application — this is resolved 
 <!-- BOOTSTRAP:PROJECT-STRUCTURE -->
 ### Project Structure
 
-*(populated by `$bootstrap-project` with the actual list of modules/repositories and the role of each — see `.ai/context/architecture.md` for full details)*
+* `github.com/gabrielpgava/newempire-server-control` — one Go modular-monolith application. `cmd/control` is the executable; `internal/` contains backend domains and SQLite persistence/migrations.
+* `web/` — React/TypeScript/Vite UI, built and embedded into the Go application.
+* `deploy/` and `scripts/` — deployment support, tests, and repository tooling.
+* `.agents/`, `.ai/`, `intent/`, and `docs/adr/` — agent skills, project context/templates, delivery governance, and ADRs.
+* Runtime scope: self-hosted Linux/systemd panel for Minecraft Java/Fabric; see `.ai/context/architecture.md` for details and limitations.
 <!-- /BOOTSTRAP:PROJECT-STRUCTURE -->
 
 ---
@@ -194,7 +198,11 @@ Initial synchronization does not replace final reintegration (`$reintegrate-main
 <!-- BOOTSTRAP:FLOW-CONFIG -->
 ## Workflow Configuration
 
-*(populated by `$bootstrap-project`: default mode — full vs. streamlined flow by change type —, ticket tracker configured for `$to-tickets` (local files or real tracker), branch/merge convention into main, and any specific rules regarding credential versioning.)*
+- Full flow for features and architectural changes; streamlined flow for small, low-risk bugs.
+- Ticket tracking: local files in `.scratch/` when work needs multiple safe delivery slices.
+- Branch convention: `main` is the sole local working branch. The owner explicitly chose direct work on `main`; do not create task branches or worktrees. Respect remote protections and never bypass them. The prior `dev` history was merged into `main` locally; local `dev` was removed. Remote `origin/dev` has not been deleted and remains pending explicit authorization for remote branch cleanup.
+- Pushes remain subject to the mandatory workflow/protection check; do not trigger cloud workflows without explicit authorization.
+- No additional credential-versioning rule was requested; the absolute credential-preservation rule above remains in force.
 <!-- /BOOTSTRAP:FLOW-CONFIG -->
 
 ---
