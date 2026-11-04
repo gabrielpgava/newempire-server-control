@@ -17,7 +17,7 @@ local:
 	NEC_DATA_DIR=./data/local go run ./cmd/control serve
 
 test: frontend
-	python3 -B -m unittest discover -s scripts -p '*_test.py'
+	python3 -B -m unittest discover -s scripts/tests -p 'test_*.py'
 	python3 -B -m unittest discover -s deploy -p 'test_*.py'
 	go test -race -count=1 -timeout=5m ./...
 
@@ -40,7 +40,7 @@ release-plan:
 	python3 -B scripts/release.py plan
 
 release-test:
-	python3 -B -m unittest discover -s scripts -p '*_test.py'
+	python3 -B -m unittest discover -s scripts/tests -p 'test_*.py'
 	go test -race -count=1 ./scripts/release
 
 # This creates no tag/release and never reads a private signing key.

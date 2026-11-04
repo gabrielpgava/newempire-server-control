@@ -180,8 +180,13 @@ class InstallationAccessTests(unittest.TestCase):
             finally:
                 os.close(fd)
 
+        @contextlib.contextmanager
+        def setup_directory(path, owner):
+            with directory(path) as fd:
+                yield fd
+
         account = SimpleNamespace(pw_uid=os.getuid(), pw_gid=os.getgid())
-        with mock.patch.object(installer, "ETC", str(self.etc)), mock.patch.object(installer, "DATA", str(self.data)), mock.patch.object(installer, "directory", directory), mock.patch.object(installer.pwd, "getpwnam", return_value=account), mock.patch.object(installer, "local_addresses", return_value=["192.168.1.20", "fd12::20"]), mock.patch.object(installer.sys, "stdout", output):
+        with mock.patch.object(installer, "ETC", str(self.etc)), mock.patch.object(installer, "DATA", str(self.data)), mock.patch.object(installer, "directory", directory), mock.patch.object(installer, "setup_directory", setup_directory), mock.patch.object(installer.pwd, "getpwnam", return_value=account), mock.patch.object(installer, "local_addresses", return_value=["192.168.1.20", "fd12::20"]), mock.patch.object(installer.sys, "stdout", output):
             installer.print_installation_access()
         return output.getvalue()
 
@@ -213,22 +218,27 @@ class InstallationAccessTests(unittest.TestCase):
         self.assertIn("fd12::20", output)
         self.assertIn("not dashboard listeners", output)
         self.assertIn("First-owner setup code: " + self.code, output)
+        self.assertEqual(output.count("First-owner setup code:"), 1)
         self.assertEqual(self.token.read_bytes(), before)
         self.assertNotIn("http://192.168.1.20", output)
 
-    def test_redirected_output_never_opens_or_prints_token(self):
+    def test_redirected_output_omits_code_and_gives_safe_local_command(self):
         self.write_token()
+        opened_tokens = []
         original_open = os.open
 
         def opened(path, *args, **kwargs):
-            self.assertNotEqual(pathlib.Path(path).name, "setup-token", "redirected reporting opened the secret")
+            if pathlib.Path(path).name == "setup-token":
+                opened_tokens.append(path)
             return original_open(path, *args, **kwargs)
 
         with mock.patch.object(installer.os, "open", side_effect=opened):
             output = self.report(interactive=False)
+        self.assertEqual(opened_tokens, [])
         self.assertNotIn(self.code, output)
+        self.assertIn("omitted from captured output", output.lower())
         self.assertIn("sudo cat --", output)
-        self.assertIn(str(self.token), output)
+        self.assertEqual(self.token.read_text(), self.code + "\n")
 
     def test_delayed_token_is_read_without_regenerating_it(self):
         def arrive(_):
@@ -282,15 +292,16 @@ class InstallationAccessTests(unittest.TestCase):
                     self.token.unlink()
                     os.mkfifo(self.token)
                 info = self.token.lstat()
-                if kind == "owner":
-                    values = list(info)
-                    values[4] = os.getuid() + 1
-                    with mock.patch.object(installer.os, "fstat", return_value=os.stat_result(values)):
-                        output = self.report()
-                else:
-                    output = self.report()
-                self.assertNotIn(self.code, output)
-                self.assertNotIn("First-owner setup code:", output)
+                for interactive in (True, False):
+                    if kind == "owner":
+                        values = list(info)
+                        values[4] = os.getuid() + 1
+                        with mock.patch.object(installer.os, "fstat", return_value=os.stat_result(values)):
+                            output = self.report(interactive=interactive)
+                    else:
+                        output = self.report(interactive=interactive)
+                    self.assertNotIn(self.code, output)
+                    self.assertNotIn("First-owner setup code:", output)
                 self.token.unlink()
 
 
@@ -323,9 +334,13 @@ class InstallationAccessPathTests(unittest.TestCase):
                             installer.print_installation_access()
                         if interactive:
                             self.assertIn("First-owner setup code: " + "R" * 43, output.getvalue())
+                            self.assertIn("sensitive", output.getvalue().lower())
+                            self.assertIn("terminal recordings", output.getvalue().lower())
+                            self.assertNotIn("sudo cat --", output.getvalue())
                         else:
-                            self.assertIn("sudo cat -- " + str(token), output.getvalue())
                             self.assertNotIn("R" * 43, output.getvalue())
+                            self.assertIn("omitted from captured output", output.getvalue().lower())
+                            self.assertIn("sudo cat --", output.getvalue())
                     self.assertEqual(token.read_text(), "R" * 43 + "\n")
             with self.assertRaisesRegex(ValueError, "unsafe ownership"):
                 with installer.directory(str(working / "nested" / "state"), owner=(1000, 1000)):
@@ -367,10 +382,93 @@ class ReleaseVerificationTests(unittest.TestCase):
             stage = pathlib.Path(temporary)
             (stage / "new-empire-control").write_bytes(binary())
             (stage / "pinned.pem").write_text("dummy public fixture")
-            with mock.patch.object(installer, "directory", directory), mock.patch.object(installer, "ensure_panel", return_value=(1000, 1000)), mock.patch.object(installer, "write_once"), mock.patch.object(installer, "current"), mock.patch.object(installer, "command"), mock.patch.object(installer.os, "readlink", side_effect=FileNotFoundError):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output), mock.patch.object(installer, "directory", directory), mock.patch.object(installer, "ensure_panel", return_value=(1000, 1000)), mock.patch.object(installer, "write_once"), mock.patch.object(installer, "current"), mock.patch.object(installer, "command") as command, mock.patch.object(installer.os, "readlink", side_effect=FileNotFoundError):
                 installer.install(installer.argparse.Namespace(version="1.2.0"), stage, ["/usr/bin/java"])
         self.assertIn((installer.INSTALL + "/updates", (0, 0), 0o700), calls)
         self.assertIn((installer.DATA, (1000, 1000), 0o700), calls)
+        self.assertEqual(command.call_args.args, ("/usr/bin/systemctl", "enable", "--now", "new-empire-control.service"))
+        self.assertLess(output.getvalue().index("Starting"), output.getvalue().index("enabled and started"))
+
+    def test_failed_systemd_start_does_not_claim_success(self):
+        @installer.contextlib.contextmanager
+        def directory(path, create=False, owner=(0, 0), mode=0o755):
+            yield 0
+
+        def command(*args):
+            if args == ("/usr/bin/systemctl", "enable", "--now", "new-empire-control.service"):
+                raise installer.subprocess.CalledProcessError(1, args)
+
+        with tempfile.TemporaryDirectory() as temporary:
+            stage = pathlib.Path(temporary)
+            (stage / "new-empire-control").write_bytes(binary())
+            (stage / "pinned.pem").write_text("dummy public fixture")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                with mock.patch.object(installer, "directory", directory), mock.patch.object(installer, "ensure_panel", return_value=(1000, 1000)), mock.patch.object(installer, "write_once"), mock.patch.object(installer, "current"), mock.patch.object(installer, "command", side_effect=command), mock.patch.object(installer.os, "readlink", side_effect=FileNotFoundError):
+                    with self.assertRaisesRegex(ValueError, "did not confirm"):
+                        installer.install(installer.argparse.Namespace(version="1.2.0"), stage, ["/usr/bin/java"])
+        self.assertIn("Starting", output.getvalue())
+        self.assertNotIn("enabled and started", output.getvalue())
+
+
+class InstallerMainTests(unittest.TestCase):
+    def run_main(self, *, systemd_available=True, install_error=None):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        args = SimpleNamespace(version="1.2.3", java=["/usr/bin/java"], archive=None, manifest=None, signature=None, public_key="/tmp/pinned.pem")
+        access_report = mock.Mock(side_effect=lambda: print("First-owner setup code: " + "Z" * 43))
+        install = mock.Mock(side_effect=install_error)
+        output, errors = io.StringIO(), io.StringIO()
+
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors), \
+             mock.patch.object(installer.sys, "argv", ["install.py"]), \
+             mock.patch.object(installer.argparse.ArgumentParser, "parse_args", return_value=args), \
+             mock.patch.object(installer.os, "getuid", return_value=0), \
+             mock.patch.object(installer.os, "geteuid", return_value=0), \
+             mock.patch.object(installer.os, "uname", return_value=SimpleNamespace(sysname="Linux", machine="x86_64")), \
+             mock.patch.object(installer.pathlib.Path, "is_dir", return_value=systemd_available), \
+             mock.patch.object(installer, "program", side_effect=lambda path: path), \
+             mock.patch.object(installer, "required_versions"), \
+             mock.patch.object(installer, "approved_java", return_value=["/usr/bin/java"]), \
+             mock.patch.object(installer, "command"), \
+             mock.patch.object(installer.tempfile, "TemporaryDirectory", return_value=contextlib.nullcontext(temporary.name)), \
+             mock.patch.object(installer, "download"), \
+             mock.patch.object(installer.vr, "verify"), \
+             mock.patch.object(installer, "install", install), \
+             mock.patch.object(installer, "print_installation_access", access_report):
+            try:
+                installer.main()
+                code = 0
+            except SystemExit as error:
+                code = error.code
+        return code, output.getvalue(), errors.getvalue(), install, access_report
+
+    def test_setup_report_follows_successful_install(self):
+        code, output, errors, install, access_report = self.run_main()
+        self.assertEqual(code, 0, errors)
+        install.assert_called_once()
+        access_report.assert_called_once()
+        self.assertLess(output.index("Installed signed release"), output.index("First-owner setup code:"))
+
+    def test_install_failure_does_not_report_setup_code_or_success(self):
+        failure = installer.subprocess.CalledProcessError(1, ["systemctl", "enable", "--now"])
+        code, output, errors, install, access_report = self.run_main(install_error=failure)
+        self.assertEqual(code, 1)
+        install.assert_called_once()
+        access_report.assert_not_called()
+        self.assertNotIn("Installed signed release", output)
+        self.assertNotIn("First-owner setup code:", output)
+        self.assertIn("Installation stopped", errors)
+
+    def test_missing_systemd_has_explicit_container_error_before_install(self):
+        code, output, errors, install, access_report = self.run_main(systemd_available=False)
+        self.assertEqual(code, 2)
+        self.assertIn("systemd", errors.lower())
+        self.assertIn("docker", errors.lower())
+        self.assertIn("no service was started", errors.lower())
+        install.assert_not_called()
+        access_report.assert_not_called()
 
     @unittest.skipUnless(os.geteuid() == 0, "isolated root ownership fixture required")
     def test_installer_rejects_legacy_panel_owned_updater_state(self):

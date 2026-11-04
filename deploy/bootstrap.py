@@ -138,7 +138,9 @@ def main():
         # The existing key verifier requires root-owned, non-writable ancestors.
         with tempfile.TemporaryDirectory(prefix="new-empire-deploy-", dir="/root") as temporary:
             stage = pathlib.Path(temporary)
+            print("Downloading and verifying pinned deployment files...", file=sys.stderr)
             stage_deployment(stage)
+            print("Pinned deployment files verified; starting the native installer.", file=sys.stderr)
             subprocess.run(["/bin/sh", str(stage / "install.sh"), *sys.argv[1:]], check=True, env={"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LANG": "C", "LC_ALL": "C"})
         return 0
     except (OSError, ValueError, http.client.HTTPException, subprocess.SubprocessError) as error:

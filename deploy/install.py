@@ -246,7 +246,12 @@ def install(args, stage, java_paths):
     current(args.version)
     command("/usr/sbin/visudo", "--check")
     command("/usr/bin/systemctl", "daemon-reload")
-    command("/usr/bin/systemctl", "enable", "--now", "new-empire-control.service")
+    print("Starting and enabling new-empire-control.service with systemd...")
+    try:
+        command("/usr/bin/systemctl", "enable", "--now", "new-empire-control.service")
+    except subprocess.CalledProcessError as error:
+        raise ValueError("systemd did not confirm new-empire-control.service startup; inspect systemctl status and the journal") from error
+    print("new-empire-control.service is enabled and started.")
 
 
 def local_addresses():
@@ -313,7 +318,7 @@ def print_installation_access():
         token_path = str(pathlib.Path(data_dir) / "setup-token")
         read_command = "sudo cat -- " + shlex.quote(token_path)
         if not sys.stdout.isatty():
-            print("First-owner code omitted from non-interactive output. If setup is required, read it locally: " + read_command)
+            print("First-owner setup code omitted from captured output to avoid logging credentials. If setup is required, read it locally: " + read_command)
             return
         for attempt in range(20):
             try:
@@ -327,7 +332,7 @@ def print_installation_access():
                 if not re.fullmatch(rb"[A-Za-z0-9_-]{43}\n", token):
                     raise ValueError("invalid setup-code file")
                 print("First-owner setup code: " + token.decode("ascii").rstrip("\n"))
-                print("Use this code to create the first owner in the dashboard. Keep it private; do not share terminal recordings.")
+                print("Use this code to create the first owner in the dashboard. It is sensitive; do not share it or terminal recordings.")
                 return
             except FileNotFoundError:
                 if attempt < 19:
@@ -380,8 +385,10 @@ def main():
         parser.error("--archive, --manifest and --signature must be supplied together")
     if args.archive and not args.version:
         parser.error("offline installation requires an explicit --version")
-    if os.getuid() != 0 or os.geteuid() != 0 or os.uname().sysname != "Linux" or not pathlib.Path("/run/systemd/system").is_dir():
-        parser.error("installation requires a root administrator on a booted Linux/systemd host")
+    if os.getuid() != 0 or os.geteuid() != 0 or os.uname().sysname != "Linux":
+        parser.error("installation requires a root administrator on Linux")
+    if not pathlib.Path("/run/systemd/system").is_dir():
+        parser.error("active systemd is required; Docker containers without systemd are unsupported. No service was started.")
     arch = {"x86_64": "amd64", "aarch64": "arm64"}.get(os.uname().machine)
     if arch is None:
         parser.error("only Linux amd64 and arm64 are supported")
@@ -393,6 +400,7 @@ def main():
         required_versions()
         java_paths = approved_java(args.java)
         command("/usr/sbin/visudo", "--check", "--file", str(HERE / "sudoers/new-empire-control"))
+        print("Host prerequisites passed; preparing the signed release...")
         with tempfile.TemporaryDirectory(prefix="new-empire-install-", dir="/var/tmp") as temporary:
             stage = pathlib.Path(temporary)
             if args.version is None:
@@ -403,8 +411,9 @@ def main():
                 else:
                     download(f"https://github.com/{vr.REPOSITORY}/releases/download/v{args.version}/{name}", stage / name, limit)
             vr.verify(argparse.Namespace(manifest=str(stage / "release.json"), signature=str(stage / "release.json.sig"), public_key=args.public_key, version=args.version, arch=arch, archive=str(stage / f"new-empire-control_{args.version}_linux_{arch}.tar.gz"), output=str(stage / "new-empire-control")))
+            print("Signed release verified; installing files...")
             install(args, stage, java_paths)
-        print("Installed signed release " + args.version + "; enabled new-empire-control.service.")
+        print("Installed signed release " + args.version + ".")
         print_installation_access()
         print("Minecraft instances require independent root registration with install-service; none were started.")
     except (ValueError, TypeError, KeyError, OSError, EOFError, tarfile.TarError, subprocess.SubprocessError) as error:
