@@ -67,6 +67,8 @@ sudo() {
                 result, trace, remaining = self.run_installer(**kwargs)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertNotIn("Bootstrap verified; starting installer", result.stdout)
+                if kwargs.get("tamper"):
+                    self.assertIn("Bootstrap SHA-256 verification failed", result.stderr)
                 self.assertNotIn("executed:", trace)
                 self.assertEqual(remaining, [])
 
