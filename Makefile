@@ -1,6 +1,14 @@
-.PHONY: check test frontend local build security dist release-plan release-test release-dry-run test-sandbox
+.DEFAULT_GOAL := help
+
+COMMANDS := help check test frontend local build security dist release-plan release-test release-dry-run test-sandbox
+
+.PHONY: $(COMMANDS)
 
 OUT ?= dist/release-$(VERSION)
+
+help:
+	@printf 'Declared Make commands:\n'
+	@printf '  make %s\n' $(COMMANDS)
 
 check:
 	bash scripts/check.sh
