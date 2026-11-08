@@ -12,12 +12,10 @@ Never reuse an already listed number, even if the work was performed in an isola
 
 ## Next available number
 
-`ADR-0001`
+`ADR-0002`
 
 ## Registered ADRs
 
 | ADR | Title | Related |
 |---|---|---|
-| — | — | — |
-
-*(empty table — no ADRs created yet)*
+| ADR-0001 | [Configure project-wide quality gates](ADR-0001-project-quality-gates.md) | `gui-quality-gates` |

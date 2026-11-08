@@ -9,6 +9,8 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage --coverage.reporter=lcov --coverage.reporter=json-summary",
+    "test:mutation": "stryker run",
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
@@ -32,6 +34,17 @@
     "tailwindcss": "^4.1.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.5",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
+    "@vitest/coverage-v8": "5.0.5",
     "vitest": "^5.0.5"
+  },
+  "overrides": {
+    "@stryker-mutator/core": {
+      "minimatch": "11.0.1",
+      "typed-rest-client": {
+        "qs": "6.16.1"
+      }
+    }
   }
 }
