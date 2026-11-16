@@ -1,0 +1,196 @@
+go version go1.27.3 linux/arm64
+Running offline job 604815fa55f7d7211f4af650a550510c (backup_offline); unrelated queued jobs will not run.
+604815fa55f7d7211f4af650a550510c: 30% Archived 31 of 96 bytes; verification follows
+{}
+Signed in; CLI session stored with owner-only permissions.
+Running offline job 4e86c19f388e260a873312093f339099 (backup_offline); unrelated queued jobs will not run.
+4e86c19f388e260a873312093f339099: 30% Archived 31 of 96 bytes; verification follows
+Running offline job 460404ef9af358d9f5db6cbccc02d671 (backup_verify); unrelated queued jobs will not run.
+460404ef9af358d9f5db6cbccc02d671: 10% Verifying the archive and every manifest entry
+Running offline job a3589f4b44ce50f4d4f50eecebbc84dc (restore); unrelated queued jobs will not run.
+a3589f4b44ce50f4d4f50eecebbc84dc: 5% Verifying the selected snapshot before stopping Minecraft
+Running offline job 02be679f5847b07211a390de55ab428e (restore); unrelated queued jobs will not run.
+02be679f5847b07211a390de55ab428e: 5% Verifying the selected snapshot before stopping Minecraft
+02be679f5847b07211a390de55ab428e: 27% Archived 31 of 116 bytes; verification follows
+02be679f5847b07211a390de55ab428e: 70% Extracting and validating restore data in same-filesystem staging
+Running offline job 6c251e2c50e98caf8c1821f5a587333f (backup_verify); unrelated queued jobs will not run.
+6c251e2c50e98caf8c1821f5a587333f: 100% Verifying the archive and every manifest entry
+Running offline job df2c873a6708248ed3aa807d6333c03f (recovery_filesystem); unrelated queued jobs will not run.
+Running offline job ffabd58a554a6b491215357a6727af26 (recovery_filesystem); unrelated queued jobs will not run.
+Running offline job 6c8870a15766090bb271bd8b1d50322e (recovery_filesystem); unrelated queued jobs will not run.
+6c8870a15766090bb271bd8b1d50322e: 21% Archived 31 of 175 bytes; verification follows
+Running offline job 8e3eb5b6c8bb0e3bc40f1723f28e5c47 (restore_reconcile); unrelated queued jobs will not run.
+8e3eb5b6c8bb0e3bc40f1723f28e5c47: 10% Verifying the recovery snapshot and stopped instance without replacing world data
+Running offline job 1b39bc1dc4b659e22b2927dfce2876fc (recovery_content); unrelated queued jobs will not run.
+Running offline job 9072983a74783b081a53fdfd1a335607 (recovery_filesystem); unrelated queued jobs will not run.
+Running offline job 5f23519eba3d61bb1261d82cc8a31789 (recovery_content); unrelated queued jobs will not run.
+5f23519eba3d61bb1261d82cc8a31789: 10% Archived 7 of 1196 bytes; verification follows
+Running offline job 3c0e7aa6c8f06e92c688810064e96982 (file); unrelated queued jobs will not run.
+3c0e7aa6c8f06e92c688810064e96982: 5% Checking paths and creating a verified restore point
+3c0e7aa6c8f06e92c688810064e96982: 28% Archived 31 of 110 bytes; verification follows
+Running offline job a1cb072682f9ec9f1541ccec396d589e (file); unrelated queued jobs will not run.
+a1cb072682f9ec9f1541ccec396d589e: 5% Checking paths and creating a verified restore point
+a1cb072682f9ec9f1541ccec396d589e: 28% Archived 31 of 107 bytes; verification follows
+Running offline job 519f1b78ffaf5a5e442f61fc50b72207 (file); unrelated queued jobs will not run.
+519f1b78ffaf5a5e442f61fc50b72207: 30% Archived 31 of 96 bytes; verification follows
+Running offline job 37a6009210b77e00e17c3e1691c0421d (backup_offline); unrelated queued jobs will not run.
+37a6009210b77e00e17c3e1691c0421d: 30% Archived 31 of 96 bytes; verification follows
+Running offline job 66bce0a57eb3f123b960bcb2762f15f9 (restore); unrelated queued jobs will not run.
+66bce0a57eb3f123b960bcb2762f15f9: 5% Verifying the selected snapshot before stopping Minecraft
+66bce0a57eb3f123b960bcb2762f15f9: 27% Archived 31 of 115 bytes; verification follows
+66bce0a57eb3f123b960bcb2762f15f9: 70% Extracting and validating restore data in same-filesystem staging
+Running offline job fd898f0409f4619e747b43b0995ec2e2 (recovery_filesystem); unrelated queued jobs will not run.
+Running offline job afa2e33001e24262e90897f058bf9a76 (restore_reconcile); unrelated queued jobs will not run.
+afa2e33001e24262e90897f058bf9a76: 10% Verifying the recovery snapshot and stopped instance without replacing world data
+Running offline job e27459010a9d9b2b303a4aed21281650 (restore_reconcile); unrelated queued jobs will not run.
+e27459010a9d9b2b303a4aed21281650: 10% Verifying the recovery snapshot and stopped instance without replacing world data
+Running offline job 1c777c8e770fbc7db9d34a216b770edc (backup_offline); unrelated queued jobs will not run.
+1c777c8e770fbc7db9d34a216b770edc: 30% Archived 31 of 96 bytes; verification follows
+Running offline job ce9a00b1056669601ee10c9e3fbca160 (restore); unrelated queued jobs will not run.
+ce9a00b1056669601ee10c9e3fbca160: 5% Verifying the selected snapshot before stopping Minecraft
+ce9a00b1056669601ee10c9e3fbca160: 29% Archived 31 of 102 bytes; verification follows
+ce9a00b1056669601ee10c9e3fbca160: 70% Extracting and validating restore data in same-filesystem staging
+Running offline job f1ee442bb7928efa9b87295d374d5746 (recovery_filesystem); unrelated queued jobs will not run.
+f1ee442bb7928efa9b87295d374d5746: 21% Archived 31 of 175 bytes; verification follows
+Running offline job d7b97dc1358320a970ddbf697fb7d242 (restore_reconcile); unrelated queued jobs will not run.
+d7b97dc1358320a970ddbf697fb7d242: 10% Verifying the recovery snapshot and stopped instance without replacing world data
+Running offline job 1f1c787b293c8a8d110dd073bceae6c2 (backup_offline); unrelated queued jobs will not run.
+1f1c787b293c8a8d110dd073bceae6c2: 30% Archived 31 of 96 bytes; verification follows
+Running offline job cc2477ee38d972552c377713cbe38c20 (restore); unrelated queued jobs will not run.
+cc2477ee38d972552c377713cbe38c20: 5% Verifying the selected snapshot before stopping Minecraft
+cc2477ee38d972552c377713cbe38c20: 29% Archived 31 of 102 bytes; verification follows
+cc2477ee38d972552c377713cbe38c20: 70% Extracting and validating restore data in same-filesystem staging
+Running offline job bef88c123fb4f30923695cd854c146b6 (restore_reconcile); unrelated queued jobs will not run.
+bef88c123fb4f30923695cd854c146b6: 10% Verifying the recovery snapshot and stopped instance without replacing world data
+Running offline job 422ceeb3a50cfff4c28eda76464d5c32 (recovery_filesystem); unrelated queued jobs will not run.
+Running offline job ef1da55f30b749e878ec64771381634a (start); unrelated queued jobs will not run.
+ef1da55f30b749e878ec64771381634a: 10% Validating the instance runtime
+Running offline job 042756b79fbd766598f090744ea60027 (restore_reconcile); unrelated queued jobs will not run.
+042756b79fbd766598f090744ea60027: 10% Verifying the recovery snapshot and stopped instance without replacing world data
+Running offline job 448aadc92433e679791f64fc5749c68a (restore_reconcile); unrelated queued jobs will not run.
+448aadc92433e679791f64fc5749c68a: 10% Verifying the recovery snapshot and stopped instance without replacing world data
+Running offline job cf10e91414aa99168b75eab9d5f2c1f3 (backup_offline); unrelated queued jobs will not run.
+cf10e91414aa99168b75eab9d5f2c1f3: 30% Archived 31 of 96 bytes; verification follows
+Running offline job 74d8068c4459188cfdee49e507d92e26 (restore); unrelated queued jobs will not run.
+74d8068c4459188cfdee49e507d92e26: 5% Verifying the selected snapshot before stopping Minecraft
+74d8068c4459188cfdee49e507d92e26: 29% Archived 31 of 102 bytes; verification follows
+74d8068c4459188cfdee49e507d92e26: 70% Extracting and validating restore data in same-filesystem staging
+Running offline job 105c29c22f4c29c725554da38be226d8 (recovery_filesystem); unrelated queued jobs will not run.
+Running offline job c57da36eed1f08efd723d18a0cb66508 (backup_offline); unrelated queued jobs will not run.
+c57da36eed1f08efd723d18a0cb66508: 30% Archived 31 of 96 bytes; verification follows
+Running offline job 127a46c5390222207bcbc4bc73864871 (restore); unrelated queued jobs will not run.
+127a46c5390222207bcbc4bc73864871: 5% Verifying the selected snapshot before stopping Minecraft
+127a46c5390222207bcbc4bc73864871: 29% Archived 31 of 102 bytes; verification follows
+127a46c5390222207bcbc4bc73864871: 70% Extracting and validating restore data in same-filesystem staging
+Running offline job 92cafb53f97d94ffa5d3590e4af010ed (recovery_filesystem); unrelated queued jobs will not run.
+Running offline job c54667bd016c3b85d5e3635f4a7461b2 (backup_offline); unrelated queued jobs will not run.
+c54667bd016c3b85d5e3635f4a7461b2: 30% Archived 31 of 96 bytes; verification follows
+Running offline job 01ef0355f1228a1097c3d116f6a03192 (restore); unrelated queued jobs will not run.
+01ef0355f1228a1097c3d116f6a03192: 5% Verifying the selected snapshot before stopping Minecraft
+01ef0355f1228a1097c3d116f6a03192: 29% Archived 31 of 102 bytes; verification follows
+01ef0355f1228a1097c3d116f6a03192: 70% Extracting and validating restore data in same-filesystem staging
+Running offline job 01dbae9782e80fed62b9da4d18010432 (recovery_filesystem); unrelated queued jobs will not run.
+Running offline job 90919463c010ee2ef45f8d1683192b0f (backup_offline); unrelated queued jobs will not run.
+90919463c010ee2ef45f8d1683192b0f: 30% Archived 31 of 96 bytes; verification follows
+Running offline job 8f9e2fe1a332d44ee3f23ef8a4a7129a (restore); unrelated queued jobs will not run.
+8f9e2fe1a332d44ee3f23ef8a4a7129a: 5% Verifying the selected snapshot before stopping Minecraft
+8f9e2fe1a332d44ee3f23ef8a4a7129a: 29% Archived 31 of 102 bytes; verification follows
+8f9e2fe1a332d44ee3f23ef8a4a7129a: 70% Extracting and validating restore data in same-filesystem staging
+Running offline job 64d4a504db261e5917531df635dd9032 (recovery_filesystem); unrelated queued jobs will not run.
+Running offline job 1610bb85531efc77c0f4d1b07ec70daf (backup_offline); unrelated queued jobs will not run.
+1610bb85531efc77c0f4d1b07ec70daf: 30% Archived 31 of 96 bytes; verification follows
+Running offline job fcdc89ce40900ad918685661fb1c1d0a (restore); unrelated queued jobs will not run.
+fcdc89ce40900ad918685661fb1c1d0a: 5% Verifying the selected snapshot before stopping Minecraft
+fcdc89ce40900ad918685661fb1c1d0a: 29% Archived 31 of 102 bytes; verification follows
+fcdc89ce40900ad918685661fb1c1d0a: 70% Extracting and validating restore data in same-filesystem staging
+Running offline job db1cab169ad16d423116082453e3f262 (recovery_filesystem); unrelated queued jobs will not run.
+Running offline job ad2d9f14afe7b24343ae175f2d30d9df (backup_offline); unrelated queued jobs will not run.
+ad2d9f14afe7b24343ae175f2d30d9df: 30% Archived 31 of 96 bytes; verification follows
+Running offline job 1743f9123dd318f1b0de74b570a4046d (restore); unrelated queued jobs will not run.
+1743f9123dd318f1b0de74b570a4046d: 5% Verifying the selected snapshot before stopping Minecraft
+1743f9123dd318f1b0de74b570a4046d: 29% Archived 31 of 102 bytes; verification follows
+1743f9123dd318f1b0de74b570a4046d: 70% Extracting and validating restore data in same-filesystem staging
+Running offline job 399e5806110947bd2395aa1796521a3d (recovery_filesystem); unrelated queued jobs will not run.
+Running offline job 8443fbf080014cf7b5fcf317d5972e2c (backup_offline); unrelated queued jobs will not run.
+8443fbf080014cf7b5fcf317d5972e2c: 30% Archived 31 of 96 bytes; verification follows
+Running offline job db413a6af6f67c5f3a40f0bbb62b1193 (restore); unrelated queued jobs will not run.
+db413a6af6f67c5f3a40f0bbb62b1193: 5% Verifying the selected snapshot before stopping Minecraft
+db413a6af6f67c5f3a40f0bbb62b1193: 29% Archived 31 of 102 bytes; verification follows
+db413a6af6f67c5f3a40f0bbb62b1193: 70% Extracting and validating restore data in same-filesystem staging
+Running offline job 9761ec4feb767a8ee040fcbc7732775b (recovery_filesystem); unrelated queued jobs will not run.
+Running offline job f2db060fb68b056f0a96a14bead19eae (backup_offline); unrelated queued jobs will not run.
+f2db060fb68b056f0a96a14bead19eae: 30% Archived 31 of 96 bytes; verification follows
+Running offline job 2c1956adb88981b5247b04e98a0a6e57 (restore); unrelated queued jobs will not run.
+2c1956adb88981b5247b04e98a0a6e57: 5% Verifying the selected snapshot before stopping Minecraft
+2c1956adb88981b5247b04e98a0a6e57: 29% Archived 31 of 102 bytes; verification follows
+2c1956adb88981b5247b04e98a0a6e57: 70% Extracting and validating restore data in same-filesystem staging
+Running offline job 355b31b0dbfede73a832ee72c17bb5fe (recovery_filesystem); unrelated queued jobs will not run.
+Running offline job 891eda67f3dcac486b91af4e8d42f82b (backup_offline); unrelated queued jobs will not run.
+891eda67f3dcac486b91af4e8d42f82b: 30% Archived 31 of 96 bytes; verification follows
+Running offline job 8809e12eae6f2b23f59bda7ff69c124a (restore); unrelated queued jobs will not run.
+8809e12eae6f2b23f59bda7ff69c124a: 5% Verifying the selected snapshot before stopping Minecraft
+8809e12eae6f2b23f59bda7ff69c124a: 29% Archived 31 of 102 bytes; verification follows
+8809e12eae6f2b23f59bda7ff69c124a: 70% Extracting and validating restore data in same-filesystem staging
+Running offline job b5acadfc713f51882dbb0f03d1da5a8d (recovery_filesystem); unrelated queued jobs will not run.
+Running offline job f1da3930d6ad5f3f74bf6d43ac327c4d (backup_offline); unrelated queued jobs will not run.
+f1da3930d6ad5f3f74bf6d43ac327c4d: 30% Archived 31 of 96 bytes; verification follows
+Running offline job c80624704769d8799433a73754ee99f1 (restore); unrelated queued jobs will not run.
+c80624704769d8799433a73754ee99f1: 5% Verifying the selected snapshot before stopping Minecraft
+c80624704769d8799433a73754ee99f1: 29% Archived 31 of 102 bytes; verification follows
+c80624704769d8799433a73754ee99f1: 70% Extracting and validating restore data in same-filesystem staging
+Running offline job 7e1bb5f2ac5fbd6c7ac887db134205d2 (backup_offline); unrelated queued jobs will not run.
+7e1bb5f2ac5fbd6c7ac887db134205d2: 30% Archived 31 of 96 bytes; verification follows
+Running offline job 50ad5753b65e978d1ed9fd1b46503ddc (restore); unrelated queued jobs will not run.
+50ad5753b65e978d1ed9fd1b46503ddc: 5% Verifying the selected snapshot before stopping Minecraft
+50ad5753b65e978d1ed9fd1b46503ddc: 29% Archived 31 of 102 bytes; verification follows
+50ad5753b65e978d1ed9fd1b46503ddc: 70% Extracting and validating restore data in same-filesystem staging
+Running offline job ebc861bb292d6527b65f0dd3b1481b39 (recovery_filesystem); unrelated queued jobs will not run.
+Running offline job 4bc4b31170afa79da5382461e6a341ef (backup_offline); unrelated queued jobs will not run.
+4bc4b31170afa79da5382461e6a341ef: 30% Archived 31 of 96 bytes; verification follows
+Running offline job 6df80909e73c143733b9073ca45817ba (recovery_runtime); unrelated queued jobs will not run.
+6df80909e73c143733b9073ca45817ba: 10% Verifying retained runtime files against the pre-migration backup; worlds will not be restored
+Running offline job 1afd675bab89d6e62e126ec81459d5eb (start); unrelated queued jobs will not run.
+1afd675bab89d6e62e126ec81459d5eb: 10% Validating the instance runtime
+Running offline job 1123a3acf698d0269d0b4945e9b4913f (recovery_cancellation_fixture); unrelated queued jobs will not run.
+{
+  "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "version": "1.1.0",
+  "previous_version": "1.0.0",
+  "schema": 3,
+  "channel": "stable",
+  "state": "staged",
+  "binary_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "updated_at": "0001-01-01T00:00:00Z"
+}
+--- FAIL: TestOpenPrivateUpdaterStorageRetainsDirectoryIdentity (0.00s)
+    updater_schema_linux_test.go:352: schema checks require private root-owned updater storage
+FAIL
+coverage: 48.2% of statements
+FAIL	github.com/gabrielpgava/newempire-server-control/cmd/control	70.963s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/api	151.432s	coverage: 58.9% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/auth	67.147s	coverage: 71.2% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/backups	1.364s	coverage: 77.3% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/config	1.044s	coverage: 76.3% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/database	5.473s	coverage: 76.5% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/fabric	7.683s	coverage: 87.2% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/files	1.219s	coverage: 72.6% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/importer	1.257s	coverage: 72.5% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/instances	1.244s	coverage: 35.8% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/jobs	4.707s	coverage: 55.6% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/lock	1.016s	coverage: 88.2% of statements
+	github.com/gabrielpgava/newempire-server-control/internal/model		coverage: 0.0% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/modpacks	4.192s	coverage: 76.9% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/modrinth	3.822s	coverage: 75.5% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/netguard	1.025s	coverage: 17.9% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/notifications	1.765s	coverage: 85.1% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/panelupdate	1.030s	coverage: 0.0% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/rcon	1.312s	coverage: 86.3% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/runtime	2.143s	coverage: 90.3% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/scheduler	1.040s	coverage: 28.9% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/secrets	1.057s	coverage: 76.8% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/servicehelper	1.150s	coverage: 43.2% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/storage	3.575s	coverage: 88.3% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/updates	11.201s	coverage: 82.5% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/uploads	1.522s	coverage: 74.2% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/web	1.046s	coverage: 75.0% of statements
+FAIL
