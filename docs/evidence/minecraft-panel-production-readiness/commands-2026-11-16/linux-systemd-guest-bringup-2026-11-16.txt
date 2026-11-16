@@ -1,0 +1,73 @@
+# Disposable Linux/systemd guest bring-up
+
+Date: 2026-11-16
+Repository HEAD used for the panel binary: 4e33053f52f0c3e901ddb4c2742b3177e6a36bfd
+Guest: Debian GNU/Linux 12 (bookworm), aarch64, kernel 6.1.0-54-cloud-arm64
+Scope: disposable local QEMU guest only; no production or staging data used.
+
+## Build and artifact identity
+
+Command:
+
+```sh
+GOTOOLCHAIN=go1.27.4 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -mod=readonly -trimpath -o /private/tmp/nec-linux-host.pQWJfA/new-empire-control ./cmd/control
+```
+
+Result: exit 0, `LINUX_ARM64_BUILD_OK`.
+
+The output is a statically linked ELF 64-bit ARM aarch64 executable. SHA-256:
+
+```text
+b2230e1b4bfd08311e1d983f549df83f4e035ae8fe8a6d4927f1b130183ce56e
+```
+
+The same file hash was verified after transfer to the guest. The binary reports
+version `dev`, commit `unknown`, schema 3. This was a local source build, not a
+signed release artifact.
+
+## Guest prerequisites and panel service
+
+- systemd 252.39-1~deb12u2; `systemctl is-system-running` returned `running`.
+- OpenJDK 17.0.21 at canonical executable path
+  `/usr/lib/jvm/java-17-openjdk-arm64/bin/java`; executable is root-owned mode
+  0755.
+- Sudo 1.9.13p3.
+- Required installer utility paths were executable:
+  `/usr/bin/openssl`, `/usr/bin/systemctl`, `/usr/sbin/visudo`,
+  `/usr/sbin/nft`, `/usr/bin/sudo`, and `/usr/sbin/nologin`.
+- Debian `nftables` package was installed in the disposable guest; `nftables
+  v1.0.6` was verified at `/usr/sbin/nft`.
+- The panel binary, launcher, runtime-helper wrapper, systemd unit, sudoers
+  policy, and test configuration were installed manually from the current
+  checkout. `deploy/install.py` was not executed; this does not validate the
+  signed-release installer.
+- `visudo --check --file /etc/sudoers.d/new-empire-control` returned
+  `/etc/sudoers.d/new-empire-control: parsed OK`.
+- `new-empire-control.service` runs as the unprivileged
+  `new-empire-control` account and reported `active`. Its main PID changed from
+  2119 to 2372 after `systemctl restart new-empire-control.service`.
+- `GET http://127.0.0.1:8080/healthz` returned HTTP 200 with
+  `{"status":"ok"}` both before and after restart.
+- A disposable owner setup and login succeeded through the local API; the
+  setup token and password were not printed or included in this evidence file.
+- Authenticated `GET /api/v1/java` returned HTTP 200 with one configured Java
+  executable. Authenticated `GET /api/v1/instances` returned HTTP 200 with zero
+  instances.
+- A complete create request with `eula: false` returned HTTP 400,
+  `Minecraft EULA acceptance must be explicit`; the instance list remained
+  empty.
+
+## Guest-provisioning warning and remaining acceptance
+
+Cloud-init reports `done`, but `cloud-init schema --system` reported the
+NoCloud user record invalid because it included an unsupported `shell` field.
+The guest booted and the panel service ran, but the provisioning record is not
+schema-clean.
+
+No EULA was accepted, no Fabric instance or Minecraft server was created or
+started, and no mod, world backup/restore, runtime update, rollback, or
+restart-during-job scenario was exercised. This evidence establishes a
+booted Linux/systemd test candidate and a real panel service health/restart
+smoke only; it does not pass the required two-Fabric acceptance or the
+signed-release installer scenario. Production readiness remains
+**NOT PRODUCTION READY**.
