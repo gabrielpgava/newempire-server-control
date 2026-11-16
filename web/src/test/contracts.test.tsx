@@ -200,8 +200,12 @@ describe('local and offsite backup boundaries', () => {
     mockAPI((path, init) => {
       if (init.method === 'POST') { writes.push({ path, body: init.body ? JSON.parse(String(init.body)) : undefined }); return job }
       reads.push(path)
-      if (path.endsWith('/preview')) return { files: [], file_count: 0, total_bytes: 0, warnings: [] }
-      return [{ ...backup, local, offsite: { state: 'uploaded', object: { verification: 'head-metadata' } } }]
+      if (path.endsWith('/worlds')) return { active: 'world', worlds: [] }
+      if (path.endsWith('/backups/profiles')) return []
+      if (path.endsWith('/backups/save-recovery')) return { pending: false }
+      if (path.endsWith('/preview')) return { preview_hash: 'a'.repeat(64), selection: {}, effects: [], files: [], file_count: 0, total_bytes: 0, warnings: [] }
+      if (path.endsWith('/backups')) return [{ ...backup, local, offsite: { state: 'uploaded', object: { verification: 'head-metadata' } } }]
+      return []
     })
     const user = userEvent.setup(); renderUI(<Backups instance={instance} user={owner} />)
     expect(await screen.findByText('not stored locally')).toBeVisible()
@@ -225,7 +229,7 @@ describe('local and offsite backup boundaries', () => {
     await waitFor(() => expect(reads).toContain(`/instances/${instance.id}/backups/${backup.id}/preview`))
   })
   it.each([true, false])('keeps archived secrets and offsite fetch admin-only for operators (local=%s)', async local => {
-    mockAPI(() => [{ ...backup, local, offsite: { state: 'uploaded' } }])
+    mockAPI(path => path.endsWith('/backups/profiles') ? [] : path.endsWith('/backups/save-recovery') ? { pending: false } : [{ ...backup, local, offsite: { state: 'uploaded' } }])
     renderUI(<Backups instance={instance} user={operator} />); await screen.findByText('Before changes')
     expect(screen.getByRole('button', { name: 'Create backup' })).toBeEnabled()
     expect(screen.queryByRole('link', { name: /Download backup/ })).not.toBeInTheDocument()
@@ -234,7 +238,14 @@ describe('local and offsite backup boundaries', () => {
     expect(screen.getByRole('button', { name: 'Verify' })).toHaveProperty('disabled', !local)
   })
   it('reports fetch failures without enabling restore or verification', async () => {
-    mockAPI((path, init) => init.method === 'POST' ? json({ error: 'The remote archive checksum did not match.' }, 409) : [{ ...backup, local: false, offsite: { state: 'uploaded' } }])
+    mockAPI((path, init) => {
+      if (init.method === 'POST') return json({ error: 'The remote archive checksum did not match.' }, 409)
+      if (path.endsWith('/worlds')) return { active: 'world', worlds: [] }
+      if (path.endsWith('/backups/profiles')) return []
+      if (path.endsWith('/backups/save-recovery')) return { pending: false }
+      if (path.endsWith('/backups')) return [{ ...backup, local: false, offsite: { state: 'uploaded' } }]
+      return []
+    })
     const user = userEvent.setup(); renderUI(<Backups instance={instance} user={admin} />)
     await user.click(await screen.findByRole('button', { name: 'Fetch verified offsite copy' }))
     expect(await screen.findByText('The remote archive checksum did not match.')).toBeVisible()

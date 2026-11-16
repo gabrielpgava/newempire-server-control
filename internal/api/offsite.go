@@ -11,9 +11,7 @@ import (
 	"github.com/gabrielpgava/newempire-server-control/internal/backups"
 	"github.com/gabrielpgava/newempire-server-control/internal/files"
 	"github.com/gabrielpgava/newempire-server-control/internal/jobs"
-	"github.com/gabrielpgava/newempire-server-control/internal/model"
 	"github.com/gabrielpgava/newempire-server-control/internal/storage"
-	"github.com/go-chi/chi/v5"
 )
 
 func (a *App) remoteBackups(ctx context.Context, id string) ([]offsiteRecord, error) {
@@ -37,12 +35,7 @@ func (a *App) remoteBackups(ctx context.Context, id string) ([]offsiteRecord, er
 	return all, rows.Err()
 }
 func (a *App) fetchOffsite(w http.ResponseWriter, r *http.Request) {
-	id := chi.URLParam(r, "backupID")
-	if !model.ValidID(id) {
-		fail(w, 400, errors.New("invalid backup identifier"))
-		return
-	}
-	a.enqueue(w, r, instance(r).ID, "offsite_fetch", map[string]string{"backup_id": id})
+	a.queueBackupOperation(w, r, "offsite_fetch")
 }
 func (a *App) registerOffsiteJobs() {
 	a.Jobs.Register("offsite_fetch", 0, func(ctx context.Context, t *jobs.Task, raw json.RawMessage) (any, error) {

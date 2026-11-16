@@ -61,30 +61,47 @@ func parseRequest(args []string) (request, error) {
 	if len(args) == 1 && (args[0] == "panel-update" || args[0] == "provision") {
 		return request{op: args[0]}, nil
 	}
+	return parseInstanceRequest(args)
+}
+
+func parseInstanceRequest(args []string) (request, error) {
 	if len(args) < 2 || !model.ValidID(args[1]) {
 		return request{}, errors.New("expected an operation and a 32-character lowercase hexadecimal instance ID")
 	}
 	r := request{op: args[0], id: args[1], lines: 200}
+	if err := validateRequestArguments(&r, args); err != nil {
+		return request{}, err
+	}
+	return r, nil
+}
+
+func validateRequestArguments(r *request, args []string) error {
 	switch r.op {
 	case "start", "stop", "restart", "status", "protect", "prepare", "reconfigure":
 		if len(args) != 2 {
-			return request{}, errors.New("operation does not accept additional arguments")
+			return errors.New("operation does not accept additional arguments")
 		}
 	case "logs":
-		if len(args) > 3 {
-			return request{}, errors.New("logs accepts only an optional line count")
-		}
-		if len(args) == 3 {
-			n, err := strconv.Atoi(args[2])
-			if err != nil || n < 1 || n > 1000 || strconv.Itoa(n) != args[2] {
-				return request{}, errors.New("log line count must be an integer from 1 to 1000")
-			}
-			r.lines = n
-		}
+		return parseLogLineCount(r, args)
 	default:
-		return request{}, errors.New("unsupported runtime operation")
+		return errors.New("unsupported runtime operation")
 	}
-	return r, nil
+	return nil
+}
+
+func parseLogLineCount(r *request, args []string) error {
+	if len(args) > 3 {
+		return errors.New("logs accepts only an optional line count")
+	}
+	if len(args) == 2 {
+		return nil
+	}
+	n, err := strconv.Atoi(args[2])
+	if err != nil || n < 1 || n > 1000 || strconv.Itoa(n) != args[2] {
+		return errors.New("log line count must be an integer from 1 to 1000")
+	}
+	r.lines = n
+	return nil
 }
 
 func decode(r io.Reader, dst any) error {
@@ -122,28 +139,56 @@ func uniqueJSONKeys(d *json.Decoder, depth int) error {
 	if !ok {
 		return nil
 	}
+	if delim == '{' {
+		return uniqueJSONObjectKeys(d, depth)
+	}
+	if delim == '[' {
+		return uniqueJSONArrayValues(d, depth)
+	}
+	return nil
+}
+
+func uniqueJSONObjectKeys(d *json.Decoder, depth int) error {
 	seen := map[string]bool{}
 	for d.More() {
-		if delim == '{' {
-			key, err := d.Token()
-			if err != nil {
-				return err
-			}
-			name, ok := key.(string)
-			if !ok {
-				return errors.New("invalid key")
-			}
-			name = strings.ToLower(name)
-			if seen[name] {
-				return errors.New("duplicate key")
-			}
-			seen[name] = true
+		if err := readUniqueJSONKey(d, seen); err != nil {
+			return err
 		}
 		if err := uniqueJSONKeys(d, depth+1); err != nil {
 			return err
 		}
 	}
-	_, err = d.Token()
+	return consumeJSONClosingToken(d)
+}
+
+func uniqueJSONArrayValues(d *json.Decoder, depth int) error {
+	for d.More() {
+		if err := uniqueJSONKeys(d, depth+1); err != nil {
+			return err
+		}
+	}
+	return consumeJSONClosingToken(d)
+}
+
+func readUniqueJSONKey(d *json.Decoder, seen map[string]bool) error {
+	key, err := d.Token()
+	if err != nil {
+		return err
+	}
+	name, ok := key.(string)
+	if !ok {
+		return errors.New("invalid key")
+	}
+	name = strings.ToLower(name)
+	if seen[name] {
+		return errors.New("duplicate key")
+	}
+	seen[name] = true
+	return nil
+}
+
+func consumeJSONClosingToken(d *json.Decoder) error {
+	_, err := d.Token()
 	return err
 }
 
@@ -165,24 +210,49 @@ func (p policy) validate() error {
 	if len(p.JavaPaths) == 0 || len(p.JavaPaths) > 32 || len(p.AdoptRoots) > 32 {
 		return errors.New("configure 1–32 exact java_paths and at most 32 adopt_roots")
 	}
-	roots := append([]string{p.ManagedRoot}, p.AdoptRoots...)
+	if err := validatePolicyRoots(p.ManagedRoot, p.AdoptRoots); err != nil {
+		return err
+	}
+	return validateJavaPaths(p.JavaPaths)
+}
+
+func validatePolicyRoots(managedRoot string, adoptRoots []string) error {
+	roots := append([]string{managedRoot}, adoptRoots...)
 	for i, root := range roots {
-		if !cleanPath(root) {
-			return errors.New("data roots must be canonical absolute paths without special characters")
+		if err := validatePolicyRoot(root); err != nil {
+			return err
 		}
-		for _, reserved := range []string{"/etc", "/usr", "/opt", "/bin", "/sbin", "/proc", "/sys", "/dev", "/run", "/tmp", "/var/tmp", "/root", "/home", "/var/lib/new-empire-control"} {
-			if within(reserved, root) || within(root, reserved) {
-				return errors.New("data roots must not overlap protected system or panel directories")
-			}
-		}
-		for _, other := range roots[:i] {
-			if within(root, other) || within(other, root) {
-				return errors.New("managed and adoption roots must not overlap")
-			}
+		if err := validatePolicyRootOverlap(root, roots[:i]); err != nil {
+			return err
 		}
 	}
+	return nil
+}
+
+func validatePolicyRoot(root string) error {
+	if !cleanPath(root) {
+		return errors.New("data roots must be canonical absolute paths without special characters")
+	}
+	for _, reserved := range []string{"/etc", "/usr", "/opt", "/bin", "/sbin", "/proc", "/sys", "/dev", "/run", "/tmp", "/var/tmp", "/root", "/home", "/var/lib/new-empire-control"} {
+		if within(reserved, root) || within(root, reserved) {
+			return errors.New("data roots must not overlap protected system or panel directories")
+		}
+	}
+	return nil
+}
+
+func validatePolicyRootOverlap(root string, priorRoots []string) error {
+	for _, other := range priorRoots {
+		if within(root, other) || within(other, root) {
+			return errors.New("managed and adoption roots must not overlap")
+		}
+	}
+	return nil
+}
+
+func validateJavaPaths(paths []string) error {
 	seen := make(map[string]bool)
-	for _, path := range p.JavaPaths {
+	for _, path := range paths {
 		if !cleanPath(path) || seen[path] {
 			return errors.New("java_paths must contain distinct canonical absolute executable paths")
 		}
@@ -192,43 +262,103 @@ func (p policy) validate() error {
 }
 
 func validateInstance(p policy, i model.Instance) error {
+	if err := validateInstanceIdentity(i); err != nil {
+		return err
+	}
+	if err := validateInstanceName(i.Name); err != nil {
+		return err
+	}
+	if err := validateInstanceVersions(i); err != nil {
+		return err
+	}
+	if err := validateInstanceRoot(p, i); err != nil {
+		return err
+	}
+	if err := validateInstanceJavaPath(p.JavaPaths, i.JavaPath); err != nil {
+		return err
+	}
+	if err := validateInstanceJar(i.Jar); err != nil {
+		return err
+	}
+	if err := validateInstanceMemory(p.MaxMemoryMB, i.MemoryMB); err != nil {
+		return err
+	}
+	return validateInstancePorts(i.Port, i.RCONPort)
+}
+
+func validateInstanceIdentity(i model.Instance) error {
 	if !model.ValidID(i.ID) || !i.EULA {
 		return errors.New("instance requires a valid ID and explicit EULA acceptance")
 	}
-	if !utf8.ValidString(i.Name) || len([]rune(i.Name)) == 0 || len([]rune(i.Name)) > 128 || strings.IndexFunc(i.Name, unicode.IsControl) >= 0 || strings.TrimSpace(i.Name) == "" {
+	return nil
+}
+
+func validateInstanceName(name string) error {
+	if !utf8.ValidString(name) {
 		return errors.New("instance name must be 1–128 printable characters")
 	}
+	runes := []rune(name)
+	if len(runes) == 0 || len(runes) > 128 || strings.IndexFunc(name, unicode.IsControl) >= 0 || strings.TrimSpace(name) == "" {
+		return errors.New("instance name must be 1–128 printable characters")
+	}
+	return nil
+}
+
+func validateInstanceVersions(i model.Instance) error {
 	if !safeVersion.MatchString(i.MinecraftVersion) || !safeVersion.MatchString(i.LoaderVersion) || i.CreatedAt.IsZero() {
 		return errors.New("instance requires explicit Minecraft/Fabric versions and creation time")
 	}
+	return nil
+}
+
+func validateInstanceRoot(p policy, i model.Instance) error {
 	if !cleanPath(i.Root) {
 		return errors.New("instance root must be a canonical absolute path without special characters")
 	}
 	if i.Adopted {
-		allowed := false
-		for _, root := range p.AdoptRoots {
-			allowed = allowed || (i.Root != root && within(root, i.Root))
-		}
-		if !allowed {
+		if !withinAdoptRoot(i.Root, p.AdoptRoots) {
 			return errors.New("adopted instance is outside configured adoption roots")
 		}
 	} else if i.Root != filepath.Join(p.ManagedRoot, i.ID) {
 		return errors.New("managed instance root must be managed_root/ID")
 	}
-	allowed := false
-	for _, path := range p.JavaPaths {
-		allowed = allowed || i.JavaPath == path
+	return nil
+}
+
+func withinAdoptRoot(instanceRoot string, adoptRoots []string) bool {
+	for _, root := range adoptRoots {
+		if instanceRoot != root && within(root, instanceRoot) {
+			return true
+		}
 	}
-	if !allowed {
-		return errors.New("Java executable is not explicitly allowlisted")
+	return false
+}
+
+func validateInstanceJavaPath(javaPaths []string, javaPath string) error {
+	for _, path := range javaPaths {
+		if javaPath == path {
+			return nil
+		}
 	}
-	if len(i.Jar) > 1024 || !safeJar.MatchString(i.Jar) || filepath.IsAbs(i.Jar) || filepath.Clean(i.Jar) != i.Jar || strings.HasPrefix(i.Jar, "../") {
+	return errors.New("Java executable is not explicitly allowlisted")
+}
+
+func validateInstanceJar(jar string) error {
+	if len(jar) > 1024 || !safeJar.MatchString(jar) || filepath.IsAbs(jar) || filepath.Clean(jar) != jar || strings.HasPrefix(jar, "../") {
 		return errors.New("launcher must be a safe relative .jar path")
 	}
-	if i.MemoryMB < 256 || i.MemoryMB > p.MaxMemoryMB {
+	return nil
+}
+
+func validateInstanceMemory(maxMemoryMB, memoryMB int) error {
+	if memoryMB < 256 || memoryMB > maxMemoryMB {
 		return errors.New("instance memory is outside root-approved limits")
 	}
-	if i.Port < 1024 || i.Port > 65535 || i.RCONPort < 1024 || i.RCONPort > 65535 || i.Port == i.RCONPort {
+	return nil
+}
+
+func validateInstancePorts(port, rconPort int) error {
+	if port < 1024 || port > 65535 || rconPort < 1024 || rconPort > 65535 || port == rconPort {
 		return errors.New("game and RCON ports must be distinct unprivileged TCP ports")
 	}
 	return nil

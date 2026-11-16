@@ -115,13 +115,17 @@ func sourceFiles(t *testing.T) map[string][]byte {
 }
 
 func stageSourceUpload(t *testing.T, h *harness, data []byte) string {
+	return stageUpload(t, h, "source.zip", data)
+}
+
+func stageUpload(t *testing.T, h *harness, filename string, data []byte) string {
 	t.Helper()
 	req := httptest.NewRequest("POST", "http://127.0.0.1:8080/api/v1/uploads/", nil)
 	req.Header.Set("Origin", h.app.Config.PublicURL)
 	req.Header.Set("X-CSRF-Token", h.session.CSRF)
 	req.Header.Set("Tus-Resumable", "1.0.0")
 	req.Header.Set("Upload-Length", strconv.Itoa(len(data)))
-	req.Header.Set("Upload-Metadata", "filename "+base64.StdEncoding.EncodeToString([]byte("source.zip")))
+	req.Header.Set("Upload-Metadata", "filename "+base64.StdEncoding.EncodeToString([]byte(filename)))
 	req.AddCookie(&http.Cookie{Name: "nec_session", Value: h.session.Token})
 	response := httptest.NewRecorder()
 	h.handler.ServeHTTP(response, req)

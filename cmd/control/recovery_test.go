@@ -207,12 +207,74 @@ func recoveryBackupID(t *testing.T, result any) string {
 	return body.Backup.ID
 }
 
+func offlineRestorePreviewHash(t *testing.T, p *offlinePanel, instanceID, backupID string) string {
+	t.Helper()
+	result, err := p.backup(t.Context(), []string{"preview", instanceID, backupID}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	preview, ok := result.(map[string]any)
+	if !ok {
+		t.Fatalf("unexpected restore preview: %#v", result)
+	}
+	hash, ok := preview["preview_hash"].(string)
+	if !ok || len(hash) != 64 {
+		t.Fatalf("restore preview omitted its current plan hash: %#v", result)
+	}
+	if _, err := hex.DecodeString(hash); err != nil {
+		t.Fatalf("restore preview returned an invalid plan hash: %q", hash)
+	}
+	return hash
+}
+
+func TestOfflineRestorePreviewIncludesCurrentPlanHash(t *testing.T) {
+	if unprivilegedRecoveryTest(t) {
+		return
+	}
+	c, i := recoveryFixture(t)
+	p, _ := openRecoveryFixture(t, c)
+	created, err := p.backup(t.Context(), []string{"create", i.ID}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id := recoveryBackupID(t, created)
+	putRecoveryFile(t, filepath.Join(i.Root, "world", "level.dat"), "newer-world")
+	result, err := p.backup(t.Context(), []string{"preview", i.ID, id}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	preview, ok := result.(map[string]any)
+	if !ok {
+		t.Fatalf("unexpected preview result: %#v", result)
+	}
+	hash, ok := preview["preview_hash"].(string)
+	if !ok || len(hash) != 64 {
+		t.Fatalf("offline preview omitted the current plan hash: %#v", result)
+	}
+	if _, err := hex.DecodeString(hash); err != nil {
+		t.Fatalf("offline preview returned an invalid plan hash: %q", hash)
+	}
+}
+
 func TestRecoveryValidation(t *testing.T) {
 	id, backup := model.NewID(), model.NewID()
+	previewHash := strings.Repeat("a", 64)
 	for _, args := range [][]string{{}, {"list"}, {"list", id, "extra"}, {"create", "../escape"}, {"verify", id}, {"preview", id, strings.Repeat("A", 32)}, {"restore", id, backup}} {
 		if err := validateBackupArgs(args, false); err == nil {
 			t.Fatalf("accepted invalid or unconfirmed backup: %q", args)
 		}
+	}
+	if err := validateBackupPreviewHash([]string{"restore", id, backup}, ""); err == nil {
+		t.Fatal("accepted a restore without its preview hash")
+	}
+	if err := validateBackupPreviewHash([]string{"restore", id, backup}, strings.Repeat("g", 64)); err == nil {
+		t.Fatal("accepted a non-hexadecimal preview hash")
+	}
+	if err := validateBackupPreviewHash([]string{"restore", id, backup}, previewHash); err != nil {
+		t.Fatal("rejected a valid preview hash", err)
+	}
+	if err := validateBackupPreviewHash([]string{"preview", id, backup}, previewHash); err == nil {
+		t.Fatal("accepted a preview hash on a non-restore action")
 	}
 	for _, args := range [][]string{{"filesystem", id, ".nesc-recovery-" + backup}, {"content", id, backup}, {"runtime", id}, {"file", id, backup}, {"owner", "owner"}} {
 		if err := validateRecoveryArgs(args, false, args[0] == "owner"); err == nil {
@@ -224,7 +286,7 @@ func TestRecoveryValidation(t *testing.T) {
 			t.Fatalf("accepted invalid recovery: %q", args)
 		}
 	}
-	for _, args := range [][]string{{"version", "extra"}, {"version", "--code", "123456"}, {"serve", "--offline"}, {"login", "--confirm"}, {"login", "--password-stdin", "unexpected"}} {
+	for _, args := range [][]string{{"version", "extra"}, {"version", "--code", "123456"}, {"version", "--preview-hash", previewHash}, {"serve", "--offline"}, {"login", "--confirm"}, {"login", "--password-stdin", "unexpected"}} {
 		if err := run(args); err == nil {
 			t.Fatalf("accepted invalid flags/count: %q", args)
 		}
@@ -236,11 +298,46 @@ func TestRecoveryValidation(t *testing.T) {
 	if err := recoveryCommand(c, []string{"owner", "owner"}, false, true, input); err == nil || input.Len() != length {
 		t.Fatal("unconfirmed owner recovery accepted or read credentials")
 	}
-	if err := offlineBackupCommand(c, []string{"restore", id, backup}, false); err == nil {
+	if err := offlineBackupCommand(c, []string{"restore", id, backup}, false, ""); err == nil {
 		t.Fatal("unconfirmed offline command accepted")
 	}
 	if _, err := os.Stat(c.DataDir); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("rejected recovery initialized state", err)
+	}
+}
+
+func TestRemoteBackupRestorePassesPreviewHash(t *testing.T) {
+	if unprivilegedRecoveryTest(t) {
+		return
+	}
+	instanceID, backupID := model.NewID(), model.NewID()
+	previewHash := strings.Repeat("a", 64)
+	var received map[string]any
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.URL.Path != "/api/v1/instances/"+instanceID+"/backups/"+backupID+"/restore" {
+			t.Errorf("unexpected restore request: %s %s", r.Method, r.URL.Path)
+		}
+		if err := json.NewDecoder(r.Body).Decode(&received); err != nil {
+			t.Errorf("decode restore request: %v", err)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte("{}"))
+	}))
+	defer server.Close()
+	c := config.Default()
+	c.PublicURL = server.URL
+	c.DataDir = t.TempDir()
+	if err := os.Chmod(c.DataDir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeCLISession(c, cliSession{Token: auth.Token(), CSRF: auth.Token()}); err != nil {
+		t.Fatal(err)
+	}
+	if err := remoteCommand(c, "backup", []string{"restore", instanceID, backupID}, true, previewHash); err != nil {
+		t.Fatal(err)
+	}
+	if received["confirm"] != true || received["preview_hash"] != previewHash {
+		t.Fatalf("restore request omitted its confirmation or preview hash: %#v", received)
 	}
 }
 
@@ -400,18 +497,28 @@ func TestOfflineBackupRestoreAndRetainedRecoveryWithoutHTTP(t *testing.T) {
 	}
 	world := filepath.Join(i.Root, "world", "level.dat")
 	putRecoveryFile(t, world, "valuable-newer-world")
+	previewHash := offlineRestorePreviewHash(t, p, i.ID, id)
 	if _, err := p.backup(t.Context(), []string{"restore", i.ID, id}, false); err == nil {
 		t.Fatal("unconfirmed restore accepted")
 	}
 	if recoveryText(t, world) != "valuable-newer-world" {
 		t.Fatal("unconfirmed restore changed data")
 	}
+	addedPath := filepath.Join(i.Root, "world", "added-after-preview.dat")
+	putRecoveryFile(t, addedPath, "new-world-file")
+	if _, err := p.backup(t.Context(), []string{"restore", i.ID, id}, true, previewHash); err == nil || !strings.Contains(err.Error(), "restore preview is stale") {
+		t.Fatalf("restore accepted a preview for different current paths: %v", err)
+	}
+	if recoveryText(t, world) != "valuable-newer-world" || recoveryText(t, addedPath) != "new-world-file" {
+		t.Fatal("stale restore preview changed current data")
+	}
+	previewHash = offlineRestorePreviewHash(t, p, i.ID, id)
 	rt.running = true
-	if _, err := p.backup(t.Context(), []string{"restore", i.ID, id}, true); err == nil {
+	if _, err := p.backup(t.Context(), []string{"restore", i.ID, id}, true, previewHash); err == nil {
 		t.Fatal("offline restore accepted a running server")
 	}
 	rt.running = false
-	restored, err := p.backup(t.Context(), []string{"restore", i.ID, id}, true)
+	restored, err := p.backup(t.Context(), []string{"restore", i.ID, id}, true, previewHash)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -427,6 +534,9 @@ func TestOfflineBackupRestoreAndRetainedRecoveryWithoutHTTP(t *testing.T) {
 	}
 	if recoveryText(t, filepath.Join(c.InstanceDir, result.Restore.Recovery, "world", "level.dat")) != "valuable-newer-world" {
 		t.Fatal("restore discarded original data")
+	}
+	if recoveryText(t, filepath.Join(c.InstanceDir, result.Restore.Recovery, "world", "added-after-preview.dat")) != "new-world-file" {
+		t.Fatal("restore discarded the added path retained after the preview changed")
 	}
 	records, err := p.recoverInstance(t.Context(), []string{"list", i.ID}, false)
 	if err != nil {
@@ -756,10 +866,11 @@ func TestOfflineRestoreMetadataReconciliationNeverSwapsWorlds(t *testing.T) {
 	}
 	world := filepath.Join(i.Root, "world", "level.dat")
 	putRecoveryFile(t, world, "newer-world-before-failed-restore")
+	previewHash := offlineRestorePreviewHash(t, p, i.ID, id)
 	p.app.Provision = func(context.Context, model.Instance, bool) error {
 		return errors.New("controlled metadata helper failure")
 	}
-	if _, err := p.backup(t.Context(), []string{"restore", i.ID, id}, true); err == nil {
+	if _, err := p.backup(t.Context(), []string{"restore", i.ID, id}, true, previewHash); err == nil {
 		t.Fatal("restore ignored helper reconfiguration failure")
 	}
 	if recoveryText(t, world) != "original-world" {
@@ -814,7 +925,8 @@ func TestOfflineFilesystemSwapKeepsGuardIfCompletionCannotPersist(t *testing.T) 
 	id := recoveryBackupID(t, created)
 	world := filepath.Join(i.Root, "world", "level.dat")
 	putRecoveryFile(t, world, "valuable-newer-world")
-	restored, err := p.backup(t.Context(), []string{"restore", i.ID, id}, true)
+	previewHash := offlineRestorePreviewHash(t, p, i.ID, id)
+	restored, err := p.backup(t.Context(), []string{"restore", i.ID, id}, true, previewHash)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -868,8 +980,9 @@ func missingRestoreTargetFixture(t *testing.T) (*offlinePanel, *recoveryRuntime,
 		t.Fatal(err)
 	}
 	putRecoveryFile(t, filepath.Join(i.Root, "world", "level.dat"), "valuable-newer-world")
+	previewHash := offlineRestorePreviewHash(t, p, i.ID, id)
 	p.app.Provision = func(context.Context, model.Instance, bool) error { return errors.New("controlled interrupted restore") }
-	restored, err := p.backup(t.Context(), []string{"restore", i.ID, id}, true)
+	restored, err := p.backup(t.Context(), []string{"restore", i.ID, id}, true, previewHash)
 	if err == nil {
 		t.Fatal("restore did not reach the controlled post-swap failure")
 	}

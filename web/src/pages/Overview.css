@@ -1,0 +1,9 @@
+.overview-instance-table {
+  min-width: 720px;
+}
+
+.overview-instance-table .status {
+  max-width: none;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}

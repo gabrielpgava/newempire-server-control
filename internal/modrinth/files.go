@@ -336,12 +336,24 @@ func openRealDir(root *os.Root, name string) (*os.Root, error) {
 	if err != nil {
 		return nil, err
 	}
-	opened, err := sub.Stat(".")
-	if err != nil || !os.SameFile(info, opened) {
+	if err := verifyRealDir(sub, info); err != nil {
 		sub.Close()
-		return nil, errors.New("content directory changed while opening")
+		return nil, err
 	}
 	return sub, nil
+}
+
+func verifyRealDir(sub *os.Root, original fs.FileInfo) error {
+	opened, err := sub.Stat(".")
+	if err != nil || !os.SameFile(original, opened) {
+		return errors.New("content directory changed while opening")
+	}
+	return nil
+}
+
+// OpenRealDir opens a real directory below root and rejects links or replacement races.
+func OpenRealDir(root *os.Root, name string) (*os.Root, error) {
+	return openRealDir(root, name)
 }
 
 func fingerprint(ctx context.Context, root *os.Root, name string) (FileState, error) {

@@ -1,0 +1,42 @@
+{
+  "status": "FAILED",
+  "scope": [
+    "cmd",
+    "internal",
+    "deploy",
+    "web/src"
+  ],
+  "threshold": 0.8,
+  "candidate_count": 27,
+  "candidate_scores": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.92,
+    0.89,
+    0.89,
+    0.88,
+    0.88,
+    0.87,
+    0.86,
+    0.86,
+    0.84,
+    0.84,
+    0.83,
+    0.83,
+    0.83,
+    0.81,
+    0.81
+  ],
+  "output": ".quality/reports/duplication/dryer-20261115T223923Z-65833.txt",
+  "metrics": ".quality/reports/duplication/dry-20261115T223923Z-65833.edn"
+}

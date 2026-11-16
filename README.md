@@ -4,6 +4,8 @@ A self-hosted control panel for headless Minecraft Java/Fabric servers. It uses 
 
 **Evaluation-stage software.** A signed release or passing local checks is not proof of a verified host deployment. Test with disposable data before trusting valuable worlds.
 
+See [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) for current evidence, tested boundaries, and unresolved production blockers.
+
 ## Install on Linux
 
 Requires a supported Linux/systemd host and compatible Java. The installer selects the latest signed stable release; if none is available, it stops rather than installing an unsigned build.
@@ -14,7 +16,7 @@ curl -fsSL https://raw.githubusercontent.com/gabrielpgava/newempire-server-contr
 
 This runs the official installer script and requests `sudo`. Review `install.sh` first if you do not trust that bootstrap: later checksum and signature checks cannot authenticate a malicious replacement of the initial script.
 
-The panel listens on `127.0.0.1:8080` by default. Use an SSH tunnel or configure an HTTPS reverse proxy for remote access. Installation does not start Minecraft. Complete the first-owner setup using the code shown by the installer in an interactive terminal.
+The panel listens on `127.0.0.1:8080` by default and rejects non-loopback listener addresses because its HTTP server does not terminate TLS. Use an SSH tunnel or a same-host HTTPS reverse proxy for remote access. Installation does not start Minecraft. Complete the first-owner setup using the code shown by the installer in an interactive terminal. See the [operator runbook](docs/operator-runbook.md) for health checks, service logs, and recovery guidance.
 
 ## Features
 
@@ -43,7 +45,7 @@ This starts the panel only; it does not install Java or configure the privileged
 
 ## Development
 
-Run the local checks with `make check` and `make security`. Read [AGENTS.md](AGENTS.md) before contributing.
+Run the local regression suite, production build, and security scan with `make test`, `make build`, and `make security`. Read [AGENTS.md](AGENTS.md) before contributing.
 
 ## License
 

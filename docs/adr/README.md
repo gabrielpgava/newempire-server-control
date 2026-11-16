@@ -12,10 +12,12 @@ Never reuse an already listed number, even if the work was performed in an isola
 
 ## Next available number
 
-`ADR-0002`
+`ADR-0004`
 
 ## Registered ADRs
 
 | ADR | Title | Related |
 |---|---|---|
 | ADR-0001 | [Configure project-wide quality gates](ADR-0001-project-quality-gates.md) | `gui-quality-gates` |
+| ADR-0002 | [Recoverable instance archival](ADR-0002-recoverable-instance-archive.md) | `minecraft-panel-production-readiness` |
+| ADR-0003 | [Durable online backup save recovery](ADR-0003-durable-online-backup-save-recovery.md) | `minecraft-panel-production-readiness` |

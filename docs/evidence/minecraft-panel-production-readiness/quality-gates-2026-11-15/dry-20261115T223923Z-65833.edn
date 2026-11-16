@@ -1,0 +1,164 @@
+{:candidates [
+ {:score 1.0
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/content.go", :start-line 82, :end-line 93}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/runtime.go", :start-line 105, :end-line 116}
+  :left-nodes 177
+  :right-nodes 177}
+ {:score 1.0
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/files.go", :start-line 48, :end-line 51}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/auth/auth.go", :start-line 63, :end-line 66}
+  :left-nodes 57
+  :right-nodes 57}
+ {:score 1.0
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/files.go", :start-line 48, :end-line 51}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/storage/sign.go", :start-line 15, :end-line 18}
+  :left-nodes 57
+  :right-nodes 57}
+ {:score 1.0
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/auth/auth.go", :start-line 63, :end-line 66}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/storage/sign.go", :start-line 15, :end-line 18}
+  :left-nodes 57
+  :right-nodes 57}
+ {:score 1.0
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/fabric/client.go", :start-line 371, :end-line 374}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/fabric/client.go", :start-line 376, :end-line 379}
+  :left-nodes 122
+  :right-nodes 122}
+ {:score 1.0
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/modpacks/export.go", :start-line 204, :end-line 209}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/modrinth/files.go", :start-line 300, :end-line 305}
+  :left-nodes 89
+  :right-nodes 89}
+ {:score 1.0
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/modpacks/export.go", :start-line 204, :end-line 209}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/updates/files.go", :start-line 215, :end-line 220}
+  :left-nodes 89
+  :right-nodes 89}
+ {:score 1.0
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/modpacks/pack.go", :start-line 383, :end-line 390}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/modrinth/plan.go", :start-line 318, :end-line 325}
+  :left-nodes 108
+  :right-nodes 108}
+ {:score 1.0
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/modrinth/files.go", :start-line 300, :end-line 305}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/updates/files.go", :start-line 215, :end-line 220}
+  :left-nodes 89
+  :right-nodes 89}
+ {:score 1.0
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/modrinth/files.go", :start-line 423, :end-line 430}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/updates/files.go", :start-line 158, :end-line 165}
+  :left-nodes 92
+  :right-nodes 92}
+ {:score 1.0
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/notifications/config.go", :start-line 116, :end-line 126}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/storage/config.go", :start-line 68, :end-line 78}
+  :left-nodes 142
+  :right-nodes 142}
+ {:score 1.0
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/runtime/systemd.go", :start-line 73, :end-line 82}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/runtime/systemd.go", :start-line 89, :end-line 98}
+  :left-nodes 115
+  :right-nodes 115}
+ {:score 0.916666666667
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/content.go", :start-line 174, :end-line 186}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/files.go", :start-line 681, :end-line 693}
+  :left-nodes 219
+  :right-nodes 204}
+ {:score 0.894308943089
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/modpacks/pack.go", :start-line 410, :end-line 431}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/modrinth/transaction.go", :start-line 228, :end-line 246}
+  :left-nodes 275
+  :right-nodes 238}
+ {:score 0.891891891892
+  :language "python"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/deploy/bootstrap.py", :start-line 34, :end-line 49}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/deploy/install.py", :start-line 130, :end-line 145}
+  :left-nodes 246
+  :right-nodes 243}
+ {:score 0.875
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/automation.go", :start-line 25, :end-line 34}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/updates.go", :start-line 44, :end-line 56}
+  :left-nodes 171
+  :right-nodes 223}
+ {:score 0.875
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/modrinth/client.go", :start-line 190, :end-line 203}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/modrinth/client.go", :start-line 222, :end-line 235}
+  :left-nodes 221
+  :right-nodes 215}
+ {:score 0.869158878505
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/files.go", :start-line 681, :end-line 693}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/instance_archive.go", :start-line 23, :end-line 35}
+  :left-nodes 204
+  :right-nodes 189}
+ {:score 0.861111111111
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/content.go", :start-line 174, :end-line 186}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/instance_archive.go", :start-line 23, :end-line 35}
+  :left-nodes 219
+  :right-nodes 189}
+ {:score 0.857142857143
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/accounts.go", :start-line 10, :end-line 30}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/accounts.go", :start-line 31, :end-line 51}
+  :left-nodes 316
+  :right-nodes 316}
+ {:score 0.839622641509
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/content.go", :start-line 82, :end-line 93}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/files.go", :start-line 681, :end-line 693}
+  :left-nodes 177
+  :right-nodes 204}
+ {:score 0.839622641509
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/files.go", :start-line 681, :end-line 693}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/runtime.go", :start-line 105, :end-line 116}
+  :left-nodes 204
+  :right-nodes 177}
+ {:score 0.830508474576
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/modpacks/export.go", :start-line 204, :end-line 209}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/storage/client.go", :start-line 356, :end-line 361}
+  :left-nodes 89
+  :right-nodes 94}
+ {:score 0.830508474576
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/modrinth/files.go", :start-line 300, :end-line 305}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/storage/client.go", :start-line 356, :end-line 361}
+  :left-nodes 89
+  :right-nodes 94}
+ {:score 0.830508474576
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/storage/client.go", :start-line 356, :end-line 361}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/updates/files.go", :start-line 215, :end-line 220}
+  :left-nodes 94
+  :right-nodes 89}
+ {:score 0.814814814815
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/content.go", :start-line 82, :end-line 93}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/content.go", :start-line 174, :end-line 186}
+  :left-nodes 177
+  :right-nodes 219}
+ {:score 0.814814814815
+  :language "go"
+  :left {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/content.go", :start-line 174, :end-line 186}
+  :right {:file "/Users/gabrielpgava/GitHub/newempire-server-control/internal/api/runtime.go", :start-line 105, :end-line 116}
+  :left-nodes 219
+  :right-nodes 177}
+]}

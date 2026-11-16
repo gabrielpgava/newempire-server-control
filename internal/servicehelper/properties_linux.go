@@ -11,46 +11,79 @@ import (
 )
 
 func validateProperties(data []byte, gamePort, rconPort int) error {
-	bad := errors.New("server.properties must explicitly enable RCON with a password and match the registered game/RCON ports; escaped keys, continuations, and duplicate keys are not supported")
 	if !utf8.Valid(data) {
-		return bad
+		return invalidServerProperties()
 	}
+	props, err := parseServerProperties(data)
+	if err != nil {
+		return err
+	}
+	if !hasRequiredServerProperties(props, gamePort, rconPort) || hasEscapedSecurityProperty(props) {
+		return invalidServerProperties()
+	}
+	return nil
+}
+
+func parseServerProperties(data []byte) (map[string]string, error) {
 	props := map[string]string{}
 	text := strings.ReplaceAll(strings.ReplaceAll(string(data), "\r\n", "\n"), "\r", "\n")
 	for _, line := range strings.Split(text, "\n") {
-		line = strings.TrimLeft(strings.TrimSuffix(line, "\r"), " \t\f")
-		if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "!") {
-			continue
+		if err := addServerProperty(line, props); err != nil {
+			return nil, err
 		}
-		if strings.HasSuffix(line, "\\") {
-			return bad
-		}
-		index := strings.IndexAny(line, "=: \t\f")
-		if index < 1 {
-			return bad
-		}
-		key := line[:index]
-		if strings.Contains(key, "\\") {
-			return bad
-		}
-		value := strings.TrimLeft(line[index:], " \t\f")
-		if strings.HasPrefix(value, "=") || strings.HasPrefix(value, ":") {
-			value = strings.TrimLeft(value[1:], " \t\f")
-		}
-		if _, exists := props[key]; exists {
-			return bad
-		}
-		props[key] = value
 	}
-	if props["server-port"] != strconv.Itoa(gamePort) || props["rcon.port"] != strconv.Itoa(rconPort) || props["enable-rcon"] != "true" || strings.TrimSpace(props["rcon.password"]) == "" {
-		return bad
+	return props, nil
+}
+
+func addServerProperty(line string, props map[string]string) error {
+	line = strings.TrimLeft(strings.TrimSuffix(line, "\r"), " \t\f")
+	if isIgnorableServerPropertyLine(line) {
+		return nil
 	}
+	if strings.HasSuffix(line, "\\") {
+		return invalidServerProperties()
+	}
+	index := strings.IndexAny(line, "=: \t\f")
+	if index < 1 {
+		return invalidServerProperties()
+	}
+	key := line[:index]
+	if strings.Contains(key, "\\") {
+		return invalidServerProperties()
+	}
+	value := strings.TrimLeft(line[index:], " \t\f")
+	if strings.HasPrefix(value, "=") || strings.HasPrefix(value, ":") {
+		value = strings.TrimLeft(value[1:], " \t\f")
+	}
+	if _, exists := props[key]; exists {
+		return invalidServerProperties()
+	}
+	props[key] = value
+	return nil
+}
+
+func isIgnorableServerPropertyLine(line string) bool {
+	return line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "!")
+}
+
+func hasRequiredServerProperties(props map[string]string, gamePort, rconPort int) bool {
+	return props["server-port"] == strconv.Itoa(gamePort) &&
+		props["rcon.port"] == strconv.Itoa(rconPort) &&
+		props["enable-rcon"] == "true" &&
+		strings.TrimSpace(props["rcon.password"]) != ""
+}
+
+func hasEscapedSecurityProperty(props map[string]string) bool {
 	for _, key := range []string{"server-port", "rcon.port", "enable-rcon", "rcon.password"} {
 		if strings.Contains(props[key], "\\") {
-			return bad
+			return true
 		}
 	}
-	return nil
+	return false
+}
+
+func invalidServerProperties() error {
+	return errors.New("server.properties must explicitly enable RCON with a password and match the registered game/RCON ports; escaped keys, continuations, and duplicate keys are not supported")
 }
 
 func verifyProperties(m manifest) error {

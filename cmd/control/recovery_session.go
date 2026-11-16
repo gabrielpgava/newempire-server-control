@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -32,6 +33,7 @@ func validateCLIFlags(command string, flags *flag.FlagSet, args []string) error 
 	allowed["confirm"] = command == "backup" || command == "update" || command == "recover"
 	allowed["independent"] = command == "update"
 	allowed["offline"] = command == "backup"
+	allowed["preview-hash"] = command == "backup"
 	var invalid error
 	flags.Visit(func(f *flag.Flag) {
 		if !allowed[f.Name] {
@@ -71,7 +73,23 @@ func validateBackupArgs(args []string, confirm bool) error {
 		}
 	}
 	if args[0] == "restore" && !confirm {
-		return errors.New("restore replaces world progress; review backup preview, then repeat with --confirm before the subcommand")
+		return errors.New("restore replaces world progress; review backup preview, then repeat with --confirm and --preview-hash before the subcommand")
+	}
+	return nil
+}
+
+func validateBackupPreviewHash(args []string, previewHash string) error {
+	if len(args) == 0 || args[0] != "restore" {
+		if previewHash != "" {
+			return errors.New("--preview-hash is supported only by backup restore")
+		}
+		return nil
+	}
+	if len(previewHash) != 64 {
+		return errors.New("backup restore requires --preview-hash from the current preview")
+	}
+	if _, err := hex.DecodeString(previewHash); err != nil {
+		return errors.New("--preview-hash must be a 64-character hexadecimal value from backup preview")
 	}
 	return nil
 }

@@ -1,9 +1,12 @@
 package modrinth
 
 import (
+	"archive/zip"
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"io/fs"
 	"os"
 	"strings"
@@ -15,6 +18,25 @@ func readText(t *testing.T, root *os.Root, name string) string {
 	data, err := root.ReadFile(name)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if strings.HasSuffix(name, ".jar") {
+		archive, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
+		if err == nil {
+			for _, entry := range archive.File {
+				if entry.Name == "payload.txt" {
+					payload, openErr := entry.Open()
+					if openErr != nil {
+						t.Fatal(openErr)
+					}
+					text, readErr := io.ReadAll(payload)
+					closeErr := payload.Close()
+					if err := errors.Join(readErr, closeErr); err != nil {
+						t.Fatal(err)
+					}
+					return string(text)
+				}
+			}
+		}
 	}
 	return string(data)
 }

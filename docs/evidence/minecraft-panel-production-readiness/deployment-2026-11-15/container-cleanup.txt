@@ -1,0 +1,8 @@
+Date UTC: 2026-11-15
+
+Read-only cleanup check:
+`docker ps -a --filter name=ulw-root-only-tests-20261113-retry1 --format 'container={{.Names}} status={{.Status}}'`
+
+Result: no matching container rows. The isolated retry used automatic container removal. The shared Python test image cache was left intact.
+
+Test output is preserved in `root-only-installer-tests-retry1.log`; the initial TMPDIR attempt is preserved in `root-only-installer-tests.log`.

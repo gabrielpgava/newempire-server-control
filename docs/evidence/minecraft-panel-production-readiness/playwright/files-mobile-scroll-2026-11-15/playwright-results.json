@@ -1,0 +1,221 @@
+{
+  "config": {
+    "argv": [
+      "/opt/homebrew/Cellar/node/26.13.0_2/bin/node",
+      "/Users/gabrielpgava/GitHub/newempire-server-control/web/node_modules/.bin/playwright",
+      "test",
+      "--project=chromium",
+      "e2e/files.pw.ts"
+    ],
+    "configFile": "/Users/gabrielpgava/GitHub/newempire-server-control/web/playwright.config.ts",
+    "rootDir": "/Users/gabrielpgava/GitHub/newempire-server-control/web",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-ZPMGAX/app/web/.playwright/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/Users/gabrielpgava/GitHub/newempire-server-control/web",
+        "testIgnore": [
+          "**/.stryker-tmp/**"
+        ],
+        "testMatch": [
+          "e2e/**/*.pw.ts",
+          "tests/e2e/**/*.spec.ts"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-ZPMGAX/app/web/.playwright/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "/Users/gabrielpgava/GitHub/newempire-server-control/web",
+        "snapshotDir": "/Users/gabrielpgava/GitHub/newempire-server-control/web",
+        "testIgnore": [
+          "**/.stryker-tmp/**"
+        ],
+        "testMatch": [
+          "e2e/**/*.pw.ts",
+          "tests/e2e/**/*.spec.ts"
+        ],
+        "timeout": 60000,
+        "use": {
+          "baseURL": "http://127.0.0.1:64125",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.18 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/gabrielpgava/GitHub/newempire-server-control/docs/evidence/minecraft-panel-production-readiness/playwright/files-mobile-scroll-2026-11-15/playwright-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.0",
+    "workers": 1,
+    "webServer": {
+      "command": "./bin/new-empire-control serve",
+      "cwd": "/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-ZPMGAX/app",
+      "url": "http://127.0.0.1:64125/healthz",
+      "reuseExistingServer": false,
+      "timeout": 30000,
+      "gracefulShutdown": {
+        "signal": "SIGTERM",
+        "timeout": 1000
+      },
+      "env": {
+        "PATH": "/Users/gabrielpgava/GitHub/newempire-server-control/web/node_modules/.bin:/Users/gabrielpgava/GitHub/newempire-server-control/node_modules/.bin:/Users/gabrielpgava/GitHub/node_modules/.bin:/Users/gabrielpgava/node_modules/.bin:/Users/node_modules/.bin:/node_modules/.bin:/opt/homebrew/lib/node_modules/npm/node_modules/@npmcli/run-script/lib/node-gyp-bin:/Users/gabrielpgava/.omo/agent/kill-guard/2026.11.2-3:/Users/gabrielpgava/.omo/agent/bin:/Users/gabrielpgava/.stripe/bin:/Users/gabrielpgava/Library/Android/sdk/platform-tools:/Users/gabrielpgava/Library/Android/sdk/cmdline-tools/latest/bin:/Users/gabrielpgava/Library/Android/sdk/emulator:/Users/gabrielpgava/.unity/bin:/Users/gabrielpgava/.bun/bin:/opt/homebrew/opt/ruby/bin:/Users/gabrielpgava/.opencode/bin:/Users/gabrielpgava/.antigravity-ide/antigravity-ide/bin:/Users/gabrielpgava/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/Library/Apple/usr/bin:/usr/local/share/dotnet:~/.dotnet/tools:/Users/gabrielpgava/.cargo/bin:/Users/gabrielpgava/.docker/bin:/Users/gabrielpgava/.lmstudio/bin:/Users/gabrielpgava/.omo/agent/bundled-bun/91f1db1bdaa8366e",
+        "HOME": "/Users/gabrielpgava",
+        "TMPDIR": "/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/",
+        "LANG": "C.UTF-8",
+        "NEC_DATA_DIR": "/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-ZPMGAX/data",
+        "NEC_LISTEN": "127.0.0.1:64125",
+        "NEC_PUBLIC_URL": "http://127.0.0.1:64125"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "e2e/files.pw.ts",
+      "file": "e2e/files.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner previews files and confirms only a bounded text edit",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1074,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T19:51:09.722Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "617d0f11ee6cdfe3703c-0553445faf1e257e7234",
+          "file": "e2e/files.pw.ts",
+          "line": 13,
+          "column": 1
+        },
+        {
+          "title": "viewer receives no file listing, preview, export, or mutation controls",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 185,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T19:51:11.268Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "617d0f11ee6cdfe3703c-28c235d42a1183c4ac96",
+          "file": "e2e/files.pw.ts",
+          "line": 83,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-15T19:51:08.550Z",
+    "duration": 2936.777,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

@@ -37,30 +37,6 @@ func (a *App) searchMods(w http.ResponseWriter, r *http.Request) {
 	}
 	respond(w, 200, result.Hits)
 }
-func (a *App) mods(w http.ResponseWriter, r *http.Request) {
-	i := instance(r)
-	root, err := a.Instances.OpenRoot(i.Root)
-	if err != nil {
-		fail(w, 400, err)
-		return
-	}
-	defer root.Close()
-	inventory, err := a.Content.Inventory(r.Context(), root)
-	if err != nil {
-		fail(w, 502, err)
-		return
-	}
-	var cached struct {
-		Versions map[string]string `json:"versions"`
-	}
-	a.setting(r.Context(), "mod-updates:"+i.ID, &cached)
-	out := []map[string]any{}
-	for _, f := range inventory.Files {
-		name, version := f.Filename, f.VersionID
-		out = append(out, map[string]any{"filename": f.Filename, "sha512": f.SHA512, "project_id": f.ProjectID, "name": name, "version": version, "version_id": f.VersionID, "managed": f.Managed, "pinned": inventory.Lock.Policy.Pins[f.ProjectID] != "", "update_available": cached.Versions[f.ProjectID] != "" && cached.Versions[f.ProjectID] != f.VersionID, "reason": f.Diagnostic})
-	}
-	respond(w, 200, out)
-}
 
 type modRequest struct {
 	Projects []string `json:"projects,omitempty"`

@@ -1,0 +1,83 @@
+RUN 2026-11-15T18:04:48Z
+$ NEC_E2E_EVIDENCE_DIR=/Users/gabrielpgava/GitHub/newempire-server-control/docs/evidence/minecraft-panel-production-readiness/playwright/full-suite-final-2026-11-15 npm --prefix web run test:e2e -- --project=chromium
+
+> newempire-admin-web@0.1.0 test:e2e
+> tsc --noEmit -p tsconfig.e2e.json && node ./scripts/e2e/run.mjs --project=chromium
+
+npm --prefix web ci
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 556 packages, and audited 557 packages in 3s
+
+121 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   fsevents@2.3.3 (install: (install scripts present))
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+npm --prefix web run typecheck
+
+> newempire-admin-web@0.1.0 typecheck
+> tsc -b
+
+npm --prefix web test
+
+> newempire-admin-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /private/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-tMM47F/app/web
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+
+ Test Files  10 passed (10)
+      Tests  112 passed (112)
+   Start at  15:04:54
+   Duration  4.43s (tests 52%, environment 29%, import 7%, transform 6%, setup 5%)
+
+npm --prefix web run build
+
+> newempire-admin-web@0.1.0 build
+> tsc -b && vite build
+
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 1655 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.50 kB │ gzip:   0.31 kB
+dist/assets/index-GCsODaT5.css   31.29 kB │ gzip:   7.67 kB
+dist/assets/index-BSQ4WqXC.js   470.44 kB │ gzip: 136.59 kB
+
+[32m✓ built in 271ms[39m
+go build -mod=readonly -trimpath -o bin/new-empire-control ./cmd/control
+[WebServer] {"time":"2026-11-15T15:05:02.623841-03:00","level":"INFO","msg":"first-run setup requires the protected local token","token_file":"/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-tMM47F/data/setup-token"}
+[WebServer] {"time":"2026-11-15T15:05:02.634526-03:00","level":"INFO","msg":"panel listening","address":"127.0.0.1:62503","public_url":"http://127.0.0.1:62503","version":"dev"}
+
+Running 18 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/automation.pw.ts:7:1 › owner follows a saved schedule after the browser reconnects (928ms)
+  ✓   2 [chromium] › e2e/automation.pw.ts:89:1 › viewer can inspect a schedule without create or delete controls (173ms)
+  ✓   3 [chromium] › e2e/dashboard-availability.pw.ts:6:1 › labels unavailable live measurements instead of displaying zero values (409ms)
+  ✓   4 [chromium] › e2e/dashboard-availability.pw.ts:37:1 › keeps reported zero measurements distinct from unavailable values (360ms)
+  ✓   5 [chromium] › e2e/dashboard-jobs.pw.ts:6:1 › dashboard keeps recent job state and identifier readable on mobile (440ms)
+  ✓   6 [chromium] › e2e/files.pw.ts:13:1 › owner previews files and confirms only a bounded text edit (716ms)
+  ✓   7 [chromium] › e2e/files.pw.ts:73:1 › viewer receives no file listing, preview, export, or mutation controls (165ms)
+  ✓   8 [chromium] › e2e/instance-archive.pw.ts:50:1 › owner archives after confirmation and restores from the archived instance list (880ms)
+  ✓   9 [chromium] › e2e/instance-dashboard.pw.ts:6:1 › dashboard shows its source instance and lifecycle status (269ms)
+  ✓  10 [chromium] › e2e/instance-duplicate.pw.ts:54:1 › owner reviews and confirms an independent instance duplicate (586ms)
+  ✓  11 [chromium] › e2e/mods.pw.ts:29:1 › owner identifies a locally changed mod and cannot adopt it (796ms)
+  ✓  12 [chromium] › e2e/mods.pw.ts:111:1 › owner enables automatic-safe mod updates only after explicit confirmation (347ms)
+  ✓  13 [chromium] › e2e/overview.pw.ts:16:1 › owner sees instance state, recent work, backups, notifications, and updates in the overview (534ms)
+  ✓  14 [chromium] › e2e/overview.pw.ts:97:1 › viewer sees only assigned instances and no administrative overview controls (174ms)
+  ✓  15 [chromium] › e2e/runtime-recovery.pw.ts:23:1 › owner sees an offline runtime migration awaiting startup verification (539ms)
+  ✓  16 [chromium] › e2e/selective-backup.pw.ts:49:1 › owner saves a selective backup profile and confirms an exact restore preview (1.5s)
+  ✓  17 [chromium] › e2e/updates.pw.ts:23:1 › owner confirms automatic panel updates and saves the explicit maintenance policy (379ms)
+  ✓  18 [chromium] › tests/e2e/production-readiness.spec.ts:6:1 › owner completes setup and authenticates into the safe empty-instance state (1.0s)
+
+  18 passed (11.3s)
+EXIT_CODE=0

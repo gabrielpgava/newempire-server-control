@@ -1,0 +1,508 @@
+{
+  "desktopLayout": {
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "deviceScaleFactor": 1
+    },
+    "documentWidth": 1440,
+    "verticalScrollOwners": [
+      "document"
+    ],
+    "horizontalRegions": [],
+    "touchTargets": [
+      {
+        "label": "Skip to content",
+        "width": 126,
+        "height": 49
+      },
+      {
+        "label": "New EmpireServer Control",
+        "width": 202,
+        "height": 73
+      },
+      {
+        "label": "Dashboard",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Console",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Files",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Worlds",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Mods",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Backups",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Players",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Automation",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Overview",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Archived instances",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Jobs",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Settings",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Application updates",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Select an instanceSource survivalCreative survival",
+        "width": 300,
+        "height": 40
+      },
+      {
+        "label": "Sign out",
+        "width": 44,
+        "height": 38
+      },
+      {
+        "label": "Add instance",
+        "width": 109,
+        "height": 38
+      },
+      {
+        "label": "Source survival",
+        "width": 84,
+        "height": 13
+      },
+      {
+        "label": "Open instance",
+        "width": 87,
+        "height": 16
+      },
+      {
+        "label": "Creative survival",
+        "width": 92,
+        "height": 13
+      },
+      {
+        "label": "Open instance",
+        "width": 87,
+        "height": 16
+      },
+      {
+        "label": "All jobs",
+        "width": 47,
+        "height": 21
+      },
+      {
+        "label": "start",
+        "width": 30,
+        "height": 16
+      },
+      {
+        "label": "dddddddd",
+        "width": 58,
+        "height": 14
+      },
+      {
+        "label": "Creative survival",
+        "width": 100,
+        "height": 16
+      },
+      {
+        "label": "Review application updates",
+        "width": 176,
+        "height": 21
+      }
+    ],
+    "spacing": {
+      "sectionPaddingTop": 24,
+      "headingMarginBottom": 12,
+      "groupGap": 24,
+      "headingRatio": 2,
+      "fieldMarginBottom": 12,
+      "groupRatio": 2
+    }
+  },
+  "wideLayout": {
+    "viewport": {
+      "width": 1920,
+      "height": 1080,
+      "deviceScaleFactor": 1
+    },
+    "documentWidth": 1920,
+    "verticalScrollOwners": [
+      "document"
+    ],
+    "horizontalRegions": [],
+    "touchTargets": [
+      {
+        "label": "Skip to content",
+        "width": 126,
+        "height": 49
+      },
+      {
+        "label": "New EmpireServer Control",
+        "width": 202,
+        "height": 73
+      },
+      {
+        "label": "Dashboard",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Console",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Files",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Worlds",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Mods",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Backups",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Players",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Automation",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Overview",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Archived instances",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Jobs",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Settings",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Application updates",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Select an instanceSource survivalCreative survival",
+        "width": 300,
+        "height": 40
+      },
+      {
+        "label": "Sign out",
+        "width": 44,
+        "height": 38
+      },
+      {
+        "label": "Add instance",
+        "width": 109,
+        "height": 38
+      },
+      {
+        "label": "Source survival",
+        "width": 84,
+        "height": 13
+      },
+      {
+        "label": "Open instance",
+        "width": 87,
+        "height": 16
+      },
+      {
+        "label": "Creative survival",
+        "width": 92,
+        "height": 13
+      },
+      {
+        "label": "Open instance",
+        "width": 87,
+        "height": 16
+      },
+      {
+        "label": "All jobs",
+        "width": 47,
+        "height": 21
+      },
+      {
+        "label": "start",
+        "width": 30,
+        "height": 16
+      },
+      {
+        "label": "dddddddd",
+        "width": 58,
+        "height": 14
+      },
+      {
+        "label": "Creative survival",
+        "width": 100,
+        "height": 16
+      },
+      {
+        "label": "Review application updates",
+        "width": 176,
+        "height": 21
+      }
+    ],
+    "spacing": {
+      "sectionPaddingTop": 24,
+      "headingMarginBottom": 12,
+      "groupGap": 24,
+      "headingRatio": 2,
+      "fieldMarginBottom": 12,
+      "groupRatio": 2
+    }
+  },
+  "mobileLayout": {
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 1
+    },
+    "documentWidth": 390,
+    "verticalScrollOwners": [
+      "document"
+    ],
+    "horizontalRegions": [
+      "Active instances",
+      "Recent jobs",
+      "Recent notifications"
+    ],
+    "touchTargets": [
+      {
+        "label": "Skip to content",
+        "width": 126,
+        "height": 49
+      },
+      {
+        "label": "Open navigation",
+        "width": 48,
+        "height": 44
+      },
+      {
+        "label": "Select an instanceSource survivalCreative survival",
+        "width": 258,
+        "height": 44
+      },
+      {
+        "label": "Sign out",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Add instance",
+        "width": 109,
+        "height": 44
+      },
+      {
+        "label": "Source survival",
+        "width": 84,
+        "height": 44
+      },
+      {
+        "label": "Open instance",
+        "width": 87,
+        "height": 44
+      },
+      {
+        "label": "Creative survival",
+        "width": 92,
+        "height": 44
+      },
+      {
+        "label": "Open instance",
+        "width": 87,
+        "height": 44
+      },
+      {
+        "label": "All jobs",
+        "width": 47,
+        "height": 44
+      },
+      {
+        "label": "start",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "dddddddd",
+        "width": 58,
+        "height": 44
+      },
+      {
+        "label": "Creative survival",
+        "width": 89,
+        "height": 44
+      },
+      {
+        "label": "Review application updates",
+        "width": 176,
+        "height": 44
+      }
+    ],
+    "spacing": {
+      "sectionPaddingTop": 24,
+      "headingMarginBottom": 12,
+      "groupGap": 24,
+      "headingRatio": 2,
+      "fieldMarginBottom": 12,
+      "groupRatio": 2
+    }
+  },
+  "mobileEndLayout": {
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 1
+    },
+    "documentWidth": 390,
+    "verticalScrollOwners": [
+      "document"
+    ],
+    "horizontalRegions": [
+      "Active instances",
+      "Recent jobs",
+      "Recent notifications"
+    ],
+    "touchTargets": [
+      {
+        "label": "Skip to content",
+        "width": 126,
+        "height": 49
+      },
+      {
+        "label": "Open navigation",
+        "width": 48,
+        "height": 44
+      },
+      {
+        "label": "Select an instanceSource survivalCreative survival",
+        "width": 258,
+        "height": 44
+      },
+      {
+        "label": "Sign out",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Add instance",
+        "width": 109,
+        "height": 44
+      },
+      {
+        "label": "Source survival",
+        "width": 84,
+        "height": 44
+      },
+      {
+        "label": "Open instance",
+        "width": 87,
+        "height": 44
+      },
+      {
+        "label": "Creative survival",
+        "width": 92,
+        "height": 44
+      },
+      {
+        "label": "Open instance",
+        "width": 87,
+        "height": 44
+      },
+      {
+        "label": "All jobs",
+        "width": 47,
+        "height": 44
+      },
+      {
+        "label": "start",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "dddddddd",
+        "width": 58,
+        "height": 44
+      },
+      {
+        "label": "Creative survival",
+        "width": 89,
+        "height": 44
+      },
+      {
+        "label": "Review application updates",
+        "width": 176,
+        "height": 44
+      }
+    ],
+    "spacing": {
+      "sectionPaddingTop": 24,
+      "headingMarginBottom": 12,
+      "groupGap": 24,
+      "headingRatio": 2,
+      "fieldMarginBottom": 12,
+      "groupRatio": 2
+    }
+  }
+}

@@ -1,0 +1,399 @@
+{
+  "url": "http://127.0.0.1:18080",
+  "viewports": [
+    1440,
+    390
+  ],
+  "reflowWidths": [
+    320,
+    375,
+    768,
+    1024,
+    1440
+  ],
+  "failed": true,
+  "counts": {
+    "error": 1,
+    "warning": 14,
+    "advisory": 2
+  },
+  "findings": [
+    {
+      "ruleId": "viewport-reflow",
+      "name": "Viewport reflow",
+      "category": "quality",
+      "severity": "error",
+      "message": "Document width 3705px exceeds 320px; furthest element #main-content > div > header > div ends at 3704.58px.",
+      "fixHint": "Constrain the widest content, allow long tokens to wrap, and keep intentional horizontal scrolling inside its own region.",
+      "snippet": "<div> Add an instance UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencont",
+      "location": {
+        "kind": "page",
+        "viewport": {
+          "width": 1280,
+          "height": 3200
+        }
+      }
+    },
+    {
+      "ruleId": "text-overflow",
+      "name": "Content overflowing its container",
+      "category": "quality",
+      "severity": "warning",
+      "message": "Text extends 1446px past its container.",
+      "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+      "snippet": "<p> Choose where your server begins. Every instance gets its own configuration and s",
+      "location": {
+        "kind": "element",
+        "selector": "#main-content > div > header > div > p",
+        "rect": {
+          "x": 16,
+          "y": 158.59,
+          "width": 655.08,
+          "height": 39
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 3200
+        }
+      }
+    },
+    {
+      "ruleId": "line-length",
+      "name": "Line length too long",
+      "category": "quality",
+      "severity": "warning",
+      "message": "Rendered lines exceed 80 characters (318 at widest)",
+      "fixHint": "Constrain reading copy to a max-width around 65ch to 75ch.",
+      "snippet": "<p> Runtime choices come from Fabric metadata. Imported and adopted launchers are se",
+      "location": {
+        "kind": "element",
+        "selector": "#main-content > div > section > div > div > p",
+        "rect": {
+          "x": 33,
+          "y": 619.47,
+          "width": 566.89,
+          "height": 54
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 3200
+        }
+      }
+    },
+    {
+      "ruleId": "text-overflow",
+      "name": "Content overflowing its container",
+      "category": "quality",
+      "severity": "warning",
+      "message": "Text extends 1395px past its container.",
+      "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+      "snippet": "<p> Runtime choices come from Fabric metadata. Imported and adopted launchers are se",
+      "location": {
+        "kind": "element",
+        "selector": "#main-content > div > section > div > div > p",
+        "rect": {
+          "x": 33,
+          "y": 619.47,
+          "width": 566.89,
+          "height": 54
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 3200
+        }
+      }
+    },
+    {
+      "ruleId": "text-overflow",
+      "name": "Content overflowing its container",
+      "category": "quality",
+      "severity": "warning",
+      "message": "Text extends 1958px past its container.",
+      "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+      "snippet": "<label> Instance name UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenconten",
+      "location": {
+        "kind": "element",
+        "selector": "section > form > fieldset > div:nth-of-type(1) > div:nth-of-type(1) > label",
+        "rect": {
+          "x": 33,
+          "y": 690.47,
+          "width": 254,
+          "height": 39
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 3200
+        }
+      }
+    },
+    {
+      "ruleId": "text-overflow",
+      "name": "Content overflowing its container",
+      "category": "quality",
+      "severity": "warning",
+      "message": "Text extends 1958px past its container.",
+      "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+      "snippet": "<label> Memory limit (MiB) UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenc",
+      "location": {
+        "kind": "element",
+        "selector": "section > form > fieldset > div:nth-of-type(1) > div:nth-of-type(2) > label",
+        "rect": {
+          "x": 33,
+          "y": 791.47,
+          "width": 254,
+          "height": 39
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 3200
+        }
+      }
+    },
+    {
+      "ruleId": "text-overflow",
+      "name": "Content overflowing its container",
+      "category": "quality",
+      "severity": "warning",
+      "message": "Text extends 1958px past its container.",
+      "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+      "snippet": "<label> Game port UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstr",
+      "location": {
+        "kind": "element",
+        "selector": "section > form > fieldset > div:nth-of-type(1) > div:nth-of-type(3) > label",
+        "rect": {
+          "x": 33,
+          "y": 892.47,
+          "width": 254,
+          "height": 39
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 3200
+        }
+      }
+    },
+    {
+      "ruleId": "text-overflow",
+      "name": "Content overflowing its container",
+      "category": "quality",
+      "severity": "warning",
+      "message": "Text extends 1958px past its container.",
+      "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+      "snippet": "<label> Local RCON port UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencont",
+      "location": {
+        "kind": "element",
+        "selector": "section > form > fieldset > div:nth-of-type(1) > div:nth-of-type(4) > label",
+        "rect": {
+          "x": 33,
+          "y": 993.47,
+          "width": 254,
+          "height": 39
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 3200
+        }
+      }
+    },
+    {
+      "ruleId": "text-overflow",
+      "name": "Content overflowing its container",
+      "category": "quality",
+      "severity": "warning",
+      "message": "Text extends 1708px past its container.",
+      "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+      "snippet": "<span> The source must already use a safe local RCON configuration when adopting. Unbro",
+      "location": {
+        "kind": "element",
+        "selector": "#_r_5_-hint",
+        "rect": {
+          "x": 33,
+          "y": 1084.47,
+          "width": 254,
+          "height": 54
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 3200
+        }
+      }
+    },
+    {
+      "ruleId": "line-length",
+      "name": "Line length too long",
+      "category": "quality",
+      "severity": "warning",
+      "message": "Rendered lines exceed 80 characters (93 at widest)",
+      "fixHint": "Constrain reading copy to a max-width around 65ch to 75ch.",
+      "snippet": "<p> no Java executables configured; configure an explicit executable allowlist Unbro",
+      "location": {
+        "kind": "element",
+        "selector": "section > form > fieldset > div:nth-of-type(2) > div > p",
+        "rect": {
+          "x": 74,
+          "y": 1227.47,
+          "width": 614.13,
+          "height": 97.5
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 3200
+        }
+      }
+    },
+    {
+      "ruleId": "text-overflow",
+      "name": "Content overflowing its container",
+      "category": "quality",
+      "severity": "warning",
+      "message": "Text extends 1383px past its container.",
+      "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+      "snippet": "<span> New Empire Server Control UnbrokencontentstresstokenUnbrokencontentstresstokenUn",
+      "location": {
+        "kind": "element",
+        "selector": "#root > div > div > footer > span:nth-of-type(1)",
+        "rect": {
+          "x": 16,
+          "y": 1680.97,
+          "width": 288,
+          "height": 30
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 3200
+        }
+      }
+    },
+    {
+      "ruleId": "text-overflow",
+      "name": "Content overflowing its container",
+      "category": "quality",
+      "severity": "warning",
+      "message": "Text extends 1383px past its container.",
+      "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+      "snippet": "<span> Source-available · PolyForm Shield 1.0.0 UnbrokencontentstresstokenUnbrokenconte",
+      "location": {
+        "kind": "element",
+        "selector": "#root > div > div > footer > span:nth-of-type(2)",
+        "rect": {
+          "x": 16,
+          "y": 1715.97,
+          "width": 288,
+          "height": 30
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 3200
+        }
+      }
+    },
+    {
+      "ruleId": "script-error",
+      "name": "Uncaught script error on load",
+      "category": "quality",
+      "severity": "advisory",
+      "message": "Script errors were not captured: this renderer could not install its error probe before the page's scripts",
+      "fixHint": "Fix the failing script or handle its rejected promise, then verify the page loads without uncaught errors.",
+      "snippet": "http://127.0.0.1:18080/",
+      "location": {
+        "kind": "page",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    },
+    {
+      "ruleId": "nested-cards",
+      "name": "Nested cards",
+      "category": "slop",
+      "severity": "warning",
+      "message": "A separately framed card is nested inside another card.",
+      "fixHint": "Flatten the inner group with spacing, typography, or a divider instead of another card frame.",
+      "snippet": "<div> Could not complete the requestno Java executables configured; configure an expli",
+      "location": {
+        "kind": "element",
+        "selector": "#main-content > div > section > form > fieldset > div:nth-of-type(2)",
+        "rect": {
+          "x": 287,
+          "y": 673.94,
+          "width": 1098,
+          "height": 122
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    },
+    {
+      "ruleId": "tiny-text",
+      "name": "Tiny body text",
+      "category": "quality",
+      "severity": "warning",
+      "message": "11.00px body text",
+      "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+      "snippet": "<span> Live updates connected",
+      "location": {
+        "kind": "element",
+        "selector": "#root > div > aside > div:nth-of-type(3) > span",
+        "rect": {
+          "x": 27,
+          "y": 822.5,
+          "width": 178,
+          "height": 16.5
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    },
+    {
+      "ruleId": "tiny-text",
+      "name": "Tiny body text",
+      "category": "quality",
+      "severity": "warning",
+      "message": "10.00px body text",
+      "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+      "snippet": "<small> Isolated instances. Deliberate changes.",
+      "location": {
+        "kind": "element",
+        "selector": "#root > div > aside > div:nth-of-type(3) > small",
+        "rect": {
+          "x": 27,
+          "y": 850,
+          "width": 178,
+          "height": 30
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    },
+    {
+      "ruleId": "straggler",
+      "name": "Straggler",
+      "category": "quality",
+      "severity": "advisory",
+      "message": "\"source.\" appears alone on the last of 3 lines.",
+      "fixHint": "Use text-wrap: pretty or edit the ending so the last line has company.",
+      "snippet": "<p> Runtime choices come from Fabric metadata. Imported and adopted launchers are se",
+      "location": {
+        "kind": "element",
+        "selector": "#main-content > div > section > div > div > p",
+        "rect": {
+          "x": 33,
+          "y": 504.73,
+          "width": 324,
+          "height": 54
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        }
+      }
+    }
+  ]
+}

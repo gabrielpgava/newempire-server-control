@@ -277,6 +277,90 @@ func TestPanelSchemaCopyRequiresPrivateRootOwnedDestination(t *testing.T) {
 	}
 }
 
+func TestPanelSchemaCopyRejectsClosedRootsAndUnsafeSourceDirectory(t *testing.T) {
+	for _, kind := range []string{"closed source", "closed destination", "source permissions"} {
+		t.Run(kind, func(t *testing.T) {
+			c := schemaPanel(t)
+			schemaDatabase(t, c.DataDir, database.SchemaVersion, false, 1000)
+			source, err := os.OpenRoot(c.DataDir)
+			updaterMust(t, err)
+			defer source.Close()
+			destPath := schemaDirectory(t)
+			dest, err := os.OpenRoot(destPath)
+			updaterMust(t, err)
+			defer dest.Close()
+			if kind == "closed source" {
+				updaterMust(t, source.Close())
+			} else if kind == "closed destination" {
+				updaterMust(t, dest.Close())
+			} else {
+				updaterMust(t, os.Chmod(c.DataDir, 0755))
+			}
+			before := schemaTree(t, c.DataDir)
+			if db, err := copyPanelDatabase(t.Context(), source, dest); err == nil {
+				updaterMust(t, db.Close())
+				t.Fatal("unsafe database source or root was accepted")
+			}
+			assertSchemaTree(t, c.DataDir, before)
+			entries, err := os.ReadDir(destPath)
+			updaterMust(t, err)
+			if len(entries) != 0 {
+				t.Fatal("failed database copy left files in updater storage", entries)
+			}
+		})
+	}
+}
+
+func TestOpenPrivateUpdaterStorageRejectsUnsafePaths(t *testing.T) {
+	if os.Geteuid() != 0 {
+		t.Skip("updater storage ownership fixture requires isolated root")
+	}
+	for _, kind := range []string{"missing", "not directory", "symlink", "wrong owner", "permissions"} {
+		t.Run(kind, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "storage")
+			switch kind {
+			case "not directory":
+				updaterMust(t, os.WriteFile(path, nil, 0600))
+			case "symlink":
+				updaterMust(t, os.Mkdir(path+".target", 0700))
+				updaterMust(t, os.Symlink(path+".target", path))
+			case "wrong owner":
+				updaterMust(t, os.Mkdir(path, 0700))
+				updaterMust(t, os.Chown(path, 1000, 1000))
+			case "permissions":
+				updaterMust(t, os.Mkdir(path, 0755))
+			}
+
+			root, err := openPrivateUpdaterStorage(path)
+			if root != nil {
+				updaterMust(t, root.Close())
+				t.Fatal("unsafe updater storage was opened")
+			}
+			if err == nil {
+				t.Fatal("unsafe updater storage was accepted")
+			}
+			if kind == "missing" && !errors.Is(err, os.ErrNotExist) {
+				t.Fatal("missing updater storage lost its filesystem error", err)
+			}
+		})
+	}
+}
+
+func TestOpenPrivateUpdaterStorageRetainsDirectoryIdentity(t *testing.T) {
+	path := schemaDirectory(t)
+	root, err := openPrivateUpdaterStorage(path)
+	updaterMust(t, err)
+	defer root.Close()
+
+	opened, err := root.Stat(".")
+	updaterMust(t, err)
+	onDisk, err := os.Stat(path)
+	updaterMust(t, err)
+	if !os.SameFile(opened, onDisk) {
+		t.Fatal("opened updater storage did not retain the verified directory identity")
+	}
+}
+
 func TestPanelSchemaCopyRejectsUnsafeDatabaseAndSidecars(t *testing.T) {
 	for _, suffix := range []string{"", "-wal", "-shm", "-journal"} {
 		for _, kind := range []string{"symlink", "hardlink", "fifo", "wrong owner", "permissions"} {
@@ -351,6 +435,25 @@ func TestPanelSchemaCopyRejectsSourceReplacementDuringCopy(t *testing.T) {
 		t.Fatal("changed source reached SQLite schema validation")
 	} else if !strings.Contains(err.Error(), "source changed") {
 		t.Fatal("lost the source replacement diagnostic", err)
+	}
+}
+
+func TestPanelSchemaCopyRejectsReplacementDuringFinalVerification(t *testing.T) {
+	c := schemaPanel(t)
+	schemaDatabase(t, c.DataDir, database.SchemaVersion, false, 1000)
+	source, err := os.OpenRoot(c.DataDir)
+	updaterMust(t, err)
+	defer source.Close()
+	beforeFile, err := source.Lstat("panel.db")
+	updaterMust(t, err)
+	path := filepath.Join(c.DataDir, "panel.db")
+	updaterMust(t, os.Rename(path, path+".preserved"))
+	updaterMust(t, os.WriteFile(path, []byte("replacement fixture"), 0600))
+	updaterMust(t, os.Chown(path, 1000, 1000))
+	suffixes := []string{"", "-wal", "-shm", "-journal"}
+	before := []os.FileInfo{beforeFile, nil, nil, nil}
+	if err := verifyPanelDatabaseFiles(source, suffixes, before, 1000); err == nil || !strings.Contains(err.Error(), "changed while copying") {
+		t.Fatal("final verification accepted a replaced database", err)
 	}
 }
 

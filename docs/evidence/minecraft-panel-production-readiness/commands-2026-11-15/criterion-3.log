@@ -1,0 +1,12 @@
+ok  	github.com/gabrielpgava/newempire-server-control/internal/modrinth	4.516s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/fabric	2.398s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/updates	8.671s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/api	105.650s
+
+FINAL-SOURCE RUN 2026-11-15T17:21:33Z
+$ GOTOOLCHAIN=go1.27.4 go test -race -count=1 -timeout=5m ./internal/modrinth ./internal/fabric ./internal/updates ./internal/api
+ok  	github.com/gabrielpgava/newempire-server-control/internal/modrinth	4.460s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/fabric	2.051s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/updates	9.071s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/api	104.548s
+EXIT_CODE=0

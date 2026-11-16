@@ -59,6 +59,7 @@ func run(args []string) error {
 	codeStdin := flags.Bool("code-stdin", false, "Read login authentication code from the second standard-input line")
 	offline := flags.Bool("offline", false, "Use stopped-panel local recovery without HTTP")
 	confirmed := flags.Bool("confirm", false, "Confirm a destructive operation after reviewing its preview")
+	previewHash := flags.String("preview-hash", "", "Current preview hash required by backup restore")
 	independent := flags.Bool("independent", false, "Run as the restricted independent updater, not through HTTP")
 	if err := flags.Parse(args); err != nil {
 		return err
@@ -99,7 +100,7 @@ func run(args []string) error {
 		if *independent {
 			return independentUpdate(c, args)
 		}
-		return remoteCommand(c, command, args, *confirmed)
+		return remoteCommand(c, command, args, *confirmed, "")
 	case "recover":
 		return recoveryCommand(c, args, *confirmed, *passwordStdin, os.Stdin)
 	case "login":
@@ -113,11 +114,11 @@ func run(args []string) error {
 		return loginCLI(c, *username, password, second)
 	case "backup":
 		if *offline {
-			return offlineBackupCommand(c, args, *confirmed)
+			return offlineBackupCommand(c, args, *confirmed, *previewHash)
 		}
-		return remoteCommand(c, command, args, *confirmed)
+		return remoteCommand(c, command, args, *confirmed, *previewHash)
 	case "instance":
-		return remoteCommand(c, command, args, *confirmed)
+		return remoteCommand(c, command, args, *confirmed, "")
 	default:
 		return fmt.Errorf("unknown command %q; run help", command)
 	}
@@ -134,7 +135,7 @@ Commands:
                                          Store a protected CLI session
   install-service [--config FILE] [ID]    Provision an allowlisted systemd instance
   instance list|inspect|start|stop|restart [ID]
-  backup [--offline] create|list|verify|preview|restore INSTANCE_ID [BACKUP_ID]
+  backup [--offline] [--confirm] [--preview-hash HASH] create|list|verify|preview|restore INSTANCE_ID [BACKUP_ID]
   update check|stage|apply|rollback       Manage signed panel releases
   recover [--config FILE]                Inspect stopped-panel integrity and interrupted jobs
   recover list INSTANCE_ID               List retained recovery records
@@ -150,7 +151,8 @@ Commands:
                                          Reset owner password/factor and revoke owner sessions
 
 Put flags before subcommands, for example:
-  new-empire-control backup --confirm restore INSTANCE_ID BACKUP_ID
+  new-empire-control backup preview INSTANCE_ID BACKUP_ID
+  new-empire-control backup --confirm --preview-hash HASH restore INSTANCE_ID BACKUP_ID
   new-empire-control instance --config /etc/new-empire-control/config.json list
 
 Offline commands require the initialized panel state, its master key, the panel
@@ -366,7 +368,7 @@ func apiRequest(c config.Config, client *http.Client, s cliSession, method, path
 	}
 	return nil
 }
-func remoteCommand(c config.Config, command string, args []string, confirm bool) error {
+func remoteCommand(c config.Config, command string, args []string, confirm bool, previewHash string) error {
 	if len(args) == 0 {
 		return errors.New("a subcommand is required")
 	}
@@ -403,6 +405,9 @@ func remoteCommand(c config.Config, command string, args []string, confirm bool)
 		if err := validateBackupArgs(append([]string{action}, args...), confirm); err != nil {
 			return err
 		}
+		if err := validateBackupPreviewHash(append([]string{action}, args...), previewHash); err != nil {
+			return err
+		}
 		path = "/instances/" + args[0] + "/backups"
 		switch action {
 		case "list":
@@ -414,12 +419,15 @@ func remoteCommand(c config.Config, command string, args []string, confirm bool)
 				return errors.New("provide instance ID and backup ID")
 			}
 			if action == "restore" && !confirm {
-				return errors.New("review the restore preview, then repeat with --confirm before the subcommand")
+				return errors.New("review the restore preview, then repeat with --confirm and --preview-hash before the subcommand")
 			}
 			path += "/" + args[1] + "/" + action
 			if action != "preview" {
 				method = "POST"
-				body = map[string]bool{"confirm": confirm}
+				body = map[string]any{"confirm": confirm}
+				if action == "restore" {
+					body = map[string]any{"confirm": confirm, "preview_hash": previewHash}
+				}
 			}
 		default:
 			return errors.New("unsupported backup subcommand")

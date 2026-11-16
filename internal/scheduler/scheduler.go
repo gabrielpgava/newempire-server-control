@@ -63,8 +63,9 @@ func Next(s Schedule, after time.Time) (time.Time, error) {
 }
 
 type Service struct {
-	DB   *database.Store
-	Jobs *jobs.Engine
+	DB             *database.Store
+	Jobs           *jobs.Engine
+	InstanceActive func(context.Context, string) (bool, error)
 }
 
 func (s *Service) Save(ctx context.Context, entry Schedule) (Schedule, error) {
@@ -117,6 +118,22 @@ func (s *Service) Tick(ctx context.Context, now time.Time) error {
 	for _, entry := range entries {
 		if !entry.Enabled || entry.NextRun > now.Unix() {
 			continue
+		}
+		if s.InstanceActive != nil {
+			active, err := s.InstanceActive(ctx, entry.InstanceID)
+			if err != nil {
+				return fmt.Errorf("check scheduled instance %s: %w", entry.InstanceID, err)
+			}
+			if !active {
+				next, err := Next(entry, now)
+				if err != nil {
+					return err
+				}
+				if _, err := s.DB.ExecContext(ctx, "UPDATE schedules SET next_run=? WHERE id=? AND next_run=?", next.Unix(), entry.ID, entry.NextRun); err != nil {
+					return err
+				}
+				continue
+			}
 		}
 		// One catch-up run per schedule; older missed occurrences are coalesced.
 		key := fmt.Sprintf("schedule:%s:%d", entry.ID, entry.NextRun)

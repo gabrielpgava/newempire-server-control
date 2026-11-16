@@ -1,0 +1,76 @@
+Unable to find image 'python:3.12-slim' locally
+3.12-slim: Pulling from library/python
+acd43e9bebc3: Pulling fs layer
+0373269344dc: Pulling fs layer
+70b4f81c82dc: Pulling fs layer
+0ba3a3e89cd9: Pulling fs layer
+0373269344dc: Download complete
+70b4f81c82dc: Download complete
+acd43e9bebc3: Download complete
+cf4b30a54e0f: Download complete
+0ba3a3e89cd9: Download complete
+bdec8a8ca49a: Download complete
+0373269344dc: Pull complete
+acd43e9bebc3: Pull complete
+70b4f81c82dc: Pull complete
+0ba3a3e89cd9: Pull complete
+Digest: sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+Status: Downloaded newer image for python:3.12-slim
+test_service_relative_default_and_nested_paths_use_real_traversal (test_deploy.InstallationAccessPathTests.test_service_relative_default_and_nested_paths_use_real_traversal) ... 
+  test_service_relative_default_and_nested_paths_use_real_traversal (test_deploy.InstallationAccessPathTests.test_service_relative_default_and_nested_paths_use_real_traversal) (value=None) ... FAIL
+  test_service_relative_default_and_nested_paths_use_real_traversal (test_deploy.InstallationAccessPathTests.test_service_relative_default_and_nested_paths_use_real_traversal) (value='state') ... FAIL
+  test_service_relative_default_and_nested_paths_use_real_traversal (test_deploy.InstallationAccessPathTests.test_service_relative_default_and_nested_paths_use_real_traversal) (value='/tmp/tmpo8o_sq39/panel/nested/state') ... FAIL
+  test_service_relative_default_and_nested_paths_use_real_traversal (test_deploy.InstallationAccessPathTests.test_service_relative_default_and_nested_paths_use_real_traversal) (value='') ... FAIL
+test_unsafe_data_ancestors_do_not_display_code (test_deploy.InstallationAccessPathTests.test_unsafe_data_ancestors_do_not_display_code) ... ok
+test_installer_rejects_legacy_panel_owned_updater_state (test_deploy.InstallerMainTests.test_installer_rejects_legacy_panel_owned_updater_state) ... ERROR
+
+======================================================================
+ERROR: test_installer_rejects_legacy_panel_owned_updater_state (test_deploy.InstallerMainTests.test_installer_rejects_legacy_panel_owned_updater_state)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/deploy/test_deploy.py", line 478, in test_installer_rejects_legacy_panel_owned_updater_state
+    with installer.directory(str(path), mode=0o700):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/workspace/deploy/install.py", line 88, in directory
+    raise ValueError("installation directory has unsafe ownership/permissions: " + path)
+ValueError: installation directory has unsafe ownership/permissions: /tmp/tmpt4p9ynup/updates
+
+======================================================================
+FAIL: test_service_relative_default_and_nested_paths_use_real_traversal (test_deploy.InstallationAccessPathTests.test_service_relative_default_and_nested_paths_use_real_traversal) (value=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/deploy/test_deploy.py", line 336, in test_service_relative_default_and_nested_paths_use_real_traversal
+    self.assertIn("First-owner setup code: " + "R" * 43, output.getvalue())
+AssertionError: 'First-owner setup code: RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR' not found in 'Access/setup-code reporting unavailable: inspect the installed configuration and protected setup-token ownership/permissions locally. No code was generated or replaced.\n'
+
+======================================================================
+FAIL: test_service_relative_default_and_nested_paths_use_real_traversal (test_deploy.InstallationAccessPathTests.test_service_relative_default_and_nested_paths_use_real_traversal) (value='state')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/deploy/test_deploy.py", line 336, in test_service_relative_default_and_nested_paths_use_real_traversal
+    self.assertIn("First-owner setup code: " + "R" * 43, output.getvalue())
+AssertionError: 'First-owner setup code: RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR' not found in 'Access/setup-code reporting unavailable: inspect the installed configuration and protected setup-token ownership/permissions locally. No code was generated or replaced.\n'
+
+======================================================================
+FAIL: test_service_relative_default_and_nested_paths_use_real_traversal (test_deploy.InstallationAccessPathTests.test_service_relative_default_and_nested_paths_use_real_traversal) (value='/tmp/tmpo8o_sq39/panel/nested/state')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/deploy/test_deploy.py", line 336, in test_service_relative_default_and_nested_paths_use_real_traversal
+    self.assertIn("First-owner setup code: " + "R" * 43, output.getvalue())
+AssertionError: 'First-owner setup code: RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR' not found in 'Access/setup-code reporting unavailable: inspect the installed configuration and protected setup-token ownership/permissions locally. No code was generated or replaced.\n'
+
+======================================================================
+FAIL: test_service_relative_default_and_nested_paths_use_real_traversal (test_deploy.InstallationAccessPathTests.test_service_relative_default_and_nested_paths_use_real_traversal) (value='')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/deploy/test_deploy.py", line 336, in test_service_relative_default_and_nested_paths_use_real_traversal
+    self.assertIn("First-owner setup code: " + "R" * 43, output.getvalue())
+AssertionError: 'First-owner setup code: RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR' not found in 'Access/setup-code reporting unavailable: inspect the installed configuration and protected setup-token ownership/permissions locally. No code was generated or replaced.\n'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.004s
+
+FAILED (failures=4, errors=1)

@@ -1,0 +1,2368 @@
+{
+  "config": {
+    "argv": [
+      "/opt/homebrew/Cellar/node/26.13.0_2/bin/node",
+      "/Users/gabrielpgava/GitHub/newempire-server-control/web/node_modules/.bin/playwright",
+      "test",
+      "--project=chromium"
+    ],
+    "configFile": "/Users/gabrielpgava/GitHub/newempire-server-control/web/playwright.config.ts",
+    "rootDir": "/Users/gabrielpgava/GitHub/newempire-server-control/web",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-UeVfVF/app/web/.playwright/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/Users/gabrielpgava/GitHub/newempire-server-control/web",
+        "testIgnore": [],
+        "testMatch": [
+          "e2e/**/*.pw.ts",
+          "tests/e2e/**/*.spec.ts"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-UeVfVF/app/web/.playwright/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "/Users/gabrielpgava/GitHub/newempire-server-control/web",
+        "snapshotDir": "/Users/gabrielpgava/GitHub/newempire-server-control/web",
+        "testIgnore": [],
+        "testMatch": [
+          "e2e/**/*.pw.ts",
+          "tests/e2e/**/*.spec.ts"
+        ],
+        "timeout": 60000,
+        "use": {
+          "baseURL": "http://127.0.0.1:61782",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.18 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/gabrielpgava/GitHub/newempire-server-control/docs/evidence/minecraft-panel-production-readiness/playwright/full-suite-2026-11-15/playwright-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.0",
+    "workers": 1,
+    "webServer": {
+      "command": "./bin/new-empire-control serve",
+      "cwd": "/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-UeVfVF/app",
+      "url": "http://127.0.0.1:61782/healthz",
+      "reuseExistingServer": false,
+      "timeout": 30000,
+      "gracefulShutdown": {
+        "signal": "SIGTERM",
+        "timeout": 1000
+      },
+      "env": {
+        "PATH": "/Users/gabrielpgava/GitHub/newempire-server-control/web/node_modules/.bin:/Users/gabrielpgava/GitHub/newempire-server-control/node_modules/.bin:/Users/gabrielpgava/GitHub/node_modules/.bin:/Users/gabrielpgava/node_modules/.bin:/Users/node_modules/.bin:/node_modules/.bin:/opt/homebrew/lib/node_modules/npm/node_modules/@npmcli/run-script/lib/node-gyp-bin:/Users/gabrielpgava/.omo/agent/kill-guard/2026.11.2-3:/Users/gabrielpgava/.omo/agent/bin:/Users/gabrielpgava/.stripe/bin:/Users/gabrielpgava/Library/Android/sdk/platform-tools:/Users/gabrielpgava/Library/Android/sdk/cmdline-tools/latest/bin:/Users/gabrielpgava/Library/Android/sdk/emulator:/Users/gabrielpgava/.unity/bin:/Users/gabrielpgava/.bun/bin:/opt/homebrew/opt/ruby/bin:/Users/gabrielpgava/.opencode/bin:/Users/gabrielpgava/.antigravity-ide/antigravity-ide/bin:/Users/gabrielpgava/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/Library/Apple/usr/bin:/usr/local/share/dotnet:~/.dotnet/tools:/Users/gabrielpgava/.cargo/bin:/Users/gabrielpgava/.docker/bin:/Users/gabrielpgava/.lmstudio/bin:/Users/gabrielpgava/.omo/agent/bundled-bun/91f1db1bdaa8366e",
+        "HOME": "/Users/gabrielpgava",
+        "TMPDIR": "/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/",
+        "LANG": "C.UTF-8",
+        "NEC_DATA_DIR": "/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-UeVfVF/data",
+        "NEC_LISTEN": "127.0.0.1:61782",
+        "NEC_PUBLIC_URL": "http://127.0.0.1:61782"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": ".stryker-tmp/sandbox-NdeB6x/e2e/automation.pw.ts",
+      "file": ".stryker-tmp/sandbox-NdeB6x/e2e/automation.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner follows a saved schedule after the browser reconnects",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 946,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:27.067Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "61538617745a00e0aebc-7053571f633edbde28b7",
+          "file": ".stryker-tmp/sandbox-NdeB6x/e2e/automation.pw.ts",
+          "line": 8,
+          "column": 1
+        },
+        {
+          "title": "viewer can inspect a schedule without create or delete controls",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 152,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:28.355Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "61538617745a00e0aebc-fd8b9f1b67b5b9ef4dd6",
+          "file": ".stryker-tmp/sandbox-NdeB6x/e2e/automation.pw.ts",
+          "line": 90,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-NdeB6x/e2e/dashboard-availability.pw.ts",
+      "file": ".stryker-tmp/sandbox-NdeB6x/e2e/dashboard-availability.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "labels unavailable live measurements instead of displaying zero values",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 384,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:28.515Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ba544671d1037f3dacdf-3913d9c93e264e738ce2",
+          "file": ".stryker-tmp/sandbox-NdeB6x/e2e/dashboard-availability.pw.ts",
+          "line": 7,
+          "column": 1
+        },
+        {
+          "title": "keeps reported zero measurements distinct from unavailable values",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 305,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:28.902Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ba544671d1037f3dacdf-ab894dde405c4e5d116f",
+          "file": ".stryker-tmp/sandbox-NdeB6x/e2e/dashboard-availability.pw.ts",
+          "line": 38,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-NdeB6x/e2e/dashboard-jobs.pw.ts",
+      "file": ".stryker-tmp/sandbox-NdeB6x/e2e/dashboard-jobs.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "dashboard keeps recent job state and identifier readable on mobile",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 434,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:29.215Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f8edee4819a7f995f3cb-0d3defbfa432af2482e3",
+          "file": ".stryker-tmp/sandbox-NdeB6x/e2e/dashboard-jobs.pw.ts",
+          "line": 7,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-NdeB6x/e2e/files.pw.ts",
+      "file": ".stryker-tmp/sandbox-NdeB6x/e2e/files.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner previews files and confirms only a bounded text edit",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 721,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:29.656Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5d4dbb90ffe9ce77b317-339ff2aabd94ba4894c0",
+          "file": ".stryker-tmp/sandbox-NdeB6x/e2e/files.pw.ts",
+          "line": 14,
+          "column": 1
+        },
+        {
+          "title": "viewer receives no file listing, preview, export, or mutation controls",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 203,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:30.381Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5d4dbb90ffe9ce77b317-93b84c6d59f7b9559685",
+          "file": ".stryker-tmp/sandbox-NdeB6x/e2e/files.pw.ts",
+          "line": 72,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-NdeB6x/e2e/instance-archive.pw.ts",
+      "file": ".stryker-tmp/sandbox-NdeB6x/e2e/instance-archive.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner archives after confirmation and restores from the archived instance list",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 882,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:30.596Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "667bb42854b02211b5b7-8dc8354fc7b58d82be0d",
+          "file": ".stryker-tmp/sandbox-NdeB6x/e2e/instance-archive.pw.ts",
+          "line": 51,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-NdeB6x/e2e/instance-dashboard.pw.ts",
+      "file": ".stryker-tmp/sandbox-NdeB6x/e2e/instance-dashboard.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "dashboard shows its source instance and lifecycle status",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 252,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:31.488Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0c2620c9d60f0cf0950a-05cfcb204df6d59313ae",
+          "file": ".stryker-tmp/sandbox-NdeB6x/e2e/instance-dashboard.pw.ts",
+          "line": 7,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-NdeB6x/e2e/instance-duplicate.pw.ts",
+      "file": ".stryker-tmp/sandbox-NdeB6x/e2e/instance-duplicate.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner reviews and confirms an independent instance duplicate",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 568,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:31.747Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4abd323d7cc8c4dd58af-1b1d990e54d4cf5d683e",
+          "file": ".stryker-tmp/sandbox-NdeB6x/e2e/instance-duplicate.pw.ts",
+          "line": 55,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-NdeB6x/e2e/mods.pw.ts",
+      "file": ".stryker-tmp/sandbox-NdeB6x/e2e/mods.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner identifies a locally changed mod and cannot adopt it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 810,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:32.322Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e99760963d83a514f078-2a66fb8818a031211131",
+          "file": ".stryker-tmp/sandbox-NdeB6x/e2e/mods.pw.ts",
+          "line": 30,
+          "column": 1
+        },
+        {
+          "title": "owner enables automatic-safe mod updates only after explicit confirmation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 386,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:33.136Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e99760963d83a514f078-9c5db3ca28a8f38c6fb6",
+          "file": ".stryker-tmp/sandbox-NdeB6x/e2e/mods.pw.ts",
+          "line": 112,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-NdeB6x/e2e/overview.pw.ts",
+      "file": ".stryker-tmp/sandbox-NdeB6x/e2e/overview.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner sees instance state, recent work, backups, notifications, and updates in the overview",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 628,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:33.529Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bbb029daef37afb13525-8791b418549e074ae8ff",
+          "file": ".stryker-tmp/sandbox-NdeB6x/e2e/overview.pw.ts",
+          "line": 17,
+          "column": 1
+        },
+        {
+          "title": "viewer sees only assigned instances and no administrative overview controls",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 155,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:34.161Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bbb029daef37afb13525-eb9b018bd9cb0f52950a",
+          "file": ".stryker-tmp/sandbox-NdeB6x/e2e/overview.pw.ts",
+          "line": 98,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-NdeB6x/e2e/runtime-recovery.pw.ts",
+      "file": ".stryker-tmp/sandbox-NdeB6x/e2e/runtime-recovery.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner sees an offline runtime migration awaiting startup verification",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 572,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:34.325Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "35b4582a5a4f7719d68f-806831d53f2b88eccb5f",
+          "file": ".stryker-tmp/sandbox-NdeB6x/e2e/runtime-recovery.pw.ts",
+          "line": 24,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-NdeB6x/e2e/selective-backup.pw.ts",
+      "file": ".stryker-tmp/sandbox-NdeB6x/e2e/selective-backup.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner saves a selective backup profile and confirms an exact restore preview",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1435,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:34.906Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5fdc0dc85cff49bc778b-ddb4b7f5ee66fc63b56e",
+          "file": ".stryker-tmp/sandbox-NdeB6x/e2e/selective-backup.pw.ts",
+          "line": 50,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-NdeB6x/e2e/updates.pw.ts",
+      "file": ".stryker-tmp/sandbox-NdeB6x/e2e/updates.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner confirms automatic panel updates and saves the explicit maintenance policy",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 351,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:36.349Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bdc7cdb1e092b409b807-de5d2c6d83326f588812",
+          "file": ".stryker-tmp/sandbox-NdeB6x/e2e/updates.pw.ts",
+          "line": 24,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-NdeB6x/tests/e2e/production-readiness.spec.ts",
+      "file": ".stryker-tmp/sandbox-NdeB6x/tests/e2e/production-readiness.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner completes setup and authenticates into the safe empty-instance state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 883,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:36.708Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9a8f027f68f75cbc6592-ce17d0df5372483f1cdd",
+          "file": ".stryker-tmp/sandbox-NdeB6x/tests/e2e/production-readiness.spec.ts",
+          "line": 7,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-t5ML6x/e2e/automation.pw.ts",
+      "file": ".stryker-tmp/sandbox-t5ML6x/e2e/automation.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner follows a saved schedule after the browser reconnects",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 726,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:37.599Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b6cf6c0e3a15494c53ad-b4af291113189f3ba15a",
+          "file": ".stryker-tmp/sandbox-t5ML6x/e2e/automation.pw.ts",
+          "line": 8,
+          "column": 1
+        },
+        {
+          "title": "viewer can inspect a schedule without create or delete controls",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 150,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:38.329Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b6cf6c0e3a15494c53ad-7e81cfd21004a6e3da14",
+          "file": ".stryker-tmp/sandbox-t5ML6x/e2e/automation.pw.ts",
+          "line": 90,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-t5ML6x/e2e/dashboard-availability.pw.ts",
+      "file": ".stryker-tmp/sandbox-t5ML6x/e2e/dashboard-availability.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "labels unavailable live measurements instead of displaying zero values",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 385,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:38.485Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ce6609d48667e90cdc4a-a70b126aab72af3ed1a0",
+          "file": ".stryker-tmp/sandbox-t5ML6x/e2e/dashboard-availability.pw.ts",
+          "line": 7,
+          "column": 1
+        },
+        {
+          "title": "keeps reported zero measurements distinct from unavailable values",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 306,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:38.874Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ce6609d48667e90cdc4a-21936c76e7d06ab1a369",
+          "file": ".stryker-tmp/sandbox-t5ML6x/e2e/dashboard-availability.pw.ts",
+          "line": 38,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-t5ML6x/e2e/dashboard-jobs.pw.ts",
+      "file": ".stryker-tmp/sandbox-t5ML6x/e2e/dashboard-jobs.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "dashboard keeps recent job state and identifier readable on mobile",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 430,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:39.185Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6aedf766ae874dbe9f6d-a54d4ba84d4efdde6b10",
+          "file": ".stryker-tmp/sandbox-t5ML6x/e2e/dashboard-jobs.pw.ts",
+          "line": 7,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-t5ML6x/e2e/files.pw.ts",
+      "file": ".stryker-tmp/sandbox-t5ML6x/e2e/files.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner previews files and confirms only a bounded text edit",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 668,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:39.622Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9efaf0b7aae6b72b452f-d0065999032e731156a8",
+          "file": ".stryker-tmp/sandbox-t5ML6x/e2e/files.pw.ts",
+          "line": 14,
+          "column": 1
+        },
+        {
+          "title": "viewer receives no file listing, preview, export, or mutation controls",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 179,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:40.294Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9efaf0b7aae6b72b452f-bf6a245708ae422aeeb9",
+          "file": ".stryker-tmp/sandbox-t5ML6x/e2e/files.pw.ts",
+          "line": 72,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-t5ML6x/e2e/instance-archive.pw.ts",
+      "file": ".stryker-tmp/sandbox-t5ML6x/e2e/instance-archive.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner archives after confirmation and restores from the archived instance list",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 810,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:40.481Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7652981f4fd101e46209-f33b4408cd6301a4e9c5",
+          "file": ".stryker-tmp/sandbox-t5ML6x/e2e/instance-archive.pw.ts",
+          "line": 51,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-t5ML6x/e2e/instance-dashboard.pw.ts",
+      "file": ".stryker-tmp/sandbox-t5ML6x/e2e/instance-dashboard.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "dashboard shows its source instance and lifecycle status",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 298,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:41.297Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5cd63a33eb7b1a89616d-5916bcc1533b54b82f93",
+          "file": ".stryker-tmp/sandbox-t5ML6x/e2e/instance-dashboard.pw.ts",
+          "line": 7,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-t5ML6x/e2e/instance-duplicate.pw.ts",
+      "file": ".stryker-tmp/sandbox-t5ML6x/e2e/instance-duplicate.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner reviews and confirms an independent instance duplicate",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 567,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:41.602Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "786a974da50fc4197943-e8f79d70f2b729324f2c",
+          "file": ".stryker-tmp/sandbox-t5ML6x/e2e/instance-duplicate.pw.ts",
+          "line": 55,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-t5ML6x/e2e/mods.pw.ts",
+      "file": ".stryker-tmp/sandbox-t5ML6x/e2e/mods.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner identifies a locally changed mod and cannot adopt it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 811,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:42.176Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0f9d972498c50cd397ed-17e71521b285da554911",
+          "file": ".stryker-tmp/sandbox-t5ML6x/e2e/mods.pw.ts",
+          "line": 30,
+          "column": 1
+        },
+        {
+          "title": "owner enables automatic-safe mod updates only after explicit confirmation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 368,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:42.992Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0f9d972498c50cd397ed-77e83348b06ef93f3ae0",
+          "file": ".stryker-tmp/sandbox-t5ML6x/e2e/mods.pw.ts",
+          "line": 112,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-t5ML6x/e2e/overview.pw.ts",
+      "file": ".stryker-tmp/sandbox-t5ML6x/e2e/overview.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner sees instance state, recent work, backups, notifications, and updates in the overview",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 550,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:43.368Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e35517468fbdd01277b5-1fd0d581e6c273075cf8",
+          "file": ".stryker-tmp/sandbox-t5ML6x/e2e/overview.pw.ts",
+          "line": 17,
+          "column": 1
+        },
+        {
+          "title": "viewer sees only assigned instances and no administrative overview controls",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 171,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:43.923Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e35517468fbdd01277b5-c6953a1d34f9fa6b1971",
+          "file": ".stryker-tmp/sandbox-t5ML6x/e2e/overview.pw.ts",
+          "line": 98,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-t5ML6x/e2e/runtime-recovery.pw.ts",
+      "file": ".stryker-tmp/sandbox-t5ML6x/e2e/runtime-recovery.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner sees an offline runtime migration awaiting startup verification",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 590,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:44.101Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0b627408063579b47c6a-ee3341ee817b603677de",
+          "file": ".stryker-tmp/sandbox-t5ML6x/e2e/runtime-recovery.pw.ts",
+          "line": 24,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-t5ML6x/e2e/selective-backup.pw.ts",
+      "file": ".stryker-tmp/sandbox-t5ML6x/e2e/selective-backup.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner saves a selective backup profile and confirms an exact restore preview",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1503,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:44.700Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "19803d6def3c86672e26-2f3ee261b8b933b9da4b",
+          "file": ".stryker-tmp/sandbox-t5ML6x/e2e/selective-backup.pw.ts",
+          "line": 50,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-t5ML6x/e2e/updates.pw.ts",
+      "file": ".stryker-tmp/sandbox-t5ML6x/e2e/updates.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner confirms automatic panel updates and saves the explicit maintenance policy",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 351,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:46.212Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bea57188d2212a2981c9-7ef779fbabb3ec46d101",
+          "file": ".stryker-tmp/sandbox-t5ML6x/e2e/updates.pw.ts",
+          "line": 24,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": ".stryker-tmp/sandbox-t5ML6x/tests/e2e/production-readiness.spec.ts",
+      "file": ".stryker-tmp/sandbox-t5ML6x/tests/e2e/production-readiness.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner completes setup and authenticates into the safe empty-instance state",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 10117,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveTitle\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected: \u001b[32m\"\u001b[7mSet up your control panel\u001b[27m · New Empire\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7mWelcome back\u001b[27m · New Empire\"\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveTitle\" with timeout 10000ms\u001b[22m\n\u001b[2m    24 × locator resolved to <html lang=\"en\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"Welcome back · New Empire\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveTitle\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected: \u001b[32m\"\u001b[7mSet up your control panel\u001b[27m · New Empire\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7mWelcome back\u001b[27m · New Empire\"\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveTitle\" with timeout 10000ms\u001b[22m\n\u001b[2m    24 × locator resolved to <html lang=\"en\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"Welcome back · New Empire\"\u001b[22m\n\n    at /Users/gabrielpgava/GitHub/newempire-server-control/web/.stryker-tmp/sandbox-t5ML6x/tests/e2e/production-readiness.spec.ts:33:22",
+                    "location": {
+                      "file": "/Users/gabrielpgava/GitHub/newempire-server-control/web/.stryker-tmp/sandbox-t5ML6x/tests/e2e/production-readiness.spec.ts",
+                      "column": 22,
+                      "line": 33
+                    },
+                    "snippet": "  31 |   await page.goto('/')\n  32 |\n> 33 |   await expect(page).toHaveTitle('Set up your control panel · New Empire')\n     |                      ^\n  34 |   documentTitles.push(await page.title())\n  35 |   await expect(page.getByRole('heading', { name: 'Set up your control panel' })).toBeVisible()\n  36 |   await page.setViewportSize({ width: 390, height: 844 })"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/Users/gabrielpgava/GitHub/newempire-server-control/web/.stryker-tmp/sandbox-t5ML6x/tests/e2e/production-readiness.spec.ts",
+                        "column": 22,
+                        "line": 33
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveTitle\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected: \u001b[32m\"\u001b[7mSet up your control panel\u001b[27m · New Empire\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7mWelcome back\u001b[27m · New Empire\"\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveTitle\" with timeout 10000ms\u001b[22m\n\u001b[2m    24 × locator resolved to <html lang=\"en\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"Welcome back · New Empire\"\u001b[22m\n\n\n  31 |   await page.goto('/')\n  32 |\n> 33 |   await expect(page).toHaveTitle('Set up your control panel · New Empire')\n     |                      ^\n  34 |   documentTitles.push(await page.title())\n  35 |   await expect(page.getByRole('heading', { name: 'Set up your control panel' })).toBeVisible()\n  36 |   await page.setViewportSize({ width: 390, height: 844 })\n    at /Users/gabrielpgava/GitHub/newempire-server-control/web/.stryker-tmp/sandbox-t5ML6x/tests/e2e/production-readiness.spec.ts:33:22"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:46.570Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-UeVfVF/app/web/.playwright/test-results/.stryker-tmp-sandbox-t5ML6-92d03-e-safe-empty-instance-state-chromium/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-UeVfVF/app/web/.playwright/test-results/.stryker-tmp-sandbox-t5ML6-92d03-e-safe-empty-instance-state-chromium/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-UeVfVF/app/web/.playwright/test-results/.stryker-tmp-sandbox-t5ML6-92d03-e-safe-empty-instance-state-chromium/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/Users/gabrielpgava/GitHub/newempire-server-control/web/.stryker-tmp/sandbox-t5ML6x/tests/e2e/production-readiness.spec.ts",
+                    "column": 22,
+                    "line": 33
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "b41870270511e1b53092-3073e27a2c7f176abe84",
+          "file": ".stryker-tmp/sandbox-t5ML6x/tests/e2e/production-readiness.spec.ts",
+          "line": 7,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/automation.pw.ts",
+      "file": "e2e/automation.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner follows a saved schedule after the browser reconnects",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 746,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:57.033Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d20110e98e5f1fad2772-5bf36c3487a2d88dee5b",
+          "file": "e2e/automation.pw.ts",
+          "line": 7,
+          "column": 1
+        },
+        {
+          "title": "viewer can inspect a schedule without create or delete controls",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 152,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:57.886Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d20110e98e5f1fad2772-806b1d0173a9c3cb61df",
+          "file": "e2e/automation.pw.ts",
+          "line": 89,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/dashboard-availability.pw.ts",
+      "file": "e2e/dashboard-availability.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "labels unavailable live measurements instead of displaying zero values",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 422,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:58.046Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "998a184b92d8d6f5f0ff-f264f2351288c50b57c4",
+          "file": "e2e/dashboard-availability.pw.ts",
+          "line": 6,
+          "column": 1
+        },
+        {
+          "title": "keeps reported zero measurements distinct from unavailable values",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 320,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:58.473Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "998a184b92d8d6f5f0ff-23d33483f95abb99455f",
+          "file": "e2e/dashboard-availability.pw.ts",
+          "line": 37,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/dashboard-jobs.pw.ts",
+      "file": "e2e/dashboard-jobs.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "dashboard keeps recent job state and identifier readable on mobile",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 437,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:58.801Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "43870a57069f13beff87-1a3d5fc670468b8842c4",
+          "file": "e2e/dashboard-jobs.pw.ts",
+          "line": 6,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/files.pw.ts",
+      "file": "e2e/files.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner previews files and confirms only a bounded text edit",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 705,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:59.247Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "617d0f11ee6cdfe3703c-0553445faf1e257e7234",
+          "file": "e2e/files.pw.ts",
+          "line": 13,
+          "column": 1
+        },
+        {
+          "title": "viewer receives no file listing, preview, export, or mutation controls",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 167,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:48:59.958Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "617d0f11ee6cdfe3703c-28c235d42a1183c4ac96",
+          "file": "e2e/files.pw.ts",
+          "line": 71,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/instance-archive.pw.ts",
+      "file": "e2e/instance-archive.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner archives after confirmation and restores from the archived instance list",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 813,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:49:00.133Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3a4662b589269f34b1a7-3529268adad6231955f7",
+          "file": "e2e/instance-archive.pw.ts",
+          "line": 50,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/instance-dashboard.pw.ts",
+      "file": "e2e/instance-dashboard.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "dashboard shows its source instance and lifecycle status",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 319,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:49:00.955Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "eaf6e6765f2ba63ea3cb-8128621a89d62426aa1c",
+          "file": "e2e/instance-dashboard.pw.ts",
+          "line": 6,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/instance-duplicate.pw.ts",
+      "file": "e2e/instance-duplicate.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner reviews and confirms an independent instance duplicate",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 569,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:49:01.282Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "dc3b710443f19669cbd3-b066a20e11e835ddd209",
+          "file": "e2e/instance-duplicate.pw.ts",
+          "line": 54,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/mods.pw.ts",
+      "file": "e2e/mods.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner identifies a locally changed mod and cannot adopt it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 805,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:49:01.860Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "22276ce12504a07b2f7b-1aac124f65c3f43b693b",
+          "file": "e2e/mods.pw.ts",
+          "line": 29,
+          "column": 1
+        },
+        {
+          "title": "owner enables automatic-safe mod updates only after explicit confirmation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 348,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:49:02.668Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "22276ce12504a07b2f7b-47d329c2cb60fef64f0d",
+          "file": "e2e/mods.pw.ts",
+          "line": 111,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/overview.pw.ts",
+      "file": "e2e/overview.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner sees instance state, recent work, backups, notifications, and updates in the overview",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 542,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:49:03.024Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a988bc21cfac4e3333d3-72caef19e3a7c8fa6514",
+          "file": "e2e/overview.pw.ts",
+          "line": 16,
+          "column": 1
+        },
+        {
+          "title": "viewer sees only assigned instances and no administrative overview controls",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 170,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:49:03.569Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a988bc21cfac4e3333d3-5bc675991d8b462b2f95",
+          "file": "e2e/overview.pw.ts",
+          "line": 97,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/runtime-recovery.pw.ts",
+      "file": "e2e/runtime-recovery.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner sees an offline runtime migration awaiting startup verification",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 545,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:49:03.753Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "62091dfe3a9d4a62a4aa-bf5475c325cb02aa5395",
+          "file": "e2e/runtime-recovery.pw.ts",
+          "line": 23,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/selective-backup.pw.ts",
+      "file": "e2e/selective-backup.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner saves a selective backup profile and confirms an exact restore preview",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1463,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:49:04.308Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "75b214f1708adfdf3bd5-be5ebd153f0a40363880",
+          "file": "e2e/selective-backup.pw.ts",
+          "line": 49,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/updates.pw.ts",
+      "file": "e2e/updates.pw.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner confirms automatic panel updates and saves the explicit maintenance policy",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 370,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:49:05.786Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1e7b1a40f0111679456d-179eb4c15d8da4090cc5",
+          "file": "e2e/updates.pw.ts",
+          "line": 23,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tests/e2e/production-readiness.spec.ts",
+      "file": "tests/e2e/production-readiness.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner completes setup and authenticates into the safe empty-instance state",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 10149,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveTitle\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected: \u001b[32m\"\u001b[7mSet up your control panel\u001b[27m · New Empire\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7mWelcome back\u001b[27m · New Empire\"\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveTitle\" with timeout 10000ms\u001b[22m\n\u001b[2m    24 × locator resolved to <html lang=\"en\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"Welcome back · New Empire\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveTitle\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected: \u001b[32m\"\u001b[7mSet up your control panel\u001b[27m · New Empire\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7mWelcome back\u001b[27m · New Empire\"\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveTitle\" with timeout 10000ms\u001b[22m\n\u001b[2m    24 × locator resolved to <html lang=\"en\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"Welcome back · New Empire\"\u001b[22m\n\n    at /Users/gabrielpgava/GitHub/newempire-server-control/web/tests/e2e/production-readiness.spec.ts:32:22",
+                    "location": {
+                      "file": "/Users/gabrielpgava/GitHub/newempire-server-control/web/tests/e2e/production-readiness.spec.ts",
+                      "column": 22,
+                      "line": 32
+                    },
+                    "snippet": "  30 |   await page.goto('/')\n  31 |\n> 32 |   await expect(page).toHaveTitle('Set up your control panel · New Empire')\n     |                      ^\n  33 |   documentTitles.push(await page.title())\n  34 |   await expect(page.getByRole('heading', { name: 'Set up your control panel' })).toBeVisible()\n  35 |   await page.setViewportSize({ width: 390, height: 844 })"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/Users/gabrielpgava/GitHub/newempire-server-control/web/tests/e2e/production-readiness.spec.ts",
+                        "column": 22,
+                        "line": 32
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveTitle\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected: \u001b[32m\"\u001b[7mSet up your control panel\u001b[27m · New Empire\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7mWelcome back\u001b[27m · New Empire\"\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveTitle\" with timeout 10000ms\u001b[22m\n\u001b[2m    24 × locator resolved to <html lang=\"en\">…</html>\u001b[22m\n\u001b[2m       - unexpected value \"Welcome back · New Empire\"\u001b[22m\n\n\n  30 |   await page.goto('/')\n  31 |\n> 32 |   await expect(page).toHaveTitle('Set up your control panel · New Empire')\n     |                      ^\n  33 |   documentTitles.push(await page.title())\n  34 |   await expect(page.getByRole('heading', { name: 'Set up your control panel' })).toBeVisible()\n  35 |   await page.setViewportSize({ width: 390, height: 844 })\n    at /Users/gabrielpgava/GitHub/newempire-server-control/web/tests/e2e/production-readiness.spec.ts:32:22"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-15T17:49:06.174Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-UeVfVF/app/web/.playwright/test-results/tests-e2e-production-readi-ac1ad-e-safe-empty-instance-state-chromium/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-UeVfVF/app/web/.playwright/test-results/tests-e2e-production-readi-ac1ad-e-safe-empty-instance-state-chromium/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-UeVfVF/app/web/.playwright/test-results/tests-e2e-production-readi-ac1ad-e-safe-empty-instance-state-chromium/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/Users/gabrielpgava/GitHub/newempire-server-control/web/tests/e2e/production-readiness.spec.ts",
+                    "column": 22,
+                    "line": 32
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "be07dcb8d4d89e063acf-9fbb1472742268b1d0e0",
+          "file": "tests/e2e/production-readiness.spec.ts",
+          "line": 6,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-15T17:48:25.598Z",
+    "duration": 50809.018000000004,
+    "expected": 52,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

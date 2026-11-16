@@ -1,0 +1,7 @@
+Date: 2026-11-16
+
+Removed task-owned disposable `http-data` and `connectpipe-data` directories and verified both paths were absent. Removed the abandoned `web/.stryker-tmp` sandbox after confirming that no Stryker process remained. Listener checks found no process on ports 8080 or 18081.
+
+The initial recursive removal of `/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/tmp.MNDv001RS6` returned `Permission denied` for files in its task-owned `go-mod-cache`. The owner then removed those permission-restricted contents manually. A read-only inspection showed that only `.DS_Store` remained; that file was removed and `rmdir` then removed the empty task root. `test ! -e /var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/tmp.MNDv001RS6` succeeded.
+
+Required command logs and reports had been copied into `docs/evidence/minecraft-panel-production-readiness/` before cleanup.

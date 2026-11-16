@@ -1,6 +1,8 @@
 package modrinth
 
 import (
+	"archive/zip"
+	"bytes"
 	"context"
 	"crypto/sha1"
 	"encoding/hex"
@@ -25,12 +27,48 @@ func newCatalog() *catalog {
 	return &catalog{projects: map[string]Project{}, versions: map[string]Version{}, jars: map[string]string{}}
 }
 func (c *catalog) add(project, version, contents string) Version {
+	return c.addWithLoaderRange(project, version, contents, "*")
+}
+func (c *catalog) addWithLoaderRange(project, version, contents, loaderRange string) Version {
 	c.projects[project] = Project{ID: project, Slug: strings.ToLower(project), ProjectType: "mod", ServerSide: "required"}
-	h1 := sha1.Sum([]byte(contents))
-	v := Version{ID: version, ProjectID: project, VersionNumber: version, VersionType: "release", DatePublished: time.Unix(int64(len(c.versions)), 0).UTC(), GameVersions: []string{testTarget.MinecraftVersion}, Loaders: []string{"fabric"}, Environment: "server_only", Files: []File{{Filename: project + "-" + version + ".jar", Size: int64(len(contents)), Hashes: map[string]string{"sha512": hashBytes([]byte(contents)), "sha1": hex.EncodeToString(h1[:])}, Primary: true, URL: "https://cdn.modrinth.com/data/" + project + "/versions/" + version + "/" + project + "-" + version + ".jar"}}}
+	data := testModJAR(contents, loaderRange)
+	h1 := sha1.Sum(data)
+	v := Version{ID: version, ProjectID: project, VersionNumber: version, VersionType: "release", DatePublished: time.Unix(int64(len(c.versions)), 0).UTC(), GameVersions: []string{testTarget.MinecraftVersion}, Loaders: []string{"fabric"}, Environment: "server_only", Files: []File{{Filename: project + "-" + version + ".jar", Size: int64(len(data)), Hashes: map[string]string{"sha512": hashBytes(data), "sha1": hex.EncodeToString(h1[:])}, Primary: true, URL: "https://cdn.modrinth.com/data/" + project + "/versions/" + version + "/" + project + "-" + version + ".jar"}}}
 	c.versions[version] = v
-	c.jars[v.Files[0].URL] = contents
+	c.jars[v.Files[0].URL] = string(data)
 	return v
+}
+func testModJAR(payload, loaderRange string) []byte {
+	var data bytes.Buffer
+	writer := zip.NewWriter(&data)
+	metadata, err := writer.Create("fabric.mod.json")
+	if err != nil {
+		panic(err)
+	}
+	raw, err := json.Marshal(map[string]any{
+		"schemaVersion": 1,
+		"id":            "fixturemod",
+		"version":       "1.0.0",
+		"environment":   "server",
+		"depends":       map[string]string{"fabricloader": loaderRange},
+	})
+	if err != nil {
+		panic(err)
+	}
+	if _, err := metadata.Write(raw); err != nil {
+		panic(err)
+	}
+	content, err := writer.Create("payload.txt")
+	if err != nil {
+		panic(err)
+	}
+	if _, err := content.Write([]byte(payload)); err != nil {
+		panic(err)
+	}
+	if err := writer.Close(); err != nil {
+		panic(err)
+	}
+	return data.Bytes()
 }
 func (c *catalog) client(t *testing.T) *Client {
 	t.Helper()
@@ -183,13 +221,45 @@ func TestCompatibilityEnvironmentsAndLegacy(t *testing.T) {
 	}
 }
 
+func TestPlanBlocksInstalledJARThatRejectsTheSelectedLoader(t *testing.T) {
+	c := newCatalog()
+	installed := c.addWithLoaderRange("A", "v1", "managed bytes", ">=0.15.0")
+	root := testRoot(t)
+	installFixture(t, root, c, installed)
+	target := testTarget
+	target.LoaderVersion = "0.14.9"
+	plan := mustPlan(t, NewService(c.client(t)), root, Request{Target: target})
+	if len(plan.Blockers) == 0 || !strings.Contains(strings.Join(plan.Blockers, "\n"), "Fabric Loader") {
+		t.Fatalf("installed mod with an incompatible loader requirement was not blocked: %+v", plan.Blockers)
+	}
+}
+
+func TestStageRejectsNewJARLoaderMismatchBeforeAnyInstanceChange(t *testing.T) {
+	c := newCatalog()
+	candidate := c.addWithLoaderRange("A", "v1", "new mod bytes", ">=0.15.0")
+	root, stage := testRoot(t), testRoot(t)
+	target := testTarget
+	target.LoaderVersion = "0.14.9"
+	service := NewService(c.client(t))
+	plan := mustPlan(t, service, root, Request{Target: target, Projects: []string{"A"}})
+	if len(plan.Blockers) != 0 {
+		t.Fatalf("Modrinth metadata blocked the loader family before embedded JAR validation: %+v", plan.Blockers)
+	}
+	if err := service.Stage(context.Background(), stage, plan); err == nil || !strings.Contains(err.Error(), "Fabric Loader") {
+		t.Fatalf("staged JAR with incompatible loader requirement was accepted: %v", err)
+	}
+	assertMissing(t, stage, stageManifest)
+	assertMissing(t, stage, "downloads")
+	assertMissing(t, root, "mods/"+candidate.Files[0].Filename)
+}
+
 func TestInventoryHashesAndUnmanagedPreservation(t *testing.T) {
 	c := newCatalog()
 	v := c.add("A", "v1", "known")
 	root := testRoot(t)
 	installFixture(t, root, c, v)
 	put(t, root, "mods/unknown.jar", "unknown")
-	put(t, root, "mods/external.jar", "known")
+	put(t, root, "mods/external.jar", c.jars[v.Files[0].URL])
 	s := NewService(c.client(t))
 	inv, err := s.Inventory(context.Background(), root)
 	if err != nil {
@@ -349,7 +419,7 @@ func TestNestedJARsRemainUnmanagedAndDirectoryCollisionsBlockPlans(t *testing.T)
 	v := c.add("A", "v1", "jar")
 	root := testRoot(t)
 	s := NewService(c.client(t))
-	put(t, root, "mods/nested/A.jar", "jar")
+	put(t, root, "mods/nested/A.jar", c.jars[v.Files[0].URL])
 	inv, err := s.Inventory(context.Background(), root)
 	if err != nil || len(inv.Files) != 1 || inv.Files[0].Managed || inv.Files[0].ProjectID != "A" {
 		t.Fatal(inv, err)

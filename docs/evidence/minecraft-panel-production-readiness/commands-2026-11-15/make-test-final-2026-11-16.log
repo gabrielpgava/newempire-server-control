@@ -1,0 +1,91 @@
+npm --prefix web ci
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 556 packages, and audited 557 packages in 5s
+
+121 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   fsevents@2.3.3 (install: (install scripts present))
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+npm --prefix web run typecheck
+
+> newempire-admin-web@0.1.0 typecheck
+> tsc -b
+
+npm --prefix web test
+
+> newempire-admin-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /Users/gabrielpgava/GitHub/newempire-server-control/web
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+
+ Test Files  10 passed (10)
+      Tests  113 passed (113)
+   Start at  10:40:21
+   Duration  5.32s (tests 38%, environment 31%, import 11%, transform 10%, setup 10%)
+
+npm --prefix web run build
+
+> newempire-admin-web@0.1.0 build
+> tsc -b && vite build
+
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 1655 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.50 kB │ gzip:   0.31 kB
+dist/assets/index-GCsODaT5.css   31.29 kB │ gzip:   7.67 kB
+dist/assets/index-BSQ4WqXC.js   470.44 kB │ gzip: 136.59 kB
+
+✓ built in 320ms
+python3 -B -m unittest discover -s scripts/tests -p 'test_*.py'
+..................
+----------------------------------------------------------------------
+Ran 18 tests in 1.117s
+
+OK
+python3 -B -m unittest discover -s deploy -p 'test_*.py'
+...............ss..................s..............
+----------------------------------------------------------------------
+Ran 50 tests in 1.072s
+
+OK (skipped=3)
+go test -race -count=1 -timeout=5m ./...
+ok  	github.com/gabrielpgava/newempire-server-control/cmd/control	44.938s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/api	117.626s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/auth	40.051s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/backups	2.319s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/config	1.618s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/database	5.465s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/fabric	3.069s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/files	2.028s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/importer	2.099s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/instances	1.994s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/jobs	3.668s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/lock	1.237s
+?   	github.com/gabrielpgava/newempire-server-control/internal/model	[no test files]
+ok  	github.com/gabrielpgava/newempire-server-control/internal/modpacks	3.279s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/modrinth	4.925s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/netguard	1.256s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/notifications	1.691s
+?   	github.com/gabrielpgava/newempire-server-control/internal/panelupdate	[no test files]
+ok  	github.com/gabrielpgava/newempire-server-control/internal/rcon	1.476s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/runtime	2.278s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/scheduler	1.327s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/secrets	1.350s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/servicehelper	1.343s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/storage	3.975s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/updates	9.198s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/uploads	1.873s
+ok  	github.com/gabrielpgava/newempire-server-control/web	1.241s
+?   	github.com/gabrielpgava/newempire-server-control/web/node_modules/flatted/golang/pkg/flatted	[no test files]

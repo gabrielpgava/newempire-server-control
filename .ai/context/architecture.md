@@ -16,7 +16,7 @@ The project is one repository and one Go module: `github.com/gabrielpgava/newemp
 
 ## Stack and runtime
 
-- Backend: Go module directive `go 1.27.0`; repository toolchain pin `.go-version` is `1.27.3`.
+- Backend: Go module directive `go 1.27.0`; repository toolchain pin `.go-version` is `1.27.4`.
 - Frontend: React 19, TypeScript 7, Vite 8; `.node-version` pins Node `26.13.0`; dependencies are managed with npm and the committed lockfile.
 - Persistence: embedded SQLite using `modernc.org/sqlite`; schema migrations are embedded and applied by `internal/database`.
 - Interface: same-application HTTP/JSON API under `/api/v1`; the browser UI is served by the Go application. Go packages communicate through in-process calls and persisted jobs rather than separately deployed services.

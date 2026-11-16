@@ -1,0 +1,13 @@
+
+> newempire-admin-web@0.1.0 test:mutation
+> stryker run
+
+[33m19:26:25 (59572) WARN ProjectReader[39m Glob pattern "!src/**/*.spec.ts" did not exclude any files.
+[33m19:26:25 (59572) WARN ProjectReader[39m Glob pattern "!src/**/*.spec.tsx" did not exclude any files.
+[33m19:26:25 (59572) WARN ProjectReader[39m Glob pattern "!src/**/__tests__/**" did not exclude any files.
+[33m19:26:25 (59572) WARN ProjectReader[39m Glob pattern "!src/**/*.d.ts" did not exclude any files.
+[32m19:26:25 (59572) INFO ProjectReader[39m Found 21 of 96 file(s) to be mutated.
+[32m19:26:25 (59572) INFO Instrumenter[39m Instrumented 21 source file(s) with 5124 mutant(s)
+[32m19:26:25 (59572) INFO ConcurrencyTokenProvider[39m Creating 2 test runner process(es).
+[32m19:26:26 (59572) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m19:26:36 (59572) INFO DryRunExecutor[39m Initial test run succeeded. Ran 113 tests in 9 seconds (net 6206.931167 ms, overhead 3749.0688330000003 ms).

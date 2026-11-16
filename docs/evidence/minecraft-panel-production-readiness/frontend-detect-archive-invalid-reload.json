@@ -1,0 +1,2190 @@
+{
+  "server": "Vite production bundle on loopback with deterministic API fixtures",
+  "browser": "installed Chrome, Playwright-owned context",
+  "routes": [
+    "archives",
+    "dashboard"
+  ],
+  "themes": [
+    "light"
+  ],
+  "darkThemeSupported": false,
+  "results": {
+    "archives": {
+      "failed": true,
+      "summary": {
+        "error": 5,
+        "warning": 18,
+        "advisory": 12
+      },
+      "findings": [
+        {
+          "ruleId": "viewport-reflow",
+          "name": "Viewport reflow",
+          "category": "quality",
+          "severity": "error",
+          "message": "Document width 4529px exceeds 1024px; furthest element #root > div > div > header > div ends at 4528.55px.",
+          "fixHint": "Constrain the widest content, allow long tokens to wrap, and keep intentional horizontal scrolling inside its own region.",
+          "snippet": "<div> owner UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstresst",
+          "location": {
+            "kind": "page",
+            "viewport": {
+              "width": 1024,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "line-length",
+          "name": "Line length too long",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Rendered lines exceed 80 characters (104 at widest)",
+          "fixHint": "Constrain reading copy to a max-width around 65ch to 75ch.",
+          "snippet": "<div> Restoring returns an instance to active administration but does not start Minecr",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > div > div",
+            "rect": {
+              "x": 303,
+              "y": 271.59,
+              "width": 680,
+              "height": 117
+            },
+            "viewport": {
+              "width": 1024,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "tiny-text",
+          "name": "Tiny body text",
+          "category": "quality",
+          "severity": "warning",
+          "message": "11.00px body text",
+          "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+          "snippet": "<span> Polling available UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenco",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > aside > div:nth-of-type(3) > span",
+            "rect": {
+              "x": 27,
+              "y": 954,
+              "width": 178,
+              "height": 33
+            },
+            "viewport": {
+              "width": 1024,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "viewport-reflow",
+          "name": "Viewport reflow",
+          "category": "quality",
+          "severity": "error",
+          "message": "Document width 4880px exceeds 1440px; furthest element #main-content > div > header > div > h1 ends at 4880.17px.",
+          "fixHint": "Constrain the widest content, allow long tokens to wrap, and keep intentional horizontal scrolling inside its own region.",
+          "snippet": "<h1> Archived instances UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenc",
+          "location": {
+            "kind": "page",
+            "viewport": {
+              "width": 1440,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-font-size",
+          "name": "Font size outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "18px is outside configured type ramp",
+          "fixHint": "Use a configured size token or add the intentional step to designTokens.fontSizes.",
+          "snippet": "<span> New EmpireServer Control",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > aside > a > span:nth-of-type(2)",
+            "rect": {
+              "x": 73,
+              "y": 28,
+              "width": 98.08,
+              "height": 44.5
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "outline-color rgb(211, 233, 189) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<span>",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > aside > a > span:nth-of-type(1)",
+            "rect": {
+              "x": 25,
+              "y": 29.25,
+              "width": 38,
+              "height": 42
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "border-top-color rgb(194, 209, 185) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<div> Restoring returns an instance to active administration but does not start Minecr",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > div",
+            "rect": {
+              "x": 264,
+              "y": 199.5,
+              "width": 1144,
+              "height": 50
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "border-right-color rgb(194, 209, 185) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<div> Restoring returns an instance to active administration but does not start Minecr",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > div",
+            "rect": {
+              "x": 264,
+              "y": 199.5,
+              "width": 1144,
+              "height": 50
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "border-bottom-color rgb(194, 209, 185) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<div> Restoring returns an instance to active administration but does not start Minecr",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > div",
+            "rect": {
+              "x": 264,
+              "y": 199.5,
+              "width": 1144,
+              "height": 50
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "border-left-color rgb(194, 209, 185) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<div> Restoring returns an instance to active administration but does not start Minecr",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > div",
+            "rect": {
+              "x": 264,
+              "y": 199.5,
+              "width": 1144,
+              "height": 50
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "line-length",
+          "name": "Line length too long",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Rendered lines exceed 80 characters (165 at widest)",
+          "fixHint": "Constrain reading copy to a max-width around 65ch to 75ch.",
+          "snippet": "<div> Restoring returns an instance to active administration but does not start Minecr",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > div > div",
+            "rect": {
+              "x": 311,
+              "y": 292,
+              "width": 1080,
+              "height": 58.5
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "border-bottom-color rgb(183, 203, 178) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<th> Instance",
+          "location": {
+            "kind": "element",
+            "selector": "section > div:nth-of-type(2) > table > thead > tr > th:nth-of-type(1)",
+            "rect": {
+              "x": 287,
+              "y": 362.44,
+              "width": 219.22,
+              "height": 37
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "background-color rgb(59, 89, 77) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<div>",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > aside > div:nth-of-type(2)",
+            "rect": {
+              "x": 27,
+              "y": 503,
+              "width": 178,
+              "height": 1
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "background-color rgb(207, 224, 195) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<a> Archived instances",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > aside > nav:nth-of-type(2) > a:nth-of-type(1)",
+            "rect": {
+              "x": 15,
+              "y": 524,
+              "width": 202,
+              "height": 41
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "color rgb(23, 59, 44) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<a> Archived instances",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > aside > nav:nth-of-type(2) > a:nth-of-type(1)",
+            "rect": {
+              "x": 15,
+              "y": 524,
+              "width": 202,
+              "height": 41
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "outline-color rgb(23, 59, 44) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<a> Archived instances",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > aside > nav:nth-of-type(2) > a:nth-of-type(1)",
+            "rect": {
+              "x": 15,
+              "y": 524,
+              "width": 202,
+              "height": 41
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "background-color rgb(164, 181, 164) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<span>",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > aside > div:nth-of-type(3) > span > span",
+            "rect": {
+              "x": 27,
+              "y": 827.75,
+              "width": 6,
+              "height": 6
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "tiny-text",
+          "name": "Tiny body text",
+          "category": "quality",
+          "severity": "warning",
+          "message": "10.00px body text",
+          "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+          "snippet": "<small> Isolated instances. Deliberate changes.",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > aside > div:nth-of-type(3) > small",
+            "rect": {
+              "x": 27,
+              "y": 850,
+              "width": 178,
+              "height": 30
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "viewport-reflow",
+          "name": "Viewport reflow",
+          "category": "quality",
+          "severity": "error",
+          "message": "Document width 3705px exceeds 320px; furthest element #main-content > div > header > div > h1 ends at 3704.58px.",
+          "fixHint": "Constrain the widest content, allow long tokens to wrap, and keep intentional horizontal scrolling inside its own region.",
+          "snippet": "<h1> Archived instances UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenc",
+          "location": {
+            "kind": "page",
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "body-text-viewport-edge",
+          "name": "Body text touching viewport edge",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Body text runs outside the viewport; widest element #main-content > div > header > div ends at 3704.56px.",
+          "fixHint": "Keep at least 12px of horizontal space on phones and 16px on wider screens; constrain overflowing columns.",
+          "snippet": "<div> Archived instances UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenc",
+          "location": {
+            "kind": "page",
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1446px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<p> Recoverable servers stay on disk with their identity, credentials, and verified ",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > header > div > p",
+            "rect": {
+              "x": 16,
+              "y": 158.59,
+              "width": 655.08,
+              "height": 39
+            },
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1395px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<p> On a phone, scroll this table sideways to reach the backup and restore action. U",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > section > div:nth-of-type(1) > div > p",
+            "rect": {
+              "x": 33,
+              "y": 612.47,
+              "width": 566.89,
+              "height": 36
+            },
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "tiny-text",
+          "name": "Tiny body text",
+          "category": "quality",
+          "severity": "warning",
+          "message": "11.00px body text",
+          "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+          "snippet": "<th> Instance UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstre",
+          "location": {
+            "kind": "element",
+            "selector": "section > div:nth-of-type(2) > table > thead > tr > th:nth-of-type(1)",
+            "rect": {
+              "x": 29,
+              "y": 665.47,
+              "width": 2260.28,
+              "height": 37
+            },
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "tiny-text",
+          "name": "Tiny body text",
+          "category": "quality",
+          "severity": "warning",
+          "message": "11.00px body text",
+          "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+          "snippet": "<th> Archived UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstre",
+          "location": {
+            "kind": "element",
+            "selector": "section > div:nth-of-type(2) > table > thead > tr > th:nth-of-type(2)",
+            "rect": {
+              "x": 2289.28,
+              "y": 665.47,
+              "width": 2125.23,
+              "height": 37
+            },
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "tiny-text",
+          "name": "Tiny body text",
+          "category": "quality",
+          "severity": "warning",
+          "message": "11.00px body text",
+          "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+          "snippet": "<th> Root directory UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenconte",
+          "location": {
+            "kind": "element",
+            "selector": "section > div:nth-of-type(2) > table > thead > tr > th:nth-of-type(3)",
+            "rect": {
+              "x": 4414.52,
+              "y": 665.47,
+              "width": 2017.67,
+              "height": 37
+            },
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "tiny-text",
+          "name": "Tiny body text",
+          "category": "quality",
+          "severity": "warning",
+          "message": "11.00px body text",
+          "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+          "snippet": "<th> Safety backup UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenconten",
+          "location": {
+            "kind": "element",
+            "selector": "section > div:nth-of-type(2) > table > thead > tr > th:nth-of-type(4)",
+            "rect": {
+              "x": 6432.19,
+              "y": 665.47,
+              "width": 2017.83,
+              "height": 37
+            },
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "tiny-text",
+          "name": "Tiny body text",
+          "category": "quality",
+          "severity": "warning",
+          "message": "11.00px body text",
+          "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+          "snippet": "<th> Action UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstress",
+          "location": {
+            "kind": "element",
+            "selector": "section > div:nth-of-type(2) > table > thead > tr > th:nth-of-type(5)",
+            "rect": {
+              "x": 8450.02,
+              "y": 665.47,
+              "width": 2333.7,
+              "height": 37
+            },
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1383px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<span> New Empire Server Control UnbrokencontentstresstokenUnbrokencontentstresstokenUn",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > div > footer > span:nth-of-type(1)",
+            "rect": {
+              "x": 16,
+              "y": 984.97,
+              "width": 288,
+              "height": 30
+            },
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1383px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<span> Source-available · PolyForm Shield 1.0.0 UnbrokencontentstresstokenUnbrokenconte",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > div > footer > span:nth-of-type(2)",
+            "rect": {
+              "x": 16,
+              "y": 1019.97,
+              "width": 288,
+              "height": 30
+            },
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "viewport-reflow",
+          "name": "Viewport reflow",
+          "category": "quality",
+          "severity": "error",
+          "message": "Document width 3705px exceeds 375px; furthest element #main-content > div > header > div > h1 ends at 3704.58px.",
+          "fixHint": "Constrain the widest content, allow long tokens to wrap, and keep intentional horizontal scrolling inside its own region.",
+          "snippet": "<h1> Archived instances UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenc",
+          "location": {
+            "kind": "page",
+            "viewport": {
+              "width": 375,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1328px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<span> New Empire Server Control UnbrokencontentstresstokenUnbrokencontentstresstokenUn",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > div > footer > span:nth-of-type(1)",
+            "rect": {
+              "x": 16,
+              "y": 926.47,
+              "width": 343,
+              "height": 30
+            },
+            "viewport": {
+              "width": 375,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1328px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<span> Source-available · PolyForm Shield 1.0.0 UnbrokencontentstresstokenUnbrokenconte",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > div > footer > span:nth-of-type(2)",
+            "rect": {
+              "x": 16,
+              "y": 961.47,
+              "width": 343,
+              "height": 30
+            },
+            "viewport": {
+              "width": 375,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "viewport-reflow",
+          "name": "Viewport reflow",
+          "category": "quality",
+          "severity": "error",
+          "message": "Document width 4355px exceeds 768px; furthest element #root > div > div > header > div ends at 4354.55px.",
+          "fixHint": "Constrain the widest content, allow long tokens to wrap, and keep intentional horizontal scrolling inside its own region.",
+          "snippet": "<div> owner UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstresst",
+          "location": {
+            "kind": "page",
+            "viewport": {
+              "width": 768,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "tiny-text",
+          "name": "Tiny body text",
+          "category": "quality",
+          "severity": "warning",
+          "message": "11.00px body text",
+          "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+          "snippet": "<small> owner UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstresst",
+          "location": {
+            "kind": "element",
+            "selector": "div > div > header > div > div > small",
+            "rect": {
+              "x": 2478.36,
+              "y": 50,
+              "width": 1818.19,
+              "height": 33
+            },
+            "viewport": {
+              "width": 768,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "line-length",
+          "name": "Line length too long",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Rendered lines exceed 80 characters (101 at widest)",
+          "fixHint": "Constrain reading copy to a max-width around 65ch to 75ch.",
+          "snippet": "<div> Restoring returns an instance to active administration but does not start Minecr",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > div > div",
+            "rect": {
+              "x": 71,
+              "y": 271.59,
+              "width": 656,
+              "height": 117
+            },
+            "viewport": {
+              "width": 768,
+              "height": 800
+            }
+          }
+        }
+      ]
+    },
+    "dashboard": {
+      "failed": true,
+      "summary": {
+        "error": 7,
+        "warning": 41,
+        "advisory": 15
+      },
+      "findings": [
+        {
+          "ruleId": "viewport-reflow",
+          "name": "Viewport reflow",
+          "category": "quality",
+          "severity": "error",
+          "message": "Document width 6744px exceeds 1024px; furthest element #root > div > div > header > div > button ends at 6744.38px.",
+          "fixHint": "Constrain the widest content, allow long tokens to wrap, and keep intentional horizontal scrolling inside its own region.",
+          "snippet": "<button>",
+          "location": {
+            "kind": "page",
+            "viewport": {
+              "width": 1024,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "line-length",
+          "name": "Line length too long",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Rendered lines exceed 80 characters (313 at widest)",
+          "fixHint": "Constrain reading copy to a max-width around 65ch to 75ch.",
+          "snippet": "<div> Instance workspace UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenc",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > aside > div:nth-of-type(1)",
+            "rect": {
+              "x": 27,
+              "y": 140.5,
+              "width": 178,
+              "height": 49.5
+            },
+            "viewport": {
+              "width": 1024,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1857px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<dt> Instance ID UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontents",
+          "location": {
+            "kind": "element",
+            "selector": "div > div > section:nth-of-type(2) > dl > div:nth-of-type(1) > dt",
+            "rect": {
+              "x": 279,
+              "y": 1414.63,
+              "width": 244.3,
+              "height": 136.5
+            },
+            "viewport": {
+              "width": 1024,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1857px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<dt> Fabric loader UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenconten",
+          "location": {
+            "kind": "element",
+            "selector": "div > div > section:nth-of-type(2) > dl > div:nth-of-type(2) > dt",
+            "rect": {
+              "x": 279,
+              "y": 1574.13,
+              "width": 244.3,
+              "height": 117
+            },
+            "viewport": {
+              "width": 1024,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1857px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<dt> Memory limit UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontent",
+          "location": {
+            "kind": "element",
+            "selector": "div > div > section:nth-of-type(2) > dl > div:nth-of-type(3) > dt",
+            "rect": {
+              "x": 279,
+              "y": 1714.13,
+              "width": 244.3,
+              "height": 117
+            },
+            "viewport": {
+              "width": 1024,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1857px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<dt> Source UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstress",
+          "location": {
+            "kind": "element",
+            "selector": "div > div > section:nth-of-type(2) > dl > div:nth-of-type(4) > dt",
+            "rect": {
+              "x": 279,
+              "y": 1854.13,
+              "width": 244.3,
+              "height": 117
+            },
+            "viewport": {
+              "width": 1024,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "viewport-reflow",
+          "name": "Viewport reflow",
+          "category": "quality",
+          "severity": "error",
+          "message": "Document width 4537px exceeds 1440px; furthest element #root > div > div > header > div ends at 4536.55px.",
+          "fixHint": "Constrain the widest content, allow long tokens to wrap, and keep intentional horizontal scrolling inside its own region.",
+          "snippet": "<div> owner UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstresst",
+          "location": {
+            "kind": "page",
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "viewport-reflow",
+          "name": "Viewport reflow",
+          "category": "quality",
+          "severity": "error",
+          "message": "Document width 7282px exceeds 1440px; furthest element #main-content > div > header > div:nth-of-type(2) ends at 7282.389999999999px.",
+          "fixHint": "Constrain the widest content, allow long tokens to wrap, and keep intentional horizontal scrolling inside its own region.",
+          "snippet": "<div> Duplicate instance UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenc",
+          "location": {
+            "kind": "page",
+            "viewport": {
+              "width": 1440,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-font-size",
+          "name": "Font size outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "18px is outside configured type ramp",
+          "fixHint": "Use a configured size token or add the intentional step to designTokens.fontSizes.",
+          "snippet": "<span> New EmpireServer Control UnbrokencontentstresstokenUnbrokencontentstresstokenUnb",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > aside > a > span:nth-of-type(2)",
+            "rect": {
+              "x": 73,
+              "y": 28,
+              "width": 1910.44,
+              "height": 61
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "outline-color rgb(211, 233, 189) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<span>",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > aside > a > span:nth-of-type(1)",
+            "rect": {
+              "x": 25,
+              "y": 37.5,
+              "width": 38,
+              "height": 42
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "tiny-text",
+          "name": "Tiny body text",
+          "category": "quality",
+          "severity": "warning",
+          "message": "11.00px body text",
+          "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+          "snippet": "<small> owner UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstresst",
+          "location": {
+            "kind": "element",
+            "selector": "div > div > header > div > div > small",
+            "rect": {
+              "x": 2660.36,
+              "y": 50,
+              "width": 1818.19,
+              "height": 33
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "background-color rgb(207, 224, 195) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<a> Dashboard UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstr",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > aside > nav:nth-of-type(1) > a:nth-of-type(1)",
+            "rect": {
+              "x": 15,
+              "y": 167,
+              "width": 202,
+              "height": 57
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "color rgb(23, 59, 44) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<a> Dashboard UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstr",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > aside > nav:nth-of-type(1) > a:nth-of-type(1)",
+            "rect": {
+              "x": 15,
+              "y": 167,
+              "width": 202,
+              "height": 57
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "outline-color rgb(23, 59, 44) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<a> Dashboard UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstr",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > aside > nav:nth-of-type(1) > a:nth-of-type(1)",
+            "rect": {
+              "x": 15,
+              "y": 167,
+              "width": 202,
+              "height": 57
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "border-top-color rgb(144, 171, 140) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<span>",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > ol > li:nth-of-type(3) > span",
+            "rect": {
+              "x": 836,
+              "y": 244.5,
+              "width": 23,
+              "height": 23
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "border-right-color rgb(144, 171, 140) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<span>",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > ol > li:nth-of-type(3) > span",
+            "rect": {
+              "x": 836,
+              "y": 244.5,
+              "width": 23,
+              "height": 23
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "border-bottom-color rgb(144, 171, 140) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<span>",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > ol > li:nth-of-type(3) > span",
+            "rect": {
+              "x": 836,
+              "y": 244.5,
+              "width": 23,
+              "height": 23
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "border-left-color rgb(144, 171, 140) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<span>",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > ol > li:nth-of-type(3) > span",
+            "rect": {
+              "x": 836,
+              "y": 244.5,
+              "width": 23,
+              "height": 23
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "text-occlusion",
+          "name": "Text occluded by an overlapping element",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text overlaps #main-content > div > ol > li:nth-of-type(4) > div.",
+          "fixHint": "Separate the layers, remove leaking inline padding, or position the text outside the overlapping surface.",
+          "snippet": "<strong> Service running UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencont",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > ol > li:nth-of-type(3) > div > strong",
+            "rect": {
+              "x": 869,
+              "y": 344.5,
+              "width": 2089.91,
+              "height": 36
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-occlusion",
+          "name": "Text occluded by an overlapping element",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text overlaps #main-content > div > ol > li:nth-of-type(4) > div.",
+          "fixHint": "Separate the layers, remove leaking inline padding, or position the text outside the overlapping surface.",
+          "snippet": "<small> offline UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstres",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > ol > li:nth-of-type(3) > div > small",
+            "rect": {
+              "x": 869,
+              "y": 384.5,
+              "width": 2089.91,
+              "height": 16.5
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "color rgb(78, 100, 85) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<span> offline",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > section:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "rect": {
+              "x": 287,
+              "y": 439,
+              "width": 60.19,
+              "height": 21.39
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "outline-color rgb(78, 100, 85) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<span> offline",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > section:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "rect": {
+              "x": 287,
+              "y": 439,
+              "width": 60.19,
+              "height": 21.39
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "background-color rgb(78, 100, 85) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<span>",
+          "location": {
+            "kind": "element",
+            "selector": "div > section:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2) > span",
+            "rect": {
+              "x": 294,
+              "y": 447.19,
+              "width": 5,
+              "height": 5
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-font-size",
+          "name": "Font size outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "15px is outside configured type ramp",
+          "fixHint": "Use a configured size token or add the intentional step to designTokens.fontSizes.",
+          "snippet": "<h3> No backups recorded",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > div > section:nth-of-type(1) > div:nth-of-type(2) > h3",
+            "rect": {
+              "x": 295,
+              "y": 622.39,
+              "width": 155.03,
+              "height": 22.5
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "design-system-color",
+          "name": "Color outside DESIGN.md",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "background-color rgb(59, 89, 77) is outside the declared palette",
+          "fixHint": "Use a declared color token or add the intentional color to the palette.",
+          "snippet": "<div>",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > aside > div:nth-of-type(2)",
+            "rect": {
+              "x": 27,
+              "y": 664,
+              "width": 178,
+              "height": 1
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1920px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<dt> Instance ID UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontents",
+          "location": {
+            "kind": "element",
+            "selector": "div > div > section:nth-of-type(2) > dl > div:nth-of-type(1) > dt",
+            "rect": {
+              "x": 869,
+              "y": 866.88,
+              "width": 180.59,
+              "height": 175.5
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "tiny-text",
+          "name": "Tiny body text",
+          "category": "quality",
+          "severity": "warning",
+          "message": "11.00px body text",
+          "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+          "snippet": "<span> Polling available UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenco",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > aside > div:nth-of-type(3) > span",
+            "rect": {
+              "x": 27,
+              "y": 954,
+              "width": 178,
+              "height": 33
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "tiny-text",
+          "name": "Tiny body text",
+          "category": "quality",
+          "severity": "warning",
+          "message": "10.00px body text",
+          "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+          "snippet": "<small> Isolated instances. Deliberate changes. UnbrokencontentstresstokenUnbrokenconten",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > aside > div:nth-of-type(3) > small",
+            "rect": {
+              "x": 27,
+              "y": 998,
+              "width": 178,
+              "height": 45
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1920px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<dt> Fabric loader UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenconten",
+          "location": {
+            "kind": "element",
+            "selector": "div > div > section:nth-of-type(2) > dl > div:nth-of-type(2) > dt",
+            "rect": {
+              "x": 869,
+              "y": 1065.38,
+              "width": 180.59,
+              "height": 156
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1920px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<dt> Memory limit UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontent",
+          "location": {
+            "kind": "element",
+            "selector": "div > div > section:nth-of-type(2) > dl > div:nth-of-type(3) > dt",
+            "rect": {
+              "x": 869,
+              "y": 1244.38,
+              "width": 180.59,
+              "height": 156
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1920px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<dt> Source UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstress",
+          "location": {
+            "kind": "element",
+            "selector": "div > div > section:nth-of-type(2) > dl > div:nth-of-type(4) > dt",
+            "rect": {
+              "x": 869,
+              "y": 1423.38,
+              "width": 180.59,
+              "height": 156
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "viewport-reflow",
+          "name": "Viewport reflow",
+          "category": "quality",
+          "severity": "error",
+          "message": "Document width 3705px exceeds 320px; furthest element #main-content > div > header > div:nth-of-type(1) > h1 ends at 3704.58px.",
+          "fixHint": "Constrain the widest content, allow long tokens to wrap, and keep intentional horizontal scrolling inside its own region.",
+          "snippet": "<h1> Source survival UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencont",
+          "location": {
+            "kind": "page",
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "body-text-viewport-edge",
+          "name": "Body text touching viewport edge",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Body text runs outside the viewport; widest element #main-content > div > header > div:nth-of-type(1) ends at 3704.56px.",
+          "fixHint": "Keep at least 12px of horizontal space on phones and 16px on wider screens; constrain overflowing columns.",
+          "snippet": "<div> Source survival UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencont",
+          "location": {
+            "kind": "page",
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1446px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<p> Fabric · Minecraft 1.20.1 · Port 25565 UnbrokencontentstresstokenUnbrokencontent",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > header > div:nth-of-type(1) > p",
+            "rect": {
+              "x": 16,
+              "y": 158.59,
+              "width": 655.08,
+              "height": 39
+            },
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "tiny-text",
+          "name": "Tiny body text",
+          "category": "quality",
+          "severity": "warning",
+          "message": "10.00px body text",
+          "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+          "snippet": "<small> Instance isolated UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenco",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > ol > li:nth-of-type(1) > div > small",
+            "rect": {
+              "x": 47,
+              "y": 435.59,
+              "width": 2089.89,
+              "height": 15
+            },
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "tiny-text",
+          "name": "Tiny body text",
+          "category": "quality",
+          "severity": "warning",
+          "message": "10.00px body text",
+          "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+          "snippet": "<small> Permission recorded UnbrokencontentstresstokenUnbrokencontentstresstokenUnbroken",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > ol > li:nth-of-type(2) > div > small",
+            "rect": {
+              "x": 196,
+              "y": 435.59,
+              "width": 2089.89,
+              "height": 15
+            },
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "tiny-text",
+          "name": "Tiny body text",
+          "category": "quality",
+          "severity": "warning",
+          "message": "10.00px body text",
+          "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+          "snippet": "<small> offline UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstres",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > ol > li:nth-of-type(3) > div > small",
+            "rect": {
+              "x": 47,
+              "y": 510.59,
+              "width": 2089.91,
+              "height": 15
+            },
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "tiny-text",
+          "name": "Tiny body text",
+          "category": "quality",
+          "severity": "warning",
+          "message": "10.00px body text",
+          "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+          "snippet": "<small> Not confirmed UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenconten",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > ol > li:nth-of-type(4) > div > small",
+            "rect": {
+              "x": 196,
+              "y": 510.59,
+              "width": 2089.91,
+              "height": 15
+            },
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "tiny-text",
+          "name": "Tiny body text",
+          "category": "quality",
+          "severity": "warning",
+          "message": "11.00px body text",
+          "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+          "snippet": "<span> offline UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstres",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > section:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "rect": {
+              "x": 33,
+              "y": 848.47,
+              "width": 1975.45,
+              "height": 21.39
+            },
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1487px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<p> Create and verify a backup before changing this server. Unbrokencontentstresstok",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > div > section:nth-of-type(1) > div:nth-of-type(2) > p",
+            "rect": {
+              "x": 41,
+              "y": 1367.34,
+              "width": 614.13,
+              "height": 39
+            },
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1487px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<p> Lifecycle and file operations will appear here. UnbrokencontentstresstokenUnbrok",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > section:nth-of-type(2) > div:nth-of-type(2) > p",
+            "rect": {
+              "x": 41,
+              "y": 2302.59,
+              "width": 614.13,
+              "height": 39
+            },
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1383px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<span> New Empire Server Control UnbrokencontentstresstokenUnbrokencontentstresstokenUn",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > div > footer > span:nth-of-type(1)",
+            "rect": {
+              "x": 16,
+              "y": 2454.59,
+              "width": 288,
+              "height": 45
+            },
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1383px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<span> Source-available · PolyForm Shield 1.0.0 UnbrokencontentstresstokenUnbrokenconte",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > div > footer > span:nth-of-type(2)",
+            "rect": {
+              "x": 16,
+              "y": 2504.59,
+              "width": 288,
+              "height": 45
+            },
+            "viewport": {
+              "width": 320,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "viewport-reflow",
+          "name": "Viewport reflow",
+          "category": "quality",
+          "severity": "error",
+          "message": "Document width 3705px exceeds 375px; furthest element #main-content > div > header > div:nth-of-type(1) > h1 ends at 3704.58px.",
+          "fixHint": "Constrain the widest content, allow long tokens to wrap, and keep intentional horizontal scrolling inside its own region.",
+          "snippet": "<h1> Source survival UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencont",
+          "location": {
+            "kind": "page",
+            "viewport": {
+              "width": 375,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1328px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<span> New Empire Server Control UnbrokencontentstresstokenUnbrokencontentstresstokenUn",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > div > footer > span:nth-of-type(1)",
+            "rect": {
+              "x": 16,
+              "y": 2454.59,
+              "width": 343,
+              "height": 45
+            },
+            "viewport": {
+              "width": 375,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1328px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<span> Source-available · PolyForm Shield 1.0.0 UnbrokencontentstresstokenUnbrokenconte",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > div > footer > span:nth-of-type(2)",
+            "rect": {
+              "x": 16,
+              "y": 2504.59,
+              "width": 343,
+              "height": 45
+            },
+            "viewport": {
+              "width": 375,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "viewport-reflow",
+          "name": "Viewport reflow",
+          "category": "quality",
+          "severity": "error",
+          "message": "Document width 1687px exceeds 390px; furthest element #root > a ends at 2289.55px.",
+          "fixHint": "Constrain the widest content, allow long tokens to wrap, and keep intentional horizontal scrolling inside its own region.",
+          "snippet": "<a> Skip to content UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencont",
+          "location": {
+            "kind": "page",
+            "viewport": {
+              "width": 390,
+              "height": 844
+            }
+          }
+        },
+        {
+          "ruleId": "straggler",
+          "name": "Straggler",
+          "category": "quality",
+          "severity": "advisory",
+          "message": "\"server.\" appears alone on the last of 2 lines.",
+          "fixHint": "Use text-wrap: pretty or edit the ending so the last line has company.",
+          "snippet": "<p> Create and verify a backup before changing this server.",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > div > section:nth-of-type(1) > div:nth-of-type(2) > p",
+            "rect": {
+              "x": 41,
+              "y": 919.13,
+              "width": 308,
+              "height": 39
+            },
+            "viewport": {
+              "width": 390,
+              "height": 844
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1313px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<span> New Empire Server Control UnbrokencontentstresstokenUnbrokencontentstresstokenUn",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > div > footer > span:nth-of-type(1)",
+            "rect": {
+              "x": 16,
+              "y": 1708.06,
+              "width": 358,
+              "height": 30
+            },
+            "viewport": {
+              "width": 390,
+              "height": 844
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1313px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<span> Source-available · PolyForm Shield 1.0.0 UnbrokencontentstresstokenUnbrokenconte",
+          "location": {
+            "kind": "element",
+            "selector": "#root > div > div > footer > span:nth-of-type(2)",
+            "rect": {
+              "x": 16,
+              "y": 1743.06,
+              "width": 358,
+              "height": 30
+            },
+            "viewport": {
+              "width": 390,
+              "height": 844
+            }
+          }
+        },
+        {
+          "ruleId": "viewport-reflow",
+          "name": "Viewport reflow",
+          "category": "quality",
+          "severity": "error",
+          "message": "Document width 6570px exceeds 768px; furthest element #root > div > div > header > div > button ends at 6570.38px.",
+          "fixHint": "Constrain the widest content, allow long tokens to wrap, and keep intentional horizontal scrolling inside its own region.",
+          "snippet": "<button>",
+          "location": {
+            "kind": "page",
+            "viewport": {
+              "width": 768,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-occlusion",
+          "name": "Text occluded by an overlapping element",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text overlaps #main-content > div > ol > li:nth-of-type(2) > div.",
+          "fixHint": "Separate the layers, remove leaking inline padding, or position the text outside the overlapping surface.",
+          "snippet": "<strong> Registered UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentst",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > ol > li:nth-of-type(1) > div > strong",
+            "rect": {
+              "x": 57,
+              "y": 338.5,
+              "width": 2089.89,
+              "height": 36
+            },
+            "viewport": {
+              "width": 768,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-occlusion",
+          "name": "Text occluded by an overlapping element",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text overlaps #main-content > div > ol > li:nth-of-type(3) > div.",
+          "fixHint": "Separate the layers, remove leaking inline padding, or position the text outside the overlapping surface.",
+          "snippet": "<strong> EULA accepted UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenconten",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > ol > li:nth-of-type(2) > div > strong",
+            "rect": {
+              "x": 237,
+              "y": 338.5,
+              "width": 2089.89,
+              "height": 36
+            },
+            "viewport": {
+              "width": 768,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-occlusion",
+          "name": "Text occluded by an overlapping element",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text overlaps #main-content > div > ol > li:nth-of-type(2) > div.",
+          "fixHint": "Separate the layers, remove leaking inline padding, or position the text outside the overlapping surface.",
+          "snippet": "<small> Instance isolated UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenco",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > ol > li:nth-of-type(1) > div > small",
+            "rect": {
+              "x": 57,
+              "y": 378.5,
+              "width": 2089.89,
+              "height": 16.5
+            },
+            "viewport": {
+              "width": 768,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "tiny-text",
+          "name": "Tiny body text",
+          "category": "quality",
+          "severity": "warning",
+          "message": "11.00px body text",
+          "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+          "snippet": "<small> Instance isolated UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenco",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > ol > li:nth-of-type(1) > div > small",
+            "rect": {
+              "x": 57,
+              "y": 378.5,
+              "width": 2089.89,
+              "height": 16.5
+            },
+            "viewport": {
+              "width": 768,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-occlusion",
+          "name": "Text occluded by an overlapping element",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text overlaps #main-content > div > ol > li:nth-of-type(3) > div.",
+          "fixHint": "Separate the layers, remove leaking inline padding, or position the text outside the overlapping surface.",
+          "snippet": "<small> Permission recorded UnbrokencontentstresstokenUnbrokencontentstresstokenUnbroken",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > ol > li:nth-of-type(2) > div > small",
+            "rect": {
+              "x": 237,
+              "y": 378.5,
+              "width": 2089.89,
+              "height": 16.5
+            },
+            "viewport": {
+              "width": 768,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "tiny-text",
+          "name": "Tiny body text",
+          "category": "quality",
+          "severity": "warning",
+          "message": "11.00px body text",
+          "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+          "snippet": "<small> Permission recorded UnbrokencontentstresstokenUnbrokencontentstresstokenUnbroken",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > ol > li:nth-of-type(2) > div > small",
+            "rect": {
+              "x": 237,
+              "y": 378.5,
+              "width": 2089.89,
+              "height": 16.5
+            },
+            "viewport": {
+              "width": 768,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "tiny-text",
+          "name": "Tiny body text",
+          "category": "quality",
+          "severity": "warning",
+          "message": "11.00px body text",
+          "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+          "snippet": "<small> offline UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstres",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > ol > li:nth-of-type(3) > div > small",
+            "rect": {
+              "x": 417,
+              "y": 378.5,
+              "width": 2089.91,
+              "height": 16.5
+            },
+            "viewport": {
+              "width": 768,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "tiny-text",
+          "name": "Tiny body text",
+          "category": "quality",
+          "severity": "warning",
+          "message": "11.00px body text",
+          "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+          "snippet": "<small> Not confirmed UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenconten",
+          "location": {
+            "kind": "element",
+            "selector": "#main-content > div > ol > li:nth-of-type(4) > div > small",
+            "rect": {
+              "x": 597,
+              "y": 378.5,
+              "width": 2089.91,
+              "height": 16.5
+            },
+            "viewport": {
+              "width": 768,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1865px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<dt> Instance ID UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontents",
+          "location": {
+            "kind": "element",
+            "selector": "div > div > section:nth-of-type(2) > dl > div:nth-of-type(1) > dt",
+            "rect": {
+              "x": 47,
+              "y": 1414.63,
+              "width": 235.89,
+              "height": 136.5
+            },
+            "viewport": {
+              "width": 768,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1865px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<dt> Fabric loader UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenconten",
+          "location": {
+            "kind": "element",
+            "selector": "div > div > section:nth-of-type(2) > dl > div:nth-of-type(2) > dt",
+            "rect": {
+              "x": 47,
+              "y": 1574.13,
+              "width": 235.89,
+              "height": 117
+            },
+            "viewport": {
+              "width": 768,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1865px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<dt> Memory limit UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontent",
+          "location": {
+            "kind": "element",
+            "selector": "div > div > section:nth-of-type(2) > dl > div:nth-of-type(3) > dt",
+            "rect": {
+              "x": 47,
+              "y": 1714.13,
+              "width": 235.89,
+              "height": 117
+            },
+            "viewport": {
+              "width": 768,
+              "height": 800
+            }
+          }
+        },
+        {
+          "ruleId": "text-overflow",
+          "name": "Content overflowing its container",
+          "category": "quality",
+          "severity": "warning",
+          "message": "Text extends 1865px past its container.",
+          "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+          "snippet": "<dt> Source UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstress",
+          "location": {
+            "kind": "element",
+            "selector": "div > div > section:nth-of-type(2) > dl > div:nth-of-type(4) > dt",
+            "rect": {
+              "x": 47,
+              "y": 1854.13,
+              "width": 235.89,
+              "height": 117
+            },
+            "viewport": {
+              "width": 768,
+              "height": 800
+            }
+          }
+        }
+      ]
+    }
+  }
+}

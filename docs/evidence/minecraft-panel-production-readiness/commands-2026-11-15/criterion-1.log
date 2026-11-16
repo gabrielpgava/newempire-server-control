@@ -1,0 +1,10 @@
+ok  	github.com/gabrielpgava/newempire-server-control/internal/api	107.207s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/instances	1.635s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/jobs	1.952s
+
+FINAL-SOURCE RUN 2026-11-15T17:16:59Z
+$ GOTOOLCHAIN=go1.27.4 go test -race -count=1 -timeout=5m ./internal/api ./internal/instances ./internal/jobs
+ok  	github.com/gabrielpgava/newempire-server-control/internal/api	105.139s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/instances	1.469s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/jobs	2.319s
+EXIT_CODE=0

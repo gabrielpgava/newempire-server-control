@@ -552,11 +552,11 @@ func Recover(ctx context.Context, root, recovery *os.Root, token, destination st
 	return errors.Join(syncDir(root, path.Dir(destination)), syncDir(recovery, "."))
 }
 
-func ExportZIP(ctx context.Context, root *os.Root, name string, dst io.Writer, progress Progress) error {
+func ExportZIP(ctx context.Context, root *os.Root, name string, dst io.Writer, progress Progress, include func(string) bool) error {
 	zw := zip.NewWriter(dst)
 	var total int64
 	err := Walk(ctx, root, name, func(p string, info fs.FileInfo) error {
-		if p == "." {
+		if p == "." || include != nil && !include(p) {
 			return nil
 		}
 		h, err := zip.FileInfoHeader(info)

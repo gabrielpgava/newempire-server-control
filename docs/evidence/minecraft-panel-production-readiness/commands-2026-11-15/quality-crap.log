@@ -1,0 +1,66 @@
+RUN 2026-11-15T17:37:22Z
+$ GOTOOLCHAIN=go1.27.4 scripts/quality/crap.sh
+ok  	github.com/gabrielpgava/newempire-server-control/cmd/control	45.819s	coverage: 44.4% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/api	114.622s	coverage: 58.7% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/auth	40.828s	coverage: 71.2% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/backups	2.089s	coverage: 77.3% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/config	1.419s	coverage: 76.3% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/database	4.992s	coverage: 76.5% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/fabric	2.920s	coverage: 87.2% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/files	2.166s	coverage: 72.4% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/importer	1.861s	coverage: 72.5% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/instances	1.665s	coverage: 35.8% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/jobs	3.616s	coverage: 56.5% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/lock	1.370s	coverage: 88.2% of statements
+	github.com/gabrielpgava/newempire-server-control/internal/model		coverage: 0.0% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/modpacks	3.175s	coverage: 76.9% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/modrinth	4.580s	coverage: 75.5% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/netguard	1.245s	coverage: 17.9% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/notifications	1.838s	coverage: 85.1% of statements
+	github.com/gabrielpgava/newempire-server-control/internal/panelupdate		coverage: 0.0% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/rcon	1.395s	coverage: 86.3% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/runtime	2.309s	coverage: 91.7% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/scheduler	1.318s	coverage: 28.9% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/secrets	1.338s	coverage: 76.8% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/servicehelper	1.284s	coverage: 87.7% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/storage	4.048s	coverage: 88.3% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/updates	10.523s	coverage: 82.5% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/uploads	1.960s	coverage: 74.2% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/web	1.296s	coverage: 75.0% of statements
+	github.com/gabrielpgava/newempire-server-control/web/node_modules/flatted/golang/pkg/flatted		coverage: 0.0% of statements
+..................
+----------------------------------------------------------------------
+Ran 18 tests in 1.229s
+
+OK
+/Users/gabrielpgava/GitHub/newempire-server-control/scripts/quality/.venv/lib/python3.12/site-packages/coverage/control.py:967: CoverageWarning: No data was collected. (no-data-collected); see https://coverage.readthedocs.io/en/7.17.1/messages.html#warning-no-data-collected
+  self._warn("No data was collected.", slug="no-data-collected")
+...............ss..................s..............
+----------------------------------------------------------------------
+Ran 50 tests in 1.130s
+
+OK (skipped=3)
+Wrote LCOV report to /Users/gabrielpgava/GitHub/newempire-server-control/.quality/reports/coverage/python-20261115T173722Z-59452.lcov
+
+> newempire-admin-web@0.1.0 test:coverage
+> vitest run --coverage --coverage.reporter=lcov --coverage.reporter=json-summary --coverage.reportsDirectory=/Users/gabrielpgava/GitHub/newempire-server-control/.quality/reports/coverage/typescript-20261115T173722Z-59452
+
+
+ RUN  v5.0.5 /Users/gabrielpgava/GitHub/newempire-server-control/web
+      Coverage enabled with v8
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+
+ Test Files  10 passed (10)
+      Tests  112 passed (112)
+   Start at  14:39:27
+   Duration  3.90s (tests 45%, environment 32%, transform 7%, setup 7%, import 7%, worker 2%)
+
+warning: coverage scope mismatch: 12 source-only files, 1 coverage-only file
+CRAP go: failed with exit 1 (report: /Users/gabrielpgava/GitHub/newempire-server-control/.quality/reports/coverage/crap-go-20261115T173722Z-59452.json)
+CRAP python: failed with exit 1 (report: /Users/gabrielpgava/GitHub/newempire-server-control/.quality/reports/coverage/crap-python-20261115T173722Z-59452.json)
+warning: coverage scope mismatch: 7 source-only files, 0 coverage-only files
+CRAP typescript: failed with exit 1 (report: /Users/gabrielpgava/GitHub/newempire-server-control/.quality/reports/coverage/crap-typescript-20261115T173722Z-59452.json)
+EXIT_CODE=1

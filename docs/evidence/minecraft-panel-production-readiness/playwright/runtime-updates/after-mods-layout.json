@@ -1,0 +1,24 @@
+{
+  "route": "/#/instances/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/mods",
+  "desktopLayout": {
+    "viewportWidth": 1440,
+    "documentWidth": 1440,
+    "scrollHeight": 1537
+  },
+  "wideLayout": {
+    "viewportWidth": 1920,
+    "documentWidth": 1920
+  },
+  "mobileLayout": {
+    "viewportWidth": 390,
+    "documentWidth": 390,
+    "devicePixelRatio": 3,
+    "coarsePointer": true,
+    "scrollHeight": 1917
+  },
+  "screenshots": [
+    "after-mods-desktop.png",
+    "after-mods-wide.png",
+    "after-mods-mobile.png"
+  ]
+}

@@ -26,45 +26,63 @@ func readAccessACL(f *os.File) ([]byte, error) {
 	return data, nil
 }
 
+type aclPermissionSet struct {
+	namedUser    uint32
+	groups       uint32
+	mask         uint32
+	other        uint32
+	hasNamedUser bool
+	hasGroup     bool
+}
+
+func (permissions aclPermissionSet) allows(want uint32) bool {
+	if permissions.hasNamedUser {
+		return permissions.namedUser&permissions.mask&want == want
+	}
+	if permissions.hasGroup {
+		return permissions.groups&permissions.mask&want == want
+	}
+	return permissions.other&want == want
+}
+
+func (permissions *aclPermissionSet) addEntry(st *unix.Stat_t, actor account, entry []byte) {
+	tag := binary.LittleEndian.Uint16(entry)
+	perm := uint32(binary.LittleEndian.Uint16(entry[2:]))
+	id := binary.LittleEndian.Uint32(entry[4:])
+	switch tag {
+	case 2:
+		if id == actor.uid {
+			permissions.hasNamedUser = true
+			permissions.namedUser = perm
+		}
+	case 4:
+		if actor.groups[st.Gid] {
+			permissions.hasGroup = true
+			permissions.groups |= perm
+		}
+	case 8:
+		if actor.groups[id] {
+			permissions.hasGroup = true
+			permissions.groups |= perm
+		}
+	case 16:
+		permissions.mask = perm
+	case 32:
+		permissions.other = perm
+	}
+}
+
+func aclPermissionsFor(st *unix.Stat_t, data []byte, actor account) aclPermissionSet {
+	permissions := aclPermissionSet{mask: 7, other: uint32(st.Mode & 7)}
+	for offset := 4; offset+8 <= len(data); offset += 8 {
+		permissions.addEntry(st, actor, data[offset:])
+	}
+	return permissions
+}
+
 func canAccessACL(st *unix.Stat_t, data []byte, a account, want uint32) bool {
 	if len(data) == 0 || a.uid == st.Uid {
 		return canAccess(st.Mode, st.Uid, st.Gid, a, want)
 	}
-	mask, other := uint32(7), uint32(st.Mode&7)
-	namedPerm, groupPerm := uint32(0), uint32(0)
-	named, group := false, false
-	for offset := 4; offset+8 <= len(data); offset += 8 {
-		entry := data[offset:]
-		tag := binary.LittleEndian.Uint16(entry)
-		perm := uint32(binary.LittleEndian.Uint16(entry[2:]))
-		id := binary.LittleEndian.Uint32(entry[4:])
-		switch tag {
-		case 2:
-			if id == a.uid {
-				named = true
-				namedPerm = perm
-			}
-		case 4:
-			if a.groups[st.Gid] {
-				group = true
-				groupPerm |= perm
-			}
-		case 8:
-			if a.groups[id] {
-				group = true
-				groupPerm |= perm
-			}
-		case 16:
-			mask = perm
-		case 32:
-			other = perm
-		}
-	}
-	if named {
-		return namedPerm&mask&want == want
-	}
-	if group {
-		return groupPerm&mask&want == want
-	}
-	return other&want == want
+	return aclPermissionsFor(st, data, a).allows(want)
 }

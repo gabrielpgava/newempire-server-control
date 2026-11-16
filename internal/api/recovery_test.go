@@ -135,11 +135,11 @@ func TestRuntimeRecoveryVerifiesRetainedFilesAndNeverRestoresWorlds(t *testing.T
 	if err := h.app.saveSetting(t.Context(), "runtime-pending:"+current.ID, recovery); err != nil {
 		t.Fatal(err)
 	}
-	h.app.Jobs.Register("test_runtime_recovery", 0, func(ctx context.Context, task *jobs.Task, _ json.RawMessage) (any, error) {
+	h.app.Jobs.Register("recovery_runtime", 0, func(ctx context.Context, task *jobs.Task, _ json.RawMessage) (any, error) {
 		return h.app.RecoverRuntime(ctx, task, task.Job.InstanceID)
 	})
 	run := func() jobs.Job {
-		queued, err := h.app.Jobs.Enqueue(t.Context(), current.ID, "test_runtime_recovery", map[string]bool{"confirm": true}, "", 0)
+		queued, err := h.app.Jobs.Enqueue(t.Context(), current.ID, "recovery_runtime", map[string]bool{"confirm": true}, "", 0)
 		if err != nil {
 			t.Fatal(err)
 		}
