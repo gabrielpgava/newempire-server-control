@@ -14,7 +14,7 @@
 
 The requested Go race suites, final root `make test`, production build/security scan, local health check, and browser workflows have executed. The 2026-11-16 root test run passed 113 frontend tests, all Go race packages, 18 script tests, and 50 deployment tests with three root-only tests skipped on macOS. Backend, security, and UI fixes were added for schedule target validation, non-loopback HTTP binds, viewer file access, unsafe folder-name feedback, and E2E discovery of mutation sandboxes.
 
-The delivery is **REJECTED** as production-ready. The physical workstation is macOS, but a disposable Debian 12 arm64 QEMU guest now runs systemd 252.39 and Java 17.0.21. A source-built panel was manually deployed as an unprivileged systemd service; `/healthz` returned HTTP 200 before and after restart, and the API reported one configured Java executable. This did not exercise the signed-release installer. The API rejected instance creation without explicit EULA acceptance; no Fabric instance or Minecraft process was created, so the requested two-real-instance lifecycle, mod install, world restore, update rollback, and backend-restart-during-job scenarios remain NOT_TESTED. CRAP and duplication fail, the complete Python mutation run killed 0 of 2,262 mutants and its final retry exited before collecting statistics, Go mutation fails at 47.55% (3,063 of 6,442 mutants), and the final-source TypeScript attempt exited without a score or summary. Successful runtime-update completion still lacks startup-log evidence.
+The delivery is **REJECTED** as production-ready. The physical workstation is macOS, but a disposable Debian 12 arm64 QEMU guest now runs systemd 252.39 and Java 17.0.21. A source-built panel was manually deployed as an unprivileged systemd service; `/healthz` returned HTTP 200 before and after restart, and the API reported one configured Java executable. This did not exercise the signed-release installer. The API rejected instance creation without explicit EULA acceptance; no Fabric instance or Minecraft process was created, so the requested two-real-instance lifecycle, mod install, world restore, update rollback, and backend-restart-during-job scenarios remain NOT_TESTED. CRAP and duplication fail. A fresh 2026-11-16 Python mutation run completed stats collection but still killed 0 of 2,262 mutants (1,714 survived; 548 had no tests); the earlier scoreless retry is superseded, with its root cause still unknown. Go mutation fails at 47.55% (3,063 of 6,442 mutants), and the final-source TypeScript attempt exited without a score or summary. Successful runtime-update completion still lacks startup-log evidence.
 
 ## Overall status
 
@@ -146,7 +146,7 @@ The repository also contains the failed resource-contended full-suite attempt an
 
 - **CRAP/complexity:** FAIL. The final 2026-11-16 run reports 397 Go, 15 Python, and 53 TypeScript functions above the 9.99 threshold, with Go and TypeScript coverage-scope mismatches. Evidence: `commands-2026-11-16/quality-crap-final-2026-11-16.log` and the three reports in `quality-gates-2026-11-16/`.
 - **Duplication:** FAIL. The restored-source report has 27 candidates at or above the unchanged 0.8 similarity threshold. Log: `docs/evidence/minecraft-panel-production-readiness/commands-2026-11-15/quality-duplication-restored-source-2026-11-15.log`.
-- **Python mutation:** FAIL. The complete run killed 0 of 2,262 mutants (`commands-2026-11-15/mutation-python-2026-11-15.log`). The final-source retry exited 2 before collecting statistics after a mutated bootstrap test failed; output is preserved in `commands-2026-11-15/mutation-python-retry-after-installer-origin-2026-11-15.log`.
+- **Python mutation:** FAIL. The latest complete run on 2026-11-16 killed 0 of 2,262 mutants (1,714 survived; 548 had no tests). Mutant generation, stats collection, clean tests, and forced-fail checks completed; see `quality-gates-2026-11-16/mutmut-python-20261116T211743Z-35216.{json,log}` and `mutmut-python-summary-20261116T211743Z-35216.json`. Per-mutant module/function associations and sampled `tests-for-mutant` results are in `quality-gates-2026-11-16/mutmut-python-association-diagnostic-2026-11-16.txt`. The 2026-11-15 retry exited 2 before collecting statistics and had no score; its precise cause remains unknown, and it was not reproduced by the current full run.
 - **Go mutation:** FAIL. The dry run reported 5,173 runnable mutants, 1,269 not covered, and a maximum possible score of 80.3%. The completed run killed 3,063 of 6,442 mutants (47.55%); 622 lived, 1,269 were not covered, and 1,488 timed out. The report is `quality-gates-2026-11-15/gremlins-go-summary-20261115T174745Z-78188.json`.
 - **TypeScript mutation:** INCOMPLETE. The final-source attempt instrumented 5,124 mutants and its initial Vitest dry run passed all 113 tests, but the command exited 1 without a score or summary. Evidence is in `commands-2026-11-15/mutation-typescript-incomplete-2026-11-15.log` and `quality-gates-2026-11-15/typescript-mutation-incomplete-2026-11-15.txt`.
 
@@ -162,11 +162,11 @@ These mandatory gates block approval under `.ai/context/testing-standards.md`; n
 ## Reintegration into main
 
 **Delivery branch:** `main` (shared checkout).  
-**Local HEAD at evidence capture:** `4e33053f52f0c3e901ddb4c2742b3177e6a36bfd`.
+**App source baseline used for the Linux guest build:** `4e33053f52f0c3e901ddb4c2742b3177e6a36bfd`.
 
-**Local `origin/main` ref:** `8f4c313420f66078621a94ca222d27e39caf854d`; the initial fetch found `main` 19 commits ahead and 0 behind, and local evidence commit `6284eb3` brought it to 20 ahead and 0 behind.
+**Local `origin/main` ref:** `8f4c313420f66078621a94ca222d27e39caf854d`; the initial fetch found `main` 19 commits ahead and 0 behind. Local commits `6284eb3`, `4b07ba1`, and `00cd668` brought it to 22 ahead and 0 behind at this report update.
 **Integration:** Direct local work in the existing checkout; no dedicated branch was created. The worktree was already dirty at task start and all unrelated/uncommitted items were preserved.  
-**Commit/push:** Readiness source commit `4e33053f52f0c3e901ddb4c2742b3177e6a36bfd` and evidence commit `6284eb3afb51adf80b7dcdb99691a6ca04ee0287` are local. No remote push or cloud workflow was triggered.
+**Commit/push:** Readiness source commit `4e33053f52f0c3e901ddb4c2742b3177e6a36bfd`, Linux guest evidence commit `6284eb3afb51adf80b7dcdb99691a6ca04ee0287`, validation evidence commit `4b07ba154893efca84980c7fe8341337731b6478`, and Python mutation evidence commit `00cd66806f99cbaae5da96683d76ad1d7e69bd55` are local. No remote push or cloud workflow was triggered.
 
 ## External pending items outside scope
 
@@ -217,6 +217,6 @@ The separate `quality-gates-remediation` Intent and its tickets remain distinct 
 - [ ] Mandatory quality gates approved
 - [ ] Real Linux/systemd/two-Fabric E2E passed
 - [ ] Validation report approved
-- [x] Readiness evidence committed locally as `6284eb3`; no remote push performed
+- [x] Readiness and Python mutation evidence commits recorded locally; no remote push performed
 
 **Final validation status: REJECTED — NOT PRODUCTION READY.**
