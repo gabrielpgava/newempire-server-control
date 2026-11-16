@@ -1,0 +1,72 @@
+# Python mutation association diagnosis
+
+Date: 2026-11-16
+Scope: local disposable Mutmut copies of the current `deploy/` sources, current
+`pyproject.toml`, and the current `scripts/quality/mutmut_fixtures.py` plugin.
+No installer or production/staging data was used.
+
+## Official wrapper run
+
+Command: `scripts/quality/mutation.sh python`
+Run ID: `20261116T211743Z-35216`
+Mutmut: 3.8.0; one worker; isolated temporary workspace.
+
+- Mutant generation completed: 3 files mutated, 3 ignored, 0 unmodified.
+- Mutmut stats, clean tests, and forced-fail checks completed.
+- Mutation result: **FAILED, 0/2,262 killed**; 1,714 survived and 548 had no
+  associated tests. The configured threshold remains 80%.
+- Raw report, normalized summary, and log are preserved as
+  `mutmut-python-20261116T211743Z-35216.json`,
+  `mutmut-python-summary-20261116T211743Z-35216.json`, and
+  `mutmut-python-20261116T211743Z-35216.log` in this directory.
+
+This fresh complete result supersedes the earlier 2026-11-15 stats-collection
+retry as the latest Python mutation outcome. The earlier retry still has no
+score; its precise cause remains unknown.
+
+## Per-mutant association snapshot
+
+A separate isolated diagnostic copy ran `mutmut run --max-children 1` and
+`mutmut results --all true` to retain mutant identifiers. It also classified
+2,262 mutants as 1,714 survived and 548 no tests. This is diagnostic output,
+not a different gate score.
+
+| Module | Survived | No tests |
+|---|---:|---:|
+| `deploy.install` | 1,182 | 187 |
+| `deploy.bootstrap` | 183 | 97 |
+| `deploy.verify_release` | 349 | 264 |
+
+Largest no-test function groups were `deploy.verify_release.verify` (137),
+`deploy.bootstrap.fetch` (91), `deploy.verify_release.trusted_key` (77),
+`deploy.install.write_once` (77), `deploy.install.ensure_panel` (68),
+`deploy.verify_release.main` (50), `deploy.install.current` (42), and
+`deploy.bootstrap.transfer` (6).
+
+Largest surviving groups were `deploy.install.main` (274),
+`deploy.install.install` (262), `deploy.install.print_installation_access`
+(188), `deploy.verify_release.extract_binary` (172),
+`deploy.verify_release.parse_manifest` (143), and `deploy.install.download`
+(127). These counts identify test targets; they do not prove why a mutant
+survived.
+
+`mutmut tests-for-mutant` returned no associated test for representative
+mutants `deploy.install.x_write_once__mutmut_1`,
+`deploy.bootstrap.x_fetch__mutmut_1`, and
+`deploy.verify_release.x_trusted_key__mutmut_1`. It associated surviving
+mutants in `deploy.install.command`, `deploy.bootstrap.public_socket`, and
+`deploy.verify_release.unique_object` with existing tests in
+`deploy/test_deploy.py` and `deploy/test_bootstrap.py`. This distinguishes
+some missing test associations from surviving assertions; it does not establish
+that all survivors are equivalent or that one fixture change explains the
+aggregate.
+
+The isolated bootstrap stats test passed in both the normal deployment tree
+and a disposable `mutants/` layout using the current fixture plugin. The
+2026-11-15 failure at `test_bootstrap.py:225` was not reproduced by those
+targeted checks or by the complete 2026-11-16 wrapper run. Its original root
+cause remains unproven.
+
+No production source, tests, or quality configuration were edited during
+these diagnostics. The pre-existing uncommitted quality-tool fixture changes
+were used as inputs and remain separately attributed.
