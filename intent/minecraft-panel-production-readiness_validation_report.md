@@ -14,7 +14,7 @@
 
 The requested Go race suites, final root `make test`, production build/security scan, local health check, and browser workflows have executed. The 2026-11-16 root test run passed 113 frontend tests, all Go race packages, 18 script tests, and 50 deployment tests with three root-only tests skipped on macOS. Backend, security, and UI fixes were added for schedule target validation, non-loopback HTTP binds, viewer file access, unsafe folder-name feedback, and E2E discovery of mutation sandboxes.
 
-The delivery is **REJECTED** as production-ready. The current host has no Linux/systemd manager and the disposable setup has no Java allowlist; the requested two-real-instance Fabric lifecycle, mod install, world restore, update rollback, and backend-restart scenario was not exercised. CRAP and duplication fail, the complete Python mutation run killed 0 of 2,262 mutants and its final retry exited before collecting statistics, Go mutation fails at 47.55% (3,063 of 6,442 mutants), and the final-source TypeScript attempt exited without a score or summary. The implementation review also records that successful runtime-update completion does not capture startup logs.
+The delivery is **REJECTED** as production-ready. The physical workstation is macOS, but a disposable Debian 12 arm64 QEMU guest now runs systemd 252.39 and Java 17.0.21. A source-built panel was manually deployed as an unprivileged systemd service; `/healthz` returned HTTP 200 before and after restart, and the API reported one configured Java executable. This did not exercise the signed-release installer. The API rejected instance creation without explicit EULA acceptance; no Fabric instance or Minecraft process was created, so the requested two-real-instance lifecycle, mod install, world restore, update rollback, and backend-restart-during-job scenarios remain NOT_TESTED. CRAP and duplication fail, the complete Python mutation run killed 0 of 2,262 mutants and its final retry exited before collecting statistics, Go mutation fails at 47.55% (3,063 of 6,442 mutants), and the final-source TypeScript attempt exited without a score or summary. Successful runtime-update completion still lacks startup-log evidence.
 
 ## Overall status
 
@@ -52,7 +52,7 @@ The delivery is **REJECTED** as production-ready. The current host has no Linux/
 | FR008 — Safe file/archive management | Yes, automated scope | `criterion-2.log`, file safety tests and Files Chromium tests | Host ACL, large-volume, and disk-full drills are NOT_TESTED. |
 | FR009 — Administrative automation | Yes, automated scope | Scheduler race test, schedule and policy Chromium tests | Live player postponement/maintenance window behavior is NOT_TESTED. |
 | FR010 — Security and local isolation | Yes, automated scope | Authentication/API/filesystem tests, `criterion-1.log`, `criterion-2.log`, security log | Deployed HTTPS proxy and privileged-host permissions are NOT_TESTED. |
-| FR011 — Native deployment | Partially | Root-only installer tests in isolated container | Actual Linux/systemd install/start/restart/upgrade is NOT_TESTED. |
+| FR011 — Native deployment | Partially | Root-only installer tests passed in an isolated container; the source-built panel ran under systemd in a disposable Debian guest and survived restart with health HTTP 200. See `commands-2026-11-16/linux-systemd-guest-bringup-2026-11-16.txt`. | Signed-release installer acceptance and real Minecraft systemd service lifecycle remain NOT_TESTED. |
 | FR012 — Observability and diagnostics | Partially | Local `/healthz` response, operator runbook, job and metrics tests | Runtime-update startup-log verification and host metrics are NOT_TESTED. |
 | FR013 — Operational documentation | Yes, artifact review | `README.md`, `docs/operator-runbook.md`, recovery and dashboard operations docs | Docs preserve unverified boundaries. |
 | FR014 — Production readiness matrix | Yes, artifact review | `PRODUCTION_READINESS.md` | Correctly ends NOT PRODUCTION READY with blockers. |
@@ -99,7 +99,7 @@ The delivery is **REJECTED** as production-ready. The current host has no Linux/
 
 **Unit/integration:** Yes. Criterion suites and repository Go/Python/frontend tests passed.  
 **E2E:** Yes for implemented setup/sign-in and UI workflows; no for the required real two-Fabric-instance workflow.  
-**Live environment:** The embedded application ran on port 8080 with disposable data; `/healthz` returned HTTP 200 and `{"status":"ok"}`. The owned process was stopped and port 8080 verified free.
+**Live environment:** The embedded application ran on the Mac with disposable data; `/healthz` returned HTTP 200 and `{"status":"ok"}`, and the owned process was stopped with port 8080 verified free. Separately, the source-built Linux arm64 panel ran as a systemd service in the disposable Debian guest; service restart changed its PID and `/healthz` remained HTTP 200. No Fabric server was created or started.
 
 The direct live sign-in browser smoke recorded zero console and page errors. The fresh setup E2E recorded three expected API resource errors (pre-authentication session 401 and missing-Java-allowlist 503 responses) and zero uncaught page errors; the UI displayed the missing prerequisite and kept creation disabled.
 
@@ -118,6 +118,7 @@ The direct live sign-in browser smoke recorded zero console and page errors. The
 - `docs/evidence/minecraft-panel-production-readiness/commands-2026-11-15/openspec-validate-strict-2026-11-15.json` — strict validation passed for the readiness change.
 - `docs/evidence/minecraft-panel-production-readiness/commands-2026-11-16/openspec-validate-strict-final-2026-11-16.json` — strict validation passed after all OpenSpec tasks were checked complete.
 - `docs/evidence/minecraft-panel-production-readiness/commands-2026-11-16/qa-cleanup-2026-11-16.txt` — records that the owner removed the permission-restricted cache and the final task root was verified absent.
+- `docs/evidence/minecraft-panel-production-readiness/commands-2026-11-16/linux-systemd-guest-bringup-2026-11-16.txt` — source-build hash, guest prerequisites, manual service smoke/restart, Java allowlist API, and EULA rejection; it does not claim signed-installer or Fabric acceptance.
 - `docs/evidence/minecraft-panel-production-readiness/commands-2026-11-15/e2e.log`
 - `docs/evidence/minecraft-panel-production-readiness/commands-2026-11-15/e2e-full-final-2026-11-15.log`
 - `docs/evidence/minecraft-panel-production-readiness/commands-2026-11-15/files-e2e-unit-corrected-2026-11-15.log`
@@ -154,16 +155,18 @@ These mandatory gates block approval under `.ai/context/testing-standards.md`; n
 ## Validated environment
 
 **Project:** New Empire Server Control.  
-**Environment:** Local disposable macOS data and isolated browser profiles. No production or staging database was used.  
-**Host limitation:** `uname -s` is Darwin, `systemctl` is not installed, and the disposable setup API returned HTTP 503 for `/api/v1/java` because its Java allowlist is empty. The real Minecraft scenario is NOT_TESTED.
+**Environment:** Local disposable macOS data, isolated browser profiles, and a disposable Debian 12 arm64 QEMU guest. No production or staging database was used.
+
+**Host evidence:** The physical workstation is Darwin without host `systemctl`. The guest has systemd 252.39, OpenJDK 17.0.21, required installer utility paths, one configured Java executable, and a running source-built panel service. The earlier macOS E2E setup still returns HTTP 503 for `/api/v1/java` because that separate fixture has no allowlist. No EULA was accepted and no Minecraft/Fabric process was launched; real two-instance acceptance remains NOT_TESTED.
 
 ## Reintegration into main
 
 **Delivery branch:** `main` (shared checkout).  
-**Local HEAD:** `e34697cb54909b15a2b9513b0d287b53165f7db8`.  
-**Local `origin/main` ref:** `8f4c313420f66078621a94ca222d27e39caf854d`; the synchronized checkout reported `main` 18 commits ahead and 0 behind.  
+**Local HEAD at evidence capture:** `4e33053f52f0c3e901ddb4c2742b3177e6a36bfd`.
+
+**Local `origin/main` ref:** `8f4c313420f66078621a94ca222d27e39caf854d`; the initial fetch found `main` 19 commits ahead and 0 behind, and local evidence commit `6284eb3` brought it to 20 ahead and 0 behind.
 **Integration:** Direct local work in the existing checkout; no dedicated branch was created. The worktree was already dirty at task start and all unrelated/uncommitted items were preserved.  
-**Commit/push:** None. No remote write or cloud workflow was triggered.
+**Commit/push:** Readiness source commit `4e33053f52f0c3e901ddb4c2742b3177e6a36bfd` and evidence commit `6284eb3afb51adf80b7dcdb99691a6ca04ee0287` are local. No remote push or cloud workflow was triggered.
 
 ## External pending items outside scope
 
@@ -214,6 +217,6 @@ The separate `quality-gates-remediation` Intent and its tickets remain distinct 
 - [ ] Mandatory quality gates approved
 - [ ] Real Linux/systemd/two-Fabric E2E passed
 - [ ] Validation report approved
-- [ ] Commit/push performed (not authorized in this session)
+- [x] Readiness evidence committed locally as `6284eb3`; no remote push performed
 
 **Final validation status: REJECTED — NOT PRODUCTION READY.**
