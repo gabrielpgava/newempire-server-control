@@ -129,6 +129,7 @@ The direct live sign-in browser smoke recorded zero console and page errors. The
 - `docs/evidence/minecraft-panel-production-readiness/quality-gates-2026-11-15/typescript-mutation-incomplete-2026-11-15.txt`
 - `docs/evidence/minecraft-panel-production-readiness/commands-2026-11-16/quality-crap-final-2026-11-16.log`
 - `docs/evidence/minecraft-panel-production-readiness/quality-gates-2026-11-16/crap-*.json`
+- `docs/evidence/minecraft-panel-production-readiness/quality-gates-2026-11-16/go-linux-coverage-2026-11-16.txt` and its associated Go race log, coverage profile, and Linux CRAP JSON/log; Linux race tests pass, but the Go CRAP gate remains failed.
 - `docs/evidence/minecraft-panel-production-readiness/playwright/production-readiness-2026-11-15/playwright-workflow.json`
 - `docs/evidence/minecraft-panel-production-readiness/live-http-2026-11-15/browser-workflow.json`
 - `docs/evidence/minecraft-panel-production-readiness/deployment-2026-11-15/`
@@ -144,7 +145,7 @@ The repository also contains the failed resource-contended full-suite attempt an
 
 ## Quality gates
 
-- **CRAP/complexity:** FAIL. The final 2026-11-16 run reports 397 Go, 15 Python, and 53 TypeScript functions above the 9.99 threshold, with Go and TypeScript coverage-scope mismatches. Evidence: `commands-2026-11-16/quality-crap-final-2026-11-16.log` and the three reports in `quality-gates-2026-11-16/`.
+- **CRAP/complexity:** FAIL. The 2026-11-16 macOS run reports 397/984 Go, 15 Python, and 53 TypeScript functions at or above 10. A later Linux/arm64 Go race-and-coverage run passed, then reduced the Go CRAP count to 272/984 and the Go scope mismatch from 12 source-only/1 coverage-only file to 6/0; the overall Go gate still fails. The TypeScript scope mismatch remains. Evidence: `commands-2026-11-16/quality-crap-final-2026-11-16.log`, `quality-gates-2026-11-16/crap-*.json`, and `quality-gates-2026-11-16/go-linux-coverage-2026-11-16.txt`.
 - **Duplication:** FAIL. The restored-source report has 27 candidates at or above the unchanged 0.8 similarity threshold. Log: `docs/evidence/minecraft-panel-production-readiness/commands-2026-11-15/quality-duplication-restored-source-2026-11-15.log`.
 - **Python mutation:** FAIL. The latest complete run on 2026-11-16 killed 0 of 2,262 mutants (1,714 survived; 548 had no tests). Mutant generation, stats collection, clean tests, and forced-fail checks completed; see `quality-gates-2026-11-16/mutmut-python-20261116T211743Z-35216.{json,log}` and `mutmut-python-summary-20261116T211743Z-35216.json`. Per-mutant module/function associations and sampled `tests-for-mutant` results are in `quality-gates-2026-11-16/mutmut-python-association-diagnostic-2026-11-16.txt`. The 2026-11-15 retry exited 2 before collecting statistics and had no score; its precise cause remains unknown, and it was not reproduced by the current full run.
 - **Go mutation:** FAIL. The dry run reported 5,173 runnable mutants, 1,269 not covered, and a maximum possible score of 80.3%. The completed run killed 3,063 of 6,442 mutants (47.55%); 622 lived, 1,269 were not covered, and 1,488 timed out. The report is `quality-gates-2026-11-15/gremlins-go-summary-20261115T174745Z-78188.json`.
@@ -164,13 +165,13 @@ These mandatory gates block approval under `.ai/context/testing-standards.md`; n
 **Delivery branch:** `main` (shared checkout).  
 **App source baseline used for the Linux guest build:** `4e33053f52f0c3e901ddb4c2742b3177e6a36bfd`.
 
-**Local `origin/main` ref:** `8f4c313420f66078621a94ca222d27e39caf854d`; the initial fetch found `main` 19 commits ahead and 0 behind. Local commits `6284eb3`, `4b07ba1`, and `00cd668` brought it to 22 ahead and 0 behind at this report update.
+**Local `origin/main` ref:** `8f4c313420f66078621a94ca222d27e39caf854d`; the initial fetch found `main` 19 commits ahead and 0 behind. Local commits `6284eb3`, `4b07ba1`, `00cd668`, `a30ce03`, and `6daabc0` brought it to 24 ahead and 0 behind immediately before this report refresh commit.
 **Integration:** Direct local work in the existing checkout; no dedicated branch was created. The worktree was already dirty at task start and all unrelated/uncommitted items were preserved.  
-**Commit/push:** Readiness source commit `4e33053f52f0c3e901ddb4c2742b3177e6a36bfd`, Linux guest evidence commit `6284eb3afb51adf80b7dcdb99691a6ca04ee0287`, validation evidence commit `4b07ba154893efca84980c7fe8341337731b6478`, and Python mutation evidence commit `00cd66806f99cbaae5da96683d76ad1d7e69bd55` are local. No remote push or cloud workflow was triggered.
+**Commit/push:** Readiness source commit `4e33053f52f0c3e901ddb4c2742b3177e6a36bfd`, Linux guest evidence commit `6284eb3afb51adf80b7dcdb99691a6ca04ee0287`, validation evidence commit `4b07ba154893efca84980c7fe8341337731b6478`, Python mutation evidence commit `00cd66806f99cbaae5da96683d76ad1d7e69bd55`, readiness report commit `a30ce03835aee1c78da6da5e3afb5695e0589680`, and Linux Go coverage evidence commit `6daabc09a1d17df7059e8e2232778bb97fa9cd3d` are local. No remote push or cloud workflow was triggered.
 
 ## External pending items outside scope
 
-The separate `quality-gates-remediation` Intent and its tickets remain distinct and untouched. The shared worktree contains pre-existing uncommitted changes; no changes were staged, committed, or pushed.
+The separate `quality-gates-remediation` Intent and its tickets remain distinct. Its existing source/tooling edits and planning files remain uncommitted and unstaged; only the readiness and run-specific evidence commits listed above were staged and committed. No remote push or cloud workflow was triggered.
 
 ## Regressions found
 
@@ -192,7 +193,7 @@ The separate `quality-gates-remediation` Intent and its tickets remain distinct 
 - Successful systemd-log verification during runtime update completion.
 - Required CRAP, duplication, and mutation gate approval.
 - Physical amd64, installed signed-release upgrade, offsite disaster recovery, and real failed-health updater rollback.
-- The shared worktree remains uncommitted and unpushed.
+- Separate quality-remediation source/planning work remains uncommitted; the readiness and evidence commits remain local and unpushed.
 
 ## Final assessment
 
@@ -217,6 +218,6 @@ The separate `quality-gates-remediation` Intent and its tickets remain distinct 
 - [ ] Mandatory quality gates approved
 - [ ] Real Linux/systemd/two-Fabric E2E passed
 - [ ] Validation report approved
-- [x] Readiness and Python mutation evidence commits recorded locally; no remote push performed
+- [x] Readiness, Python mutation, and Linux Go coverage evidence commits recorded locally; no remote push performed
 
 **Final validation status: REJECTED — NOT PRODUCTION READY.**
