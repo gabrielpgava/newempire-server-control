@@ -2,7 +2,7 @@
 
 A browser-based control panel for headless Minecraft Java/Fabric servers. Go serves a versioned API and an embedded React interface; SQLite keeps configuration, audit history, schedules, and durable jobs. Linux with systemd is the primary runtime.
 
-**Status: evaluation-stage software.** Install only an authenticatable build listed in the [official GitHub Releases](https://github.com/gabrielpgava/newempire-server-control/releases). Release availability is separate from the [acceptance checks](docs/acceptance.md) required before use with valuable worlds; a public repository or published asset is not evidence of a tested deployment.
+**Status: evaluation-stage software.** The first signed stable release, [v0.1.0](https://github.com/gabrielpgava/newempire-server-control/releases/tag/v0.1.0), was published on 2026-11-03 for Linux amd64 and arm64. Install only an authenticatable build listed in the [official GitHub Releases](https://github.com/gabrielpgava/newempire-server-control/releases). Publication is separate from the [acceptance checks](docs/acceptance.md) required before use with valuable worlds. A sustained, ready Minecraft instance and the full live recovery and updater drills are not yet verified.
 
 ## One-line installation
 
@@ -138,13 +138,16 @@ The [OpenAPI 3.1 reference](docs/api/openapi.yaml) defines request and response 
 
 | Topic | Reference |
 | --- | --- |
-| Architecture and integration boundaries | [Architecture](docs/architecture.md), [wire contract](docs/integration-contract.md) |
-| Security and credentials | [Security](docs/security.md) |
-| Imports, files, and backups | [Server import](docs/server-import.md), [files](docs/files.md), [backups and restores](docs/backups-and-restores.md) |
-| Runtime compatibility | [Fabric and Java](docs/fabric-and-java.md) |
-| Routine administration | [Players](docs/players.md), [worlds](docs/worlds.md), [automation](docs/automation.md) |
+| Product and interface | [Product scope](PRODUCT.md), [design system](DESIGN.md), [UI](docs/ui.md) |
+| Architecture and integration boundaries | [Architecture](docs/architecture.md), [wire contract](docs/integration-contract.md), [migrations](docs/migrations.md) |
+| Installation | [Linux/systemd](docs/install/linux-systemd.md), [Proxmox LXC](docs/install/proxmox-lxc.md), [panel-only Docker](docs/install/docker.md), [reverse proxy](docs/install/reverse-proxy.md) |
+| Security and credentials | [Security](docs/security.md), [vulnerability reporting](SECURITY.md) |
+| Imports, files, and backups | [Server import](docs/server-import.md), [files](docs/files.md), [backups and restores](docs/backups-and-restores.md), [offsite storage](docs/offsite-storage.md) |
+| Runtime and content compatibility | [Fabric and Java](docs/fabric-and-java.md), [Modrinth and modpacks](docs/modrinth-and-modpacks.md) |
+| Routine administration | [Operations](docs/operations.md), [players](docs/players.md), [worlds](docs/worlds.md), [automation](docs/automation.md), [notifications](docs/notifications.md) |
+| Updates, failures and recovery | [Self-updates](docs/self-updates.md), [troubleshooting](docs/troubleshooting.md), [disaster recovery](docs/disaster-recovery.md) |
 | Verification and upstream assumptions | [Acceptance](docs/acceptance.md), [upstream references](docs/upstream-references.md) |
-| Development and publishing | [Development](docs/development.md), [testing](docs/testing.md), [releases](docs/releases.md) |
+| Development and publishing | [Development](docs/development.md), [testing](docs/testing.md), [releases](docs/releases.md), [contributing](CONTRIBUTING.md) |
 | Change history | [Changelog](CHANGELOG.md) |
 
 Actual implemented UI: [desktop](docs/evidence/ui/desktop-account.png) · [mobile](docs/evidence/ui/mobile-account.png). These are captures of a disposable empty panel served by the embedded Go binary, not mockups or production/Minecraft acceptance. See the [browser evidence and limits](docs/evidence/ui/README.md).
@@ -157,7 +160,7 @@ Run `make check` and `make security` locally. `make build` creates the host bina
 
 All checks, compilation, signing and [release publication](docs/releases.md) run locally. GitHub stores source and finished artifacts; no workflow or cloud runner is used. Publication requires clean protected-main source, the matching local signing key, signed source-bound provenance and verified asset read-back.
 
-The required release output includes Linux amd64/arm64 binaries with the embedded UI, machine-readable metadata, checksums, and authenticated signatures/provenance. Signing configuration, publication, self-update discovery, and a real-host rollback drill are release gates, not assumed successes. Until a release is actually published, use source builds for evaluation only.
+The required release output includes Linux amd64/arm64 binaries with the embedded UI, machine-readable metadata, checksums, and authenticated signatures/provenance. Signing configuration, publication, self-update discovery, and a real-host rollback drill are release gates, not assumed successes. The initial stable release is already published; its signed-asset evidence and remaining live acceptance gaps are recorded in [the acceptance ledger](docs/acceptance.md). A new release must independently pass its applicable gates.
 
 ## License
 

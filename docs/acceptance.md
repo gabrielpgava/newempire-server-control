@@ -2,6 +2,16 @@
 
 This is an evidence ledger, not a completion badge. **The signed `v0.1.0` release is published; production-readiness, live Minecraft acceptance, Proxmox deployment, and successful application-updater rollback are not confirmed.** Limited development-fixture systemd checks are recorded separately below. Update this file with command output/artifact links and exact revisions when the integration owner completes additional checks.
 
+## Repository consolidation review — 2026-12-07
+
+Reviewed `main` at `8f4c313420f66078621a94ca222d27e39caf854d`. The only other remote branches at review time were five Dependabot dependency updates (PRs #11–#15); no separate implementation branch was present. The GitHub release listing still contained the published stable v0.1.0 with nine assets. This review confirms listing metadata, not a fresh signature or asset read-back.
+
+- Static inventory: 59 Go test files, eight frontend test files and six Python test files; these are file counts, not executed test results.
+- Static API comparison: all 72 explicitly registered HTTP method/path pairs in `internal/api/api.go` match the OpenAPI operations. The other seven documented operations are the mounted tus upload routes and the `postpone` action dispatched by the generic updates handler. This is route inventory only, not schema/authorization or behavior validation.
+- The README now indexes the operating, installation, security, recovery and development guides. Six historical Superpowers installer/release plans and specs have been removed from the current tree; their history remains in Git. Current deployment policy is documented in the maintained guides, not in superseded implementation plans. Design records and test evidence are retained.
+- The dependency PRs were not integrated: they change the frontend manifest and lockfile, and fresh integrated checks are not available. Their GitHub combined statuses were empty at review time. No dependency update, runtime code, installer, signing key, workflow or release asset was changed by this documentation cleanup.
+- No new `make check`, `make security`, build or real-host test was completed during this review. The available execution environment cannot resolve GitHub and has Go 1.23.2 / Node 22.16.0 rather than the pinned Go 1.27.3 / Node 26.13.0. The prior release evidence remains historical. The integration owner must run the full gates on the consolidated development branch and complete the remaining live-host drills below before declaring completion. Do not dispatch cloud workflows or bypass branch protection.
+
 ## Current automation policy
 
 Checks, builds, signing and publication run locally and are self-reviewed before merge. The owner superseded the earlier workflow proposal with a strictly local release and explicitly selected a replacement initial signing key. The preserved manual-only workflow is unused; no cloud run is authorized. Local publication verifies source-bound signed provenance and downloaded draft assets before publishing. Historical CI results below remain scoped to their recorded revisions; no remote protection is implicitly waived.
@@ -41,9 +51,9 @@ On macOS arm64 with Go 1.27.3 and checksum-verified Node 26.13.0, the working tr
 
 Repository contracts, shell syntax, assert-based checks for absent workflows/Actions Dependabot configuration/actionlint, and all **49** local links in modified Markdown also passed. No remote GitHub settings, workflow runs, tags or releases were changed. Linux sandbox, clean-source package dry-run and live-host acceptance were not repeated for this automation/documentation-only change; their earlier results remain scoped to the revisions below.
 
-## Evidence recorded so far
+## Historical development evidence — 2026-11-02
 
-The integration owner executed the following on **2026-11-02**. All delegated branches are integrated locally on `feat/integrated-control`; none is a published release.
+The integration owner executed the following on **2026-11-02**. At that snapshot, all delegated branches were integrated locally on `feat/integrated-control`; none was a published release.
 
 | Source / environment | Actual command or check | Result and boundary |
 | --- | --- | --- |

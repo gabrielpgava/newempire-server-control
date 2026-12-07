@@ -24,7 +24,7 @@ Server lifecycle, console, files, worlds, players, Fabric mods, backups, jobs, a
 
 ## Capabilities and Constraints
 
-The master implementation brief is the required scope, not evidence of completion. No unsupported feature may appear as a functional control. No arbitrary shell or unrestricted root web process. Minecraft EULA acceptance is explicit. World rollback is always separate from content rollback.
+The capabilities in this document and the [acceptance matrix](docs/acceptance.md) define the required scope, not evidence of completion. No unsupported feature may appear as a functional control. No arbitrary shell or unrestricted root web process. Minecraft EULA acceptance is explicit. World rollback is always separate from content rollback.
 
 ## Brand Commitments
 
@@ -32,7 +32,7 @@ New Empire Server Control. English-only, professional, restrained Minecraft-insp
 
 ## Evidence on Hand
 
-The initial repository contained no implementation, screenshots, or test evidence. Generate screenshots only from the implemented application; do not invent operational data or deployment claims.
+The source contains a Go API and embedded React UI for the listed modules. The signed initial v0.1.0 release and historical test results are recorded in [acceptance](docs/acceptance.md), with actual [browser captures](docs/evidence/ui/README.md). These records do not establish live Minecraft readiness, Proxmox compatibility, complete disaster recovery, or live updater rollback. Generate screenshots only from the implemented application; do not invent operational data or deployment claims.
 
 ## Product Principles
 
