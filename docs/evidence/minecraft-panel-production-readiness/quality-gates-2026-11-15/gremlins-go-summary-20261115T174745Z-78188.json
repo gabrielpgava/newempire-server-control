@@ -1,0 +1,1 @@
+{"killed": 3063, "non_killed": 3379, "score_percent": 47.55, "state": "FAILED", "statuses": {"KILLED": 3063, "LIVED": 622, "NOT COVERED": 1269, "TIMED OUT": 1488}, "threshold_percent": 80.0, "total": 6442}

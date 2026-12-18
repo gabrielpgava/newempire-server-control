@@ -35,13 +35,37 @@ func newFixture() *fixture {
 	return &fixture{versions: map[string]modrinth.Version{}, projects: map[string]modrinth.Project{}, data: map[string]string{}}
 }
 func (f *fixture) add(project, version, data string) File {
-	h1 := sha1.Sum([]byte(data))
+	jar := modpackTestJAR(data)
+	h1 := sha1.Sum(jar)
 	url := "https://cdn.modrinth.com/data/" + project + "/versions/" + version + "/" + project + ".jar"
-	file := modrinth.File{Filename: project + ".jar", Size: int64(len(data)), URL: url, Primary: true, Hashes: map[string]string{"sha512": hashBytes([]byte(data)), "sha1": hex.EncodeToString(h1[:])}}
+	file := modrinth.File{Filename: project + ".jar", Size: int64(len(jar)), URL: url, Primary: true, Hashes: map[string]string{"sha512": hashBytes(jar), "sha1": hex.EncodeToString(h1[:])}}
 	f.versions[version] = modrinth.Version{ID: version, ProjectID: project, VersionType: "release", Environment: "server_only", GameVersions: []string{testTarget.MinecraftVersion}, Loaders: []string{"fabric"}, Files: []modrinth.File{file}}
 	f.projects[project] = modrinth.Project{ID: project, ProjectType: "mod", ServerSide: "required"}
-	f.data[url] = data
+	f.data[url] = string(jar)
 	return File{Path: "mods/" + file.Filename, Hashes: file.Hashes, Env: &Environment{Client: "optional", Server: "required"}, Downloads: []string{url}, FileSize: file.Size}
+}
+
+func modpackTestJAR(payload string) []byte {
+	var archive bytes.Buffer
+	writer := zip.NewWriter(&archive)
+	metadata, err := writer.Create("fabric.mod.json")
+	if err != nil {
+		panic(err)
+	}
+	if _, err := metadata.Write([]byte(`{"schemaVersion":1,"id":"testmod","version":"1.0.0","environment":"server","depends":{"fabricloader":"*"}}`)); err != nil {
+		panic(err)
+	}
+	content, err := writer.Create("payload.txt")
+	if err != nil {
+		panic(err)
+	}
+	if _, err := content.Write([]byte(payload)); err != nil {
+		panic(err)
+	}
+	if err := writer.Close(); err != nil {
+		panic(err)
+	}
+	return archive.Bytes()
 }
 func (f *fixture) client(t *testing.T) *modrinth.Client {
 	t.Helper()
@@ -165,6 +189,25 @@ func readText(t *testing.T, r *os.Root, name string) string {
 	data, err := r.ReadFile(name)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if strings.HasSuffix(name, ".jar") {
+		archive, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
+		if err == nil {
+			for _, entry := range archive.File {
+				if entry.Name != "payload.txt" {
+					continue
+				}
+				payload, err := entry.Open()
+				if err != nil {
+					t.Fatal(err)
+				}
+				text, readErr := io.ReadAll(payload)
+				if err := errors.Join(readErr, payload.Close()); err != nil {
+					t.Fatal(err)
+				}
+				return string(text)
+			}
+		}
 	}
 	return string(data)
 }
@@ -499,5 +542,79 @@ func TestLocalConfigAppearanceAndSymlinksFailClosed(t *testing.T) {
 	}
 	if _, err := pack.Plan(context.Background(), service, root2); err == nil {
 		t.Fatal("config directory symlink accepted")
+	}
+}
+
+func TestExportRejectsUnsafeContentPaths(t *testing.T) {
+	for _, name := range []string{"mods symlink", "mods file", "nested mods symlink", "config symlink", "config file", "config parent file"} {
+		t.Run(name, func(t *testing.T) {
+			root := testRoot(t)
+			lock := modrinth.Lock{
+				Schema: 1, Target: testTarget, Policy: modrinth.Policy{Mode: "manual"}, Files: []modrinth.LockedFile{},
+			}
+			data, err := json.Marshal(lock)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := root.WriteFile(modrinth.LockFilename, data, 0600); err != nil {
+				t.Fatal(err)
+			}
+			options := ExportOptions{Target: testTarget, Name: "Server", VersionID: "v1"}
+			switch name {
+			case "mods symlink":
+				if err := root.Mkdir("replacement", 0750); err != nil {
+					t.Fatal(err)
+				}
+				if err := root.Symlink("replacement", "mods"); err != nil {
+					t.Fatal(err)
+				}
+			case "mods file":
+				if err := root.WriteFile("mods", []byte("not a directory"), 0600); err != nil {
+					t.Fatal(err)
+				}
+			case "nested mods symlink":
+				if err := root.Mkdir("mods", 0750); err != nil {
+					t.Fatal(err)
+				}
+				if err := root.WriteFile("target.txt", []byte("outside content"), 0600); err != nil {
+					t.Fatal(err)
+				}
+				if err := root.Symlink("../target.txt", "mods/notes.txt"); err != nil {
+					t.Fatal(err)
+				}
+			case "config symlink":
+				if err := root.Mkdir("replacement", 0750); err != nil {
+					t.Fatal(err)
+				}
+				if err := root.WriteFile("replacement/selected.toml", []byte("config"), 0600); err != nil {
+					t.Fatal(err)
+				}
+				if err := root.Symlink("replacement", "config"); err != nil {
+					t.Fatal(err)
+				}
+				options.ConfigPaths = []string{"config/selected.toml"}
+			case "config file":
+				if err := root.WriteFile("config", []byte("not a directory"), 0600); err != nil {
+					t.Fatal(err)
+				}
+				options.ConfigPaths = []string{"config/selected.toml"}
+			case "config parent file":
+				if err := root.Mkdir("config", 0750); err != nil {
+					t.Fatal(err)
+				}
+				if err := root.WriteFile("config/parent", []byte("not a directory"), 0600); err != nil {
+					t.Fatal(err)
+				}
+				options.ConfigPaths = []string{"config/parent/selected.toml"}
+			}
+
+			var output bytes.Buffer
+			if err := Export(context.Background(), root, &output, options); err == nil {
+				t.Fatal("export accepted unsafe content paths")
+			}
+			if output.Len() != 0 {
+				t.Fatalf("failed export wrote %d bytes", output.Len())
+			}
+		})
 	}
 }

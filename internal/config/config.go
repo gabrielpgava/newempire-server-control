@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -60,7 +61,16 @@ func Load(path string) (Config, error) {
 			*dst = value
 		}
 	}
-	var err error
+	host, _, err := net.SplitHostPort(c.Listen)
+	if err != nil {
+		return c, errors.New("listen must use a loopback address and port")
+	}
+	if !strings.EqualFold(host, "localhost") {
+		ip := net.ParseIP(host)
+		if ip == nil || !ip.IsLoopback() {
+			return c, errors.New("listen address must be loopback; use an HTTPS reverse proxy for remote access")
+		}
+	}
 	c.DataDir, err = filepath.Abs(c.DataDir)
 	if err != nil {
 		return c, err

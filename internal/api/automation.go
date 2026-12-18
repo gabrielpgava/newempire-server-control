@@ -2,14 +2,10 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"log/slog"
 	"time"
 
-	"github.com/gabrielpgava/newempire-server-control/internal/jobs"
-	"github.com/gabrielpgava/newempire-server-control/internal/model"
 	"github.com/gabrielpgava/newempire-server-control/internal/scheduler"
 	"github.com/gabrielpgava/newempire-server-control/internal/updates"
 )
@@ -37,93 +33,17 @@ func (p ContentPolicy) Validate() error {
 	return err
 }
 
-func (a *App) background(ctx context.Context) {
-	ticker := time.NewTicker(30 * time.Second)
-	defer ticker.Stop()
-	lastMetrics := time.Time{}
-	for {
-		now := time.Now()
-		a.reconcileUpdates(ctx)
-		if err := a.Schedules.Tick(ctx, now); err != nil && ctx.Err() == nil {
-			slog.Error("scheduler tick", "error", err)
-		}
-		if now.Sub(lastMetrics) >= time.Duration(max(a.Config.MetricsIntervalSeconds, 30))*time.Second {
-			a.sampleMetrics(ctx, now)
-			lastMetrics = now
-		}
-		if err := a.pollPolicies(ctx, now); err != nil && ctx.Err() == nil {
-			slog.Error("automation policy check", "error", err)
-		}
-		if err := a.deliverNotifications(ctx, now); err != nil && ctx.Err() == nil {
-			slog.Warn("notification delivery deferred", "error", err)
-		}
-		if a.Uploads != nil {
-			if err := a.Uploads.Prune(ctx); err != nil && ctx.Err() == nil {
-				slog.Warn("upload expiry cleanup deferred", "error", err)
-			}
-		}
-		if _, err := a.DB.ExecContext(ctx, "DELETE FROM sessions WHERE expires_at<?", now.Unix()); err != nil && ctx.Err() == nil {
-			slog.Warn("expire sessions", "error", err)
-		}
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-		}
-	}
-}
-
-func (a *App) sampleMetrics(ctx context.Context, now time.Time) {
-	all, err := a.Instances.List(ctx)
-	if err != nil {
-		return
-	}
-	for _, i := range all {
-		instance, err := a.Instances.Get(ctx, i.ID)
-		if err != nil {
-			continue
-		}
-		sampleCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
-		status, err := a.runtimeStatus(sampleCtx, instance)
-		cancel()
-		if err != nil {
-			continue
-		}
-		var previous string
-		a.DB.QueryRowContext(ctx, "SELECT state FROM metrics WHERE instance_id=? ORDER BY time DESC LIMIT 1", i.ID).Scan(&previous)
-		if _, err := a.DB.ExecContext(ctx, "INSERT OR REPLACE INTO metrics(instance_id,time,state,memory_bytes,cpu_seconds) VALUES(?,?,?,?,?)", i.ID, now.Unix(), status.State, status.MemoryBytes, status.CPUSeconds); err != nil {
-			continue
-		}
-		if root, err := a.Instances.OpenRoot(i.Root); err == nil {
-			available, diskErr := freeDisk(root)
-			root.Close()
-			if diskErr == nil {
-				var warned bool
-				a.setting(ctx, "disk-alert:"+i.ID, &warned)
-				low := available < a.Config.DiskWarningBytes
-				if low && !warned {
-					a.notify(ctx, "storage_threshold", i.ID, "")
-				}
-				a.saveSetting(ctx, "disk-alert:"+i.ID, low)
-			}
-		}
-		if previous == "ready" && (status.State == "crashed" || status.State == "offline") {
-			var running int
-			a.DB.QueryRowContext(ctx, "SELECT count(*) FROM jobs WHERE instance_id=? AND state='running'", i.ID).Scan(&running)
-			if running == 0 {
-				a.notify(ctx, "server_crashed", i.ID, "")
-			}
-		}
-	}
-	a.DB.ExecContext(ctx, "DELETE FROM metrics WHERE time<?", now.Add(-time.Duration(max(a.Config.MetricsRetentionDays, 1))*24*time.Hour).Unix())
-}
-
 func (a *App) pollPolicies(ctx context.Context, now time.Time) error {
-	all, err := a.Instances.List(ctx)
+	all, err := a.Instances.ListActive(ctx)
 	if err != nil {
 		return err
 	}
 	for _, i := range all {
+		if _, pending, err := a.backupSaveRecoveryState(ctx, i.ID); err != nil {
+			return err
+		} else if pending {
+			continue
+		}
 		retention := retentionPolicy{KeepLast: 7}
 		if err := a.setting(ctx, "backup-retention", &retention); err != nil {
 			return err
@@ -217,126 +137,4 @@ func (a *App) pollPolicies(ctx context.Context, now time.Time) error {
 		}
 	}
 	return nil
-}
-
-func (a *App) registerLifecycleJobs() {
-	for _, kind := range []string{"start", "stop", "restart"} {
-		kind := kind
-		a.Jobs.Register(kind, 0, func(ctx context.Context, t *jobs.Task, _ json.RawMessage) (any, error) {
-			i, err := a.Instances.Get(ctx, t.Job.InstanceID)
-			if err != nil {
-				return nil, err
-			}
-			if err := t.Progress(ctx, 10, "Validating the instance runtime"); err != nil {
-				return nil, err
-			}
-			if err := t.CommitBarrier(ctx); err != nil {
-				return nil, err
-			}
-			if kind == "stop" || kind == "restart" {
-				if err := a.stopMinecraft(ctx, i); err != nil {
-					return nil, err
-				}
-			}
-			if kind != "stop" {
-				if err := a.prepareRuntimeStart(ctx, i); err != nil {
-					return nil, err
-				}
-				if err := a.recoverPreparedContent(ctx, i); err != nil {
-					return nil, err
-				}
-				err = a.Runtime.Start(ctx, i)
-			}
-			if err != nil {
-				a.notify(ctx, "job_failed", i.ID, t.Job.ID)
-				return nil, a.recoverFailedStart(ctx, i, err)
-			}
-			if kind == "stop" {
-				a.notify(ctx, "server_stopped", i.ID, t.Job.ID)
-				return map[string]any{"state": "offline"}, nil
-			}
-			if err := t.Progress(ctx, 40, "Process launched; waiting for Minecraft readiness"); err != nil {
-				return nil, err
-			}
-			status, err := a.awaitReady(ctx, i.ID, 3*time.Minute)
-			if err != nil {
-				return status, a.recoverFailedStart(ctx, i, err)
-			}
-			if err := a.pendingContent(ctx, i, false); err != nil {
-				return status, err
-			}
-			if err := a.completeRuntimeStart(ctx, i, true); err != nil {
-				return status, err
-			}
-			if err := a.saveSetting(ctx, "properties-dirty:"+i.ID, false); err != nil {
-				return status, err
-			}
-			a.notify(ctx, "server_started", i.ID, t.Job.ID)
-			return status, err
-		})
-	}
-	a.Jobs.Register("console", 0, func(ctx context.Context, t *jobs.Task, payload json.RawMessage) (any, error) {
-		var body struct {
-			Command string `json:"command"`
-		}
-		if err := json.Unmarshal(payload, &body); err != nil {
-			return nil, err
-		}
-		i, err := a.Instances.Get(ctx, t.Job.InstanceID)
-		if err != nil {
-			return nil, err
-		}
-		if err := t.CommitBarrier(ctx); err != nil {
-			return nil, err
-		}
-		output, err := a.runtimeCommand(ctx, i, body.Command)
-		return map[string]string{"output": output}, err
-	})
-}
-
-func (a *App) recoverFailedStart(ctx context.Context, i model.Instance, startErr error) error {
-	recoveryCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Minute)
-	defer cancel()
-	runtimeErr := a.completeRuntimeStart(recoveryCtx, i, false)
-	root, openErr := a.Instances.OpenRoot(i.Root)
-	if openErr != nil {
-		return errors.Join(startErr, runtimeErr, openErr)
-	}
-	transactions, scanErr := contentTransactions(root)
-	root.Close()
-	if scanErr != nil {
-		return errors.Join(startErr, runtimeErr, scanErr)
-	}
-	if len(transactions) > 0 {
-		if err := a.stopMinecraft(recoveryCtx, i); err != nil {
-			return errors.Join(startErr, runtimeErr, err)
-		}
-		return errors.Join(startErr, runtimeErr, a.pendingContent(recoveryCtx, i, true))
-	}
-	return errors.Join(startErr, runtimeErr)
-}
-
-func (a *App) awaitReady(ctx context.Context, id string, timeout time.Duration) (any, error) {
-	i, err := a.Instances.Get(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-	ctx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
-	timer := time.NewTicker(2 * time.Second)
-	defer timer.Stop()
-	for {
-		status, err := a.runtimeStatus(ctx, i)
-		if err == nil && status.Ready {
-			return status, nil
-		}
-		if err == nil && status.State == "crashed" {
-			return status, errors.New("Minecraft exited before readiness; inspect the console and restore point")
-		}
-		select {
-		case <-ctx.Done():
-			return nil, errors.New("Minecraft did not become ready within the health-check window; inspect its logs")
-		case <-timer.C:
-		}
-	}
 }

@@ -265,7 +265,7 @@ func TestMoveTrashRecoverySearchAndZIP(t *testing.T) {
 		t.Fatal(err)
 	}
 	var archive bytes.Buffer
-	if err = ExportZIP(ctx, r, "world", &archive, nil); err != nil {
+	if err = ExportZIP(ctx, r, "world", &archive, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	zr, err := zip.NewReader(bytes.NewReader(archive.Bytes()), int64(archive.Len()))
@@ -286,6 +286,27 @@ func TestMoveTrashRecoverySearchAndZIP(t *testing.T) {
 	http.ServeContent(w, req, "renamed.txt", time.Unix(items[0].ModifiedAt, 0), f)
 	if w.Code != http.StatusPartialContent || w.Body.String() != "ell" {
 		t.Fatalf("range download: %d %q", w.Code, w.Body.String())
+	}
+}
+
+func TestExportZIPSkipsFilteredPaths(t *testing.T) {
+	root := testRoot(t)
+	ctx := context.Background()
+	for name, content := range map[string]string{"public.txt": "safe", "server.properties": "rcon.password=secret"} {
+		if err := WriteText(ctx, root, name, content, 1024); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var archive bytes.Buffer
+	if err := ExportZIP(ctx, root, ".", &archive, nil, func(name string) bool { return name != "server.properties" }); err != nil {
+		t.Fatal(err)
+	}
+	contents, err := zip.NewReader(bytes.NewReader(archive.Bytes()), int64(archive.Len()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(contents.File) != 1 || contents.File[0].Name != "public.txt" {
+		t.Fatalf("filtered export contains %+v", contents.File)
 	}
 }
 

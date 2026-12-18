@@ -84,7 +84,7 @@ func Apply(ctx context.Context, root, stage *os.Root, plan *Plan) (*Transaction,
 	if err := plan.Validate(); err != nil {
 		return nil, err
 	}
-	if err := verifyStage(ctx, stage, plan); err != nil {
+	if err := verifyStage(ctx, root, stage, plan); err != nil {
 		return nil, err
 	}
 	if old, err := readReceipt(root, plan.ID); err == nil {

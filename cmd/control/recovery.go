@@ -230,12 +230,15 @@ func (p *offlinePanel) backupRoot(id string) (*os.Root, error) {
 	return base.OpenRoot(id)
 }
 
-func offlineBackupCommand(c config.Config, args []string, confirm bool) error {
+func offlineBackupCommand(c config.Config, args []string, confirm bool, previewHash string) error {
 	if err := validateBackupArgs(args, confirm); err != nil {
 		return err
 	}
+	if err := validateBackupPreviewHash(args, previewHash); err != nil {
+		return err
+	}
 	return withOfflinePanel(c, func(ctx context.Context, p *offlinePanel) error {
-		result, err := p.backup(ctx, args, confirm)
+		result, err := p.backup(ctx, args, confirm, previewHash)
 		if err != nil {
 			return err
 		}
@@ -243,8 +246,18 @@ func offlineBackupCommand(c config.Config, args []string, confirm bool) error {
 	})
 }
 
-func (p *offlinePanel) backup(ctx context.Context, args []string, confirm bool) (any, error) {
+func (p *offlinePanel) backup(ctx context.Context, args []string, confirm bool, previewHashes ...string) (any, error) {
 	if err := validateBackupArgs(args, confirm); err != nil {
+		return nil, err
+	}
+	if len(previewHashes) > 1 {
+		return nil, errors.New("backup accepts only one restore preview hash")
+	}
+	previewHash := ""
+	if len(previewHashes) == 1 {
+		previewHash = previewHashes[0]
+	}
+	if err := validateBackupPreviewHash(args, previewHash); err != nil {
 		return nil, err
 	}
 	action, id := args[0], args[1]
@@ -274,6 +287,17 @@ func (p *offlinePanel) backup(ctx context.Context, args []string, confirm bool) 
 		}
 		return p.runJob(ctx, id, "backup_offline", map[string]string{"note": "Created through stopped-panel offline CLI"})
 	}
+	if action == "preview" {
+		storage, err := p.backupRoot(id)
+		if err != nil {
+			return nil, err
+		}
+		defer storage.Close()
+		if err := p.audit(ctx, "offline.backup."+action, id, args[2:]); err != nil {
+			return nil, err
+		}
+		return p.app.PreviewBackupRestore(ctx, storage, i, args[2])
+	}
 	storage, err := p.backupRoot(id)
 	if errors.Is(err, os.ErrNotExist) && action == "list" {
 		return []backups.Backup{}, p.audit(ctx, "offline.backup.list", id, nil)
@@ -290,21 +314,17 @@ func (p *offlinePanel) backup(ctx context.Context, args []string, confirm bool) 
 		return backups.List(ctx, storage)
 	case "verify":
 		return p.runJob(ctx, id, "backup_verify", map[string]string{"backup_id": args[2]})
-	case "preview", "restore":
-		m, err := backups.Verify(ctx, storage, args[2], nil)
-		if err != nil {
+	case "restore":
+		if _, err := backups.Verify(ctx, storage, args[2], nil); err != nil {
 			return nil, err
 		}
 		if _, err := p.app.BackupInstance(ctx, storage, args[2], i); err != nil {
 			return nil, err
 		}
-		if action == "preview" {
-			return map[string]any{"files": m.Entries, "file_count": len(m.Entries), "total_bytes": m.Bytes, "warnings": []string{"Restore replaces world progress, runtime, configuration, and content. It creates a verified safety backup and retains the displaced tree. Minecraft remains stopped."}}, nil
-		}
 		if err := p.app.AssertStopped(ctx, i); err != nil {
 			return nil, err
 		}
-		return p.runJob(ctx, id, "restore", map[string]string{"backup_id": args[2]})
+		return p.runJob(ctx, id, "restore", map[string]string{"backup_id": args[2], "preview_hash": previewHash})
 	}
 	return nil, errors.New("unsupported backup subcommand")
 }

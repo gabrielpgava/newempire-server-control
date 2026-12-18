@@ -1,0 +1,59 @@
+{
+  "url": "http://127.0.0.1:18080",
+  "actions": [
+    "goto http://127.0.0.1:18080 at desktop-1440",
+    "filled setup token and owner fields; values redacted",
+    "submitted Create owner account",
+    "confirmed authenticated panel navigation appeared",
+    "emulated iphone-14 and captured authenticated first-instance view"
+  ],
+  "username": "ulw-qa-owner",
+  "credentialValues": "not recorded",
+  "metrics": {
+    "setupDesktop": {
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "devicePixelRatio": 1,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "coarsePointer": false
+    },
+    "dashboardDesktop": {
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "devicePixelRatio": 1,
+      "scrollWidth": 1440,
+      "scrollHeight": 1027,
+      "coarsePointer": false
+    },
+    "dashboardMobile": {
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "devicePixelRatio": 3,
+      "scrollWidth": 390,
+      "scrollHeight": 1390,
+      "coarsePointer": true
+    }
+  },
+  "png": {
+    "setupDesktop": {
+      "bytes": 44655,
+      "width": 1440,
+      "height": 900
+    },
+    "dashboardDesktop": {
+      "bytes": 115786,
+      "width": 1440,
+      "height": 900
+    },
+    "dashboardMobile": {
+      "bytes": 197009,
+      "width": 1170,
+      "height": 2532
+    }
+  },
+  "console": [],
+  "limitations": [
+    "Host has no Java or systemd, so no Minecraft instance was created in this browser run."
+  ]
+}

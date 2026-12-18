@@ -1,0 +1,261 @@
+{
+  "url": "http://127.0.0.1:18080",
+  "viewports": [
+    1440,
+    390
+  ],
+  "reflowWidths": [
+    320,
+    375,
+    768,
+    1024,
+    1440
+  ],
+  "failed": true,
+  "counts": {
+    "error": 1,
+    "warning": 9,
+    "advisory": 1
+  },
+  "findings": [
+    {
+      "ruleId": "viewport-reflow",
+      "name": "Viewport reflow",
+      "category": "quality",
+      "severity": "error",
+      "message": "Document width 5120px exceeds 1440px; furthest element #root > main > section > h1 ends at 5120.17px.",
+      "fixHint": "Constrain the widest content, allow long tokens to wrap, and keep intentional horizontal scrolling inside its own region.",
+      "snippet": "<h1> Welcome back UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontent",
+      "location": {
+        "kind": "page",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    },
+    {
+      "ruleId": "script-error",
+      "name": "Uncaught script error on load",
+      "category": "quality",
+      "severity": "advisory",
+      "message": "Script errors were not captured: this renderer could not install its error probe before the page's scripts",
+      "fixHint": "Fix the failing script or handle its rejected promise, then verify the page loads without uncaught errors.",
+      "snippet": "http://127.0.0.1:18080/",
+      "location": {
+        "kind": "page",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    },
+    {
+      "ruleId": "tiny-text",
+      "name": "Tiny body text",
+      "category": "quality",
+      "severity": "warning",
+      "message": "11.00px body text",
+      "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+      "snippet": "<span> Server Control UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokenconte",
+      "location": {
+        "kind": "element",
+        "selector": "#root > main > div > strong > span",
+        "rect": {
+          "x": 566,
+          "y": 119,
+          "width": 1910.44,
+          "height": 33
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    },
+    {
+      "ruleId": "text-overflow",
+      "name": "Content overflowing its container",
+      "category": "quality",
+      "severity": "warning",
+      "message": "Text extends 4184px past its container.",
+      "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+      "snippet": "<h1> Welcome back UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontent",
+      "location": {
+        "kind": "element",
+        "selector": "#root > main > section > h1",
+        "rect": {
+          "x": 504,
+          "y": 214,
+          "width": 432,
+          "height": 72
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    },
+    {
+      "ruleId": "text-overflow",
+      "name": "Content overflowing its container",
+      "category": "quality",
+      "severity": "warning",
+      "message": "Text extends 1669px past its container.",
+      "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+      "snippet": "<p> Sign in to manage your Minecraft instances. UnbrokencontentstresstokenUnbrokenco",
+      "location": {
+        "kind": "element",
+        "selector": "#root > main > section > p",
+        "rect": {
+          "x": 504,
+          "y": 298,
+          "width": 432,
+          "height": 39
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    },
+    {
+      "ruleId": "text-overflow",
+      "name": "Content overflowing its container",
+      "category": "quality",
+      "severity": "warning",
+      "message": "Text extends 1780px past its container.",
+      "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+      "snippet": "<label> Username UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstre",
+      "location": {
+        "kind": "element",
+        "selector": "#root > main > section > form > div:nth-of-type(1) > label",
+        "rect": {
+          "x": 504,
+          "y": 362,
+          "width": 432,
+          "height": 39
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    },
+    {
+      "ruleId": "text-overflow",
+      "name": "Content overflowing its container",
+      "category": "quality",
+      "severity": "warning",
+      "message": "Text extends 1780px past its container.",
+      "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+      "snippet": "<label> Password UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstre",
+      "location": {
+        "kind": "element",
+        "selector": "#root > main > section > form > div:nth-of-type(2) > label",
+        "rect": {
+          "x": 504,
+          "y": 463,
+          "width": 432,
+          "height": 39
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    },
+    {
+      "ruleId": "text-overflow",
+      "name": "Content overflowing its container",
+      "category": "quality",
+      "severity": "warning",
+      "message": "Text extends 1780px past its container.",
+      "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+      "snippet": "<label> Two-factor code (if enabled) UnbrokencontentstresstokenUnbrokencontentstresstoke",
+      "location": {
+        "kind": "element",
+        "selector": "#root > main > section > form > div:nth-of-type(3) > label",
+        "rect": {
+          "x": 504,
+          "y": 564,
+          "width": 432,
+          "height": 39
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    },
+    {
+      "ruleId": "tiny-text",
+      "name": "Tiny body text",
+      "category": "quality",
+      "severity": "warning",
+      "message": "11.00px body text",
+      "fixHint": "Increase body copy to at least 14px, preferably 16px.",
+      "snippet": "<p> Worlds matter. Changes should be deliberate.",
+      "location": {
+        "kind": "element",
+        "selector": "#root > main > p",
+        "rect": {
+          "x": 494,
+          "y": 584.5,
+          "width": 452,
+          "height": 51.5
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    },
+    {
+      "ruleId": "text-overflow",
+      "name": "Content overflowing its container",
+      "category": "quality",
+      "severity": "warning",
+      "message": "Text extends 926px past its container.",
+      "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+      "snippet": "<button> Sign in UnbrokencontentstresstokenUnbrokencontentstresstokenUnbrokencontentstres",
+      "location": {
+        "kind": "element",
+        "selector": "#root > main > section > form > button",
+        "rect": {
+          "x": 504,
+          "y": 672,
+          "width": 432,
+          "height": 43
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    },
+    {
+      "ruleId": "text-overflow",
+      "name": "Content overflowing its container",
+      "category": "quality",
+      "severity": "warning",
+      "message": "Text extends 1366px past its container.",
+      "fixHint": "Allow wrapping, constrain the content width, or provide a deliberate horizontal scroll region.",
+      "snippet": "<p> Worlds matter. Changes should be deliberate. UnbrokencontentstresstokenUnbrokenc",
+      "location": {
+        "kind": "element",
+        "selector": "#root > main > p",
+        "rect": {
+          "x": 494,
+          "y": 715,
+          "width": 452,
+          "height": 68
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    }
+  ]
+}

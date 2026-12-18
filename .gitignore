@@ -13,3 +13,10 @@ web/playwright-report/
 *.key
 coverage.out
 .DS_Store
+/.quality/
+/.metrics/
+/mutants/
+/scripts/quality/.venv/
+/web/.stryker-tmp/
+/web/coverage/
+/web/reports/

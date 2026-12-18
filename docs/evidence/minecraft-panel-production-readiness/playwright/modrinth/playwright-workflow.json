@@ -1,0 +1,29 @@
+{
+  "workflow": "owner-setup-sign-in-empty-instance",
+  "actions": [
+    "Opened the first-run owner setup form.",
+    "Created an owner using the isolated setup token.",
+    "Confirmed the empty instance page reports the missing Java allowlist and disables creation.",
+    "Signed out and authenticated the owner through the browser.",
+    "Checked the mobile layout for horizontal overflow."
+  ],
+  "screenshots": [
+    "playwright-admin-desktop.png",
+    "playwright-admin-mobile.png"
+  ],
+  "desktopViewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "mobileViewport": {
+    "viewportWidth": 390,
+    "documentWidth": 390
+  },
+  "consoleErrorCount": 3,
+  "pageErrorCount": 0,
+  "apiFailures": [
+    "GET /api/v1/java 503",
+    "GET /api/v1/auth/session 401",
+    "GET /api/v1/java 503"
+  ]
+}

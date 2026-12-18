@@ -1,0 +1,12 @@
+ok  	github.com/gabrielpgava/newempire-server-control/internal/api	107.237s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/backups	1.918s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/files	1.937s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/importer	1.751s
+
+FINAL-SOURCE RUN 2026-11-15T17:19:31Z
+$ GOTOOLCHAIN=go1.27.4 go test -race -count=1 -timeout=5m ./internal/api ./internal/backups ./internal/files ./internal/importer
+ok  	github.com/gabrielpgava/newempire-server-control/internal/api	104.144s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/backups	1.790s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/files	1.813s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/importer	1.577s
+EXIT_CODE=0

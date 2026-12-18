@@ -486,21 +486,5 @@ func readRootFile(root *os.Root, name string, limit int64) ([]byte, error) {
 }
 
 func openRealDir(root *os.Root, name string) (*os.Root, error) {
-	info, err := root.Lstat(name)
-	if err != nil {
-		return nil, err
-	}
-	if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
-		return nil, errors.New("content directory must not be a link")
-	}
-	sub, err := root.OpenRoot(name)
-	if err != nil {
-		return nil, err
-	}
-	opened, err := sub.Stat(".")
-	if err != nil || !os.SameFile(info, opened) {
-		sub.Close()
-		return nil, errors.New("content directory changed while opening")
-	}
-	return sub, nil
+	return modrinth.OpenRealDir(root, name)
 }

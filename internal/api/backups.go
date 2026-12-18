@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -78,10 +79,13 @@ func (a *App) listBackups(w http.ResponseWriter, r *http.Request) {
 }
 
 type backupRequest struct {
-	Note    string `json:"note"`
-	Online  bool   `json:"online"`
-	Format  string `json:"format,omitempty"`
-	Confirm bool   `json:"confirm,omitempty"`
+	Note      string            `json:"note"`
+	Online    bool              `json:"online"`
+	Format    string            `json:"format,omitempty"`
+	Confirm   bool              `json:"confirm,omitempty"`
+	OwnerID   string            `json:"owner_id,omitempty"`
+	ProfileID string            `json:"profile_id,omitempty"`
+	Selection backups.Selection `json:"selection,omitempty"`
 }
 
 func (a *App) createBackup(w http.ResponseWriter, r *http.Request) {
@@ -98,6 +102,31 @@ func (a *App) createBackup(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, errors.New("backup format must be zip or tar.zst"))
 		return
 	}
+	if body.ProfileID != "" {
+		if body.Selection.Selective() {
+			fail(w, 400, errors.New("choose either a saved backup profile or an ad hoc path selection"))
+			return
+		}
+		profiles, err := a.loadBackupProfiles(r.Context(), instance(r).ID)
+		if err != nil {
+			fail(w, http.StatusInternalServerError, errors.New("could not load backup profiles"))
+			return
+		}
+		index := slices.IndexFunc(profiles, func(profile backupProfile) bool { return profile.ID == body.ProfileID })
+		if index < 0 {
+			fail(w, http.StatusBadRequest, errors.New("selected backup profile no longer exists"))
+			return
+		}
+		body.Selection = profiles[index].Selection
+	} else if body.Selection.Selective() {
+		validated, err := a.validateBackupProfile(instance(r), backupProfile{Name: "ad hoc selection", Selection: body.Selection})
+		if err != nil {
+			fail(w, http.StatusBadRequest, err)
+			return
+		}
+		body.Selection = validated.Selection
+	}
+	body.OwnerID = session(r).User.ID
 	a.enqueue(w, r, instance(r).ID, "backup", body)
 }
 func (a *App) downloadBackup(w http.ResponseWriter, r *http.Request) {
@@ -125,20 +154,47 @@ func (a *App) previewBackup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer root.Close()
-	manifest, err := backups.Verify(r.Context(), root, chi.URLParam(r, "backupID"), nil)
+	id := chi.URLParam(r, "backupID")
+	archive, backup, err := backups.Open(root, id)
+	if err != nil {
+		fail(w, 404, errors.New("verified backup record not found"))
+		return
+	}
+	if err := archive.Close(); err != nil {
+		fail(w, http.StatusInternalServerError, errors.New("could not close backup archive"))
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
+	defer cancel()
+	manifest, err := backups.Verify(ctx, root, id, nil)
 	if err != nil {
 		fail(w, 400, err)
 		return
 	}
-	if _, err := a.backupInstance(r.Context(), root, chi.URLParam(r, "backupID"), instance(r)); err != nil {
+	if _, err := a.backupInstance(ctx, root, id, instance(r)); err != nil {
 		fail(w, 400, err)
 		return
 	}
-	respond(w, 200, map[string]any{"files": manifest.Entries, "file_count": len(manifest.Entries), "total_bytes": manifest.Bytes, "warnings": []string{"Restore replaces instance data only after stopping Minecraft and backing up the current state. World progress will be replaced by your explicit request."}})
+	currentRoot, err := a.Instances.OpenRoot(instance(r).Root)
+	if err != nil {
+		fail(w, http.StatusServiceUnavailable, errors.New("could not inspect current instance data for the restore preview"))
+		return
+	}
+	defer currentRoot.Close()
+	current, err := treeManifest(ctx, currentRoot, "")
+	if err != nil {
+		fail(w, http.StatusServiceUnavailable, errors.New("could not inspect current instance data for the restore preview"))
+		return
+	}
+	respond(w, http.StatusOK, restorePreviewResponse(backup, manifest, current))
 }
 
 func (a *App) backupInstance(ctx context.Context, storage *os.Root, id string, current model.Instance) (model.Instance, error) {
 	return a.backupInstanceMetadata(ctx, storage, id, current, false)
+}
+
+func sameBackupInstance(restored, current model.Instance) bool {
+	return restored.ID == current.ID && restored.Root == current.Root && restored.Port == current.Port && restored.RCONPort == current.RCONPort && restored.Adopted == current.Adopted
 }
 
 func (a *App) backupInstanceMetadata(ctx context.Context, storage *os.Root, id string, current model.Instance, allowMissing bool) (model.Instance, error) {
@@ -153,7 +209,7 @@ func (a *App) backupInstanceMetadata(ctx context.Context, storage *os.Root, id s
 	if err := json.Unmarshal([]byte(metadata), &restored); err != nil {
 		return model.Instance{}, fmt.Errorf("invalid portable instance metadata: %w", err)
 	}
-	if restored.ID != current.ID || restored.Root != current.Root || restored.Port != current.Port || restored.RCONPort != current.RCONPort || restored.Adopted != current.Adopted {
+	if !sameBackupInstance(restored, current) {
 		return model.Instance{}, errors.New("snapshot identity, directory, ports, or ownership mode differs from this instance; no restore was applied")
 	}
 	validate := a.Instances.Validate
@@ -167,16 +223,21 @@ func (a *App) backupInstanceMetadata(ctx context.Context, storage *os.Root, id s
 	return restored, nil
 }
 func (a *App) verifyBackup(w http.ResponseWriter, r *http.Request) {
+	a.queueBackupOperation(w, r, "backup_verify")
+}
+
+func (a *App) queueBackupOperation(w http.ResponseWriter, r *http.Request, kind string) {
 	id := chi.URLParam(r, "backupID")
 	if !model.ValidID(id) {
 		fail(w, 400, errors.New("invalid backup identifier"))
 		return
 	}
-	a.enqueue(w, r, instance(r).ID, "backup_verify", map[string]string{"backup_id": id})
+	a.enqueue(w, r, instance(r).ID, kind, map[string]string{"backup_id": id})
 }
 func (a *App) restoreBackup(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Confirm bool `json:"confirm"`
+		Confirm     bool   `json:"confirm"`
+		PreviewHash string `json:"preview_hash"`
 	}
 	if err := decode(r, &body); err != nil {
 		fail(w, 400, err)
@@ -186,21 +247,25 @@ func (a *App) restoreBackup(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, errors.New("restoring world progress requires explicit administrator confirmation"))
 		return
 	}
+	if len(body.PreviewHash) != 64 {
+		fail(w, http.StatusBadRequest, errors.New("restore requires a current preview of the exact affected paths"))
+		return
+	}
 	id := chi.URLParam(r, "backupID")
 	if !model.ValidID(id) {
 		fail(w, 400, errors.New("invalid backup identifier"))
 		return
 	}
-	a.enqueue(w, r, instance(r).ID, "restore", map[string]string{"backup_id": id})
+	a.enqueue(w, r, instance(r).ID, "restore", map[string]string{"backup_id": id, "preview_hash": body.PreviewHash})
 }
 
 func (a *App) safetyBackup(ctx context.Context, t *jobs.Task, i model.Instance, note string) (backups.Backup, error) {
 	if err := a.prepareOffline(ctx, i); err != nil {
 		return backups.Backup{}, err
 	}
-	return a.createLocalBackup(ctx, t, i, note, backups.ZIP)
+	return a.createLocalBackup(ctx, t, i, note, backups.ZIP, backups.Selection{})
 }
-func (a *App) createLocalBackup(ctx context.Context, t *jobs.Task, i model.Instance, note string, format backups.Format) (backups.Backup, error) {
+func (a *App) createLocalBackup(ctx context.Context, t *jobs.Task, i model.Instance, note string, format backups.Format, selection backups.Selection) (backups.Backup, error) {
 	root, err := a.Instances.OpenRoot(i.Root)
 	if err != nil {
 		return backups.Backup{}, err
@@ -211,11 +276,29 @@ func (a *App) createLocalBackup(ctx context.Context, t *jobs.Task, i model.Insta
 		return backups.Backup{}, err
 	}
 	defer storage.Close()
-	manifest, err := treeManifest(ctx, root, "")
+	selection, err = selection.Normalize()
 	if err != nil {
 		return backups.Backup{}, err
 	}
-	if err := ensureSpace(storage, manifest.Bytes+int64(len(manifest.Entries))*1024); err != nil {
+	var plannedBytes int64
+	plannedEntries := 0
+	err = files.Walk(ctx, root, ".", func(name string, info fs.FileInfo) error {
+		if name == "." || !selection.ArchiveEntry(name) {
+			return nil
+		}
+		if plannedEntries >= 99998 || info.Size() < 0 || info.Size() > 32<<30 || (!info.IsDir() && info.Size() > (128<<30)-plannedBytes) {
+			return files.ErrTooLarge
+		}
+		plannedEntries++
+		if !info.IsDir() {
+			plannedBytes += info.Size()
+		}
+		return nil
+	})
+	if err != nil {
+		return backups.Backup{}, err
+	}
+	if err := ensureSpace(storage, plannedBytes+int64(plannedEntries)*1024); err != nil {
 		return backups.Backup{}, err
 	}
 	backupCtx, cancel := context.WithCancel(ctx)
@@ -227,14 +310,14 @@ func (a *App) createLocalBackup(ctx context.Context, t *jobs.Task, i model.Insta
 		}
 		last = time.Now()
 		percent := 10
-		if manifest.Bytes > 0 {
-			percent = 10 + int(min(bytes*65/manifest.Bytes, 65))
+		if plannedBytes > 0 {
+			percent = 10 + int(min(bytes*65/plannedBytes, 65))
 		}
-		if err := t.Progress(backupCtx, percent, fmt.Sprintf("Archived %d of %d bytes; verification follows", bytes, manifest.Bytes)); err != nil {
+		if err := t.Progress(backupCtx, percent, fmt.Sprintf("Archived %d of %d bytes; verification follows", bytes, plannedBytes)); err != nil {
 			cancel()
 		}
 	}
-	b, err := backups.Create(backupCtx, root, storage, format, progress)
+	b, err := backups.CreateSelected(backupCtx, root, storage, format, selection, progress)
 	if err != nil {
 		return b, err
 	}
@@ -292,13 +375,29 @@ func (a *App) registerBackupJobs() {
 			if !status.Ready {
 				return nil, errors.New("online backup requires a ready Minecraft server with authenticated RCON")
 			}
+			recovery := backupSaveRecoveryRecord{BackupJobID: t.Job.ID, OwnerID: body.OwnerID, StartedAt: time.Now().Unix()}
+			if err := a.saveSetting(ctx, backupSaveRecoveryKey(i.ID), recovery); err != nil {
+				return nil, fmt.Errorf("persist Minecraft save recovery state before save-off: %w", err)
+			}
 			defer func() {
 				cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
 				defer cancel()
-				_, saveErr := a.runtimeCommand(cleanup, i, "save-on")
-				if saveErr != nil {
-					err = errors.Join(err, errors.New("could not re-enable Minecraft saving; run save-on through the console immediately"))
+				method, recoveryErr := a.restoreOnlineBackupSaving(cleanup, i)
+				if recoveryErr != nil {
+					err = errors.Join(err, fmt.Errorf("Minecraft save recovery remains pending; retry it from Backups: %w", recoveryErr))
 					a.notify(cleanup, "job_failed", i.ID, t.Job.ID)
+					return
+				}
+				if clearErr := a.clearBackupSaveRecovery(cleanup, i.ID, recovery.BackupJobID); clearErr != nil {
+					err = errors.Join(err, fmt.Errorf("Minecraft saving is safe but its recovery marker remains: %w", clearErr))
+					a.notify(cleanup, "job_failed", i.ID, t.Job.ID)
+					return
+				}
+				if method == "server-stopped-after-save-on-failure" {
+					err = errors.Join(err, errors.New("Minecraft was stopped after saving could not be re-enabled; review status before starting it"))
+				}
+				if err == nil {
+					a.notify(cleanup, "backup_succeeded", i.ID, t.Job.ID)
 				}
 			}()
 			if _, err := a.runtimeCommand(ctx, i, "save-off"); err != nil {
@@ -320,6 +419,8 @@ func (a *App) registerBackupJobs() {
 				}
 				if restartErr != nil {
 					err = errors.Join(err, errors.New("backup finished but Minecraft did not restart cleanly; inspect the console"))
+				} else if err == nil {
+					a.notify(restartCtx, "backup_succeeded", i.ID, t.Job.ID)
 				}
 			}()
 		}
@@ -332,7 +433,7 @@ func (a *App) registerBackupJobs() {
 		if body.Format == "tar.zst" {
 			format = backups.TARZSTD
 		}
-		b, err := a.createLocalBackup(ctx, t, i, body.Note, format)
+		b, err := a.createLocalBackup(ctx, t, i, body.Note, format, body.Selection)
 		if err != nil {
 			a.notify(ctx, "backup_failed", i.ID, t.Job.ID)
 			return nil, err
@@ -343,7 +444,9 @@ func (a *App) registerBackupJobs() {
 			a.notify(ctx, "offsite_failed", i.ID, t.Job.ID)
 			return result, fmt.Errorf("local backup %s is verified; offsite replication failed: %w", b.ID, remoteErr)
 		}
-		a.notify(ctx, "backup_succeeded", i.ID, t.Job.ID)
+		if !body.Online && !wasRunning {
+			a.notify(ctx, "backup_succeeded", i.ID, t.Job.ID)
+		}
 		return result, nil
 	})
 	a.Jobs.Register("backup_verify", 0, func(ctx context.Context, t *jobs.Task, raw json.RawMessage) (any, error) {
@@ -365,10 +468,14 @@ func (a *App) registerBackupJobs() {
 	})
 	a.Jobs.Register("restore", 0, func(ctx context.Context, t *jobs.Task, raw json.RawMessage) (any, error) {
 		var body struct {
-			BackupID string `json:"backup_id"`
+			BackupID    string `json:"backup_id"`
+			PreviewHash string `json:"preview_hash"`
 		}
 		if err := json.Unmarshal(raw, &body); err != nil {
 			return nil, err
+		}
+		if len(body.PreviewHash) != 64 {
+			return nil, errors.New("restore requires a current preview of the exact affected paths")
 		}
 		i, err := a.Instances.Get(ctx, t.Job.InstanceID)
 		if err != nil {
@@ -385,6 +492,13 @@ func (a *App) registerBackupJobs() {
 		if err := t.Progress(ctx, 5, "Verifying the selected snapshot before stopping Minecraft"); err != nil {
 			return nil, err
 		}
+		archive, backup, err := backups.Open(storage, body.BackupID)
+		if err != nil {
+			return nil, err
+		}
+		if err := archive.Close(); err != nil {
+			return nil, err
+		}
 		manifest, err := backups.Verify(ctx, storage, body.BackupID, nil)
 		if err != nil {
 			return nil, err
@@ -398,9 +512,6 @@ func (a *App) registerBackupJobs() {
 			return nil, err
 		}
 		defer parent.Close()
-		if err := ensureSpace(parent, manifest.Bytes*2); err != nil {
-			return nil, err
-		}
 		status, err := a.runtimeStatus(ctx, i)
 		if err != nil {
 			return nil, err
@@ -410,8 +521,41 @@ func (a *App) registerBackupJobs() {
 				return nil, err
 			}
 		}
+		currentRoot, err := a.Instances.OpenRoot(i.Root)
+		if err != nil {
+			return nil, err
+		}
+		defer currentRoot.Close()
+		current, err := treeManifest(ctx, currentRoot, "")
+		if err != nil {
+			return nil, err
+		}
+		if restorePlanHash(backup, manifest, current) != body.PreviewHash {
+			return nil, errors.New("restore preview is stale; inspect the current affected paths and confirm again")
+		}
+		spaceNeeded := manifest.Bytes*2 + int64(len(manifest.Entries))*1024
+		if manifest.Selection.Selective() {
+			spaceNeeded = current.Bytes + manifest.Bytes + int64(len(current.Entries)+len(manifest.Entries))*1024
+		}
+		if err := ensureSpace(parent, spaceNeeded); err != nil {
+			return nil, err
+		}
 		before, err := a.safetyBackup(ctx, t, i, "Before explicitly confirmed restore")
 		if err != nil {
+			return nil, err
+		}
+		current, err = treeManifest(ctx, currentRoot, "")
+		if err != nil {
+			return nil, err
+		}
+		if restorePlanHash(backup, manifest, current) != body.PreviewHash {
+			return nil, errors.New("restore preview became stale before commit; inspect the current affected paths and confirm again")
+		}
+		spaceNeeded = manifest.Bytes*2 + int64(len(manifest.Entries))*1024
+		if manifest.Selection.Selective() {
+			spaceNeeded = current.Bytes + manifest.Bytes + int64(len(current.Entries)+len(manifest.Entries))*1024
+		}
+		if err := ensureSpace(parent, spaceNeeded); err != nil {
 			return nil, err
 		}
 		if err := t.Progress(ctx, 70, "Extracting and validating restore data in same-filesystem staging"); err != nil {
@@ -421,10 +565,23 @@ func (a *App) registerBackupJobs() {
 		if err != nil {
 			return nil, err
 		}
+		if manifest.Selection.Selective() {
+			stage, err = mergeSelectiveRestore(ctx, parent, currentRoot, stage, current)
+			if err != nil {
+				return nil, fmt.Errorf("could not stage the selected restore paths: %w", err)
+			}
+			restoredInstance = i
+		}
+		if manifest.Selection.Covers("server.properties") {
+			stage, err = preserveRestoreRuntimeProperties(ctx, parent, stage, i)
+			if err != nil {
+				return nil, fmt.Errorf("could not preserve the active server and RCON configuration: %w", err)
+			}
+		}
 		if err := a.assertStopped(ctx, i); err != nil {
 			return nil, err
 		}
-		recovery := restoreRecovery{BackupID: body.BackupID, PreRestoreBackupID: before.ID, Previous: i, Restored: restoredInstance, Stage: stage.Name}
+		recovery := restoreRecovery{BackupID: body.BackupID, PreRestoreBackupID: before.ID, Previous: i, Restored: restoredInstance, Stage: stage.Name, ExpectedManifestHash: manifestHash(stage.Manifest)}
 		if err := a.saveSetting(ctx, "restore-pending:"+i.ID, recovery); err != nil {
 			return nil, err
 		}

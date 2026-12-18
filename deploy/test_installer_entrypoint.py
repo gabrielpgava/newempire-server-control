@@ -18,6 +18,13 @@ id() { if [[ "$ROOT_USER" == 1 ]]; then echo 0; else echo 1000; fi; }
 uname() { echo Linux; }
 mktemp() { /usr/bin/mktemp -d "$TMPDIR/work.XXXXXXXX"; }
 timeout() { echo 93.184.216.34; }
+sha256sum() {
+  [[ "$1" == --check && "$2" == --status ]] || return 89
+  local expected destination actual
+  read -r expected destination
+  actual="$(command python3 -I -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$destination")"
+  [[ "$actual" == "$expected" ]]
+}
 curl() {
   local destination
   while [[ $# -gt 0 ]]; do
@@ -48,6 +55,8 @@ sudo() {
     def test_pipe_executes_complete_verified_bootstrap_and_cleans_up(self):
         result, trace, remaining = self.run_installer()
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Checking installer prerequisites", result.stdout)
+        self.assertIn("Bootstrap verified; starting installer", result.stdout)
         self.assertIn("executed:-I ", trace)
         self.assertIn("--version 1.2.3", trace)
         self.assertEqual(remaining, [])
@@ -57,12 +66,16 @@ sudo() {
             with self.subTest(kwargs=kwargs):
                 result, trace, remaining = self.run_installer(**kwargs)
                 self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn("Bootstrap verified; starting installer", result.stdout)
+                if kwargs.get("tamper"):
+                    self.assertIn("Bootstrap SHA-256 verification failed", result.stderr)
                 self.assertNotIn("executed:", trace)
                 self.assertEqual(remaining, [])
 
     def test_nonroot_requests_sudo_with_empty_environment_and_preserves_arguments(self):
         result, trace, remaining = self.run_installer(root=False)
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Checking installer prerequisites", result.stdout)
         self.assertTrue(trace.startswith("sudo\n"), trace)
         self.assertIn("--version 1.2.3", trace)
         self.assertEqual(remaining, [])

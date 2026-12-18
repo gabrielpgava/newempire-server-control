@@ -151,33 +151,41 @@ func prepareInstance(ctx context.Context, p policy, m manifest) (manifest, error
 		return m, err
 	}
 	if m.Instance.Adopted {
-		if dev != m.Device || ino != m.Inode {
-			return m, errors.New("adopted directory identity changed; independent root review is required")
-		}
-		mc := account{uid: m.UID, gid: m.GID, groups: map[uint32]bool{m.GID: true}}
-		if err := checkTree(ctx, m.Instance.Root, panel, mc); err != nil {
-			return m, err
-		}
-	} else {
-		var st unix.Stat_t
-		if err := unix.Fstat(int(f.Fd()), &st); err != nil {
-			return m, err
-		}
-		if st.Uid != panel.uid {
-			return m, errors.New("managed directory must remain owned by the panel account")
-		}
-		// A validation pass avoids ordinary partial permission repairs; every apply lookup is revalidated.
-		if err := prepareManaged(ctx, f, panel.uid, m.UID, m.GID, false); err != nil {
-			return m, err
-		}
-		if _, err := f.Seek(0, 0); err != nil {
-			return m, err
-		}
-		if err := prepareManaged(ctx, f, panel.uid, m.UID, m.GID, true); err != nil {
-			return m, err
-		}
-		m.Device, m.Inode = dev, ino
+		return validateAdoptedInstance(ctx, m, panel, dev, ino)
 	}
+	return prepareManagedInstance(ctx, f, m, panel, dev, ino)
+}
+
+func validateAdoptedInstance(ctx context.Context, m manifest, panel account, device, inode uint64) (manifest, error) {
+	if device != m.Device || inode != m.Inode {
+		return m, errors.New("adopted directory identity changed; independent root review is required")
+	}
+	mc := account{uid: m.UID, gid: m.GID, groups: map[uint32]bool{m.GID: true}}
+	if err := checkTree(ctx, m.Instance.Root, panel, mc); err != nil {
+		return m, err
+	}
+	return m, nil
+}
+
+func prepareManagedInstance(ctx context.Context, root *os.File, m manifest, panel account, device, inode uint64) (manifest, error) {
+	var st unix.Stat_t
+	if err := unix.Fstat(int(root.Fd()), &st); err != nil {
+		return m, err
+	}
+	if st.Uid != panel.uid {
+		return m, errors.New("managed directory must remain owned by the panel account")
+	}
+	// A validation pass avoids ordinary partial permission repairs; every apply lookup is revalidated.
+	if err := prepareManaged(ctx, root, panel.uid, m.UID, m.GID, false); err != nil {
+		return m, err
+	}
+	if _, err := root.Seek(0, 0); err != nil {
+		return m, err
+	}
+	if err := prepareManaged(ctx, root, panel.uid, m.UID, m.GID, true); err != nil {
+		return m, err
+	}
+	m.Device, m.Inode = device, inode
 	return m, nil
 }
 

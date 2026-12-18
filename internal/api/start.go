@@ -56,7 +56,19 @@ func (a *App) Start(parent context.Context) error {
 	}
 	a.UploadHandler = a.Uploads.Handler()
 	a.RegisterJobs()
-	if err := a.Jobs.Start(ctx, 2); err != nil {
+	if err := a.Jobs.ReconcileInterrupted(ctx); err != nil {
+		a.Uploads.Close()
+		root.Close()
+		cancel()
+		return err
+	}
+	if err := a.queuePendingBackupSaveRecoveries(ctx); err != nil {
+		a.Uploads.Close()
+		root.Close()
+		cancel()
+		return err
+	}
+	if err := a.Jobs.StartWorkers(ctx, 2); err != nil {
 		a.Uploads.Close()
 		root.Close()
 		cancel()
@@ -90,11 +102,14 @@ func (a *App) RegisterJobs() {
 		a.Content = modrinth.NewService(nil)
 	}
 	a.registerLifecycleJobs()
+	a.registerBackupSaveRecoveryJob()
 	a.registerFileJobs()
 	a.registerBackupJobs()
 	a.registerOffsiteJobs()
 	a.registerImportJobs()
 	a.registerInstanceJobs()
+	a.registerDuplicateJobs()
+	a.registerArchiveJobs()
 	a.registerSettingsJobs()
 	a.registerGameJobs()
 	a.registerContentJobs()

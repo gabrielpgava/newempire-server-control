@@ -2,6 +2,7 @@ package instances
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -12,6 +13,7 @@ import (
 	"slices"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/gabrielpgava/newempire-server-control/internal/config"
 	"github.com/gabrielpgava/newempire-server-control/internal/database"
@@ -37,7 +39,11 @@ func (s *Service) Save(ctx context.Context, i model.Instance) error {
 	if err != nil {
 		return err
 	}
-	_, err = s.DB.ExecContext(ctx, "INSERT INTO instances(id,name,root,port,rcon_port,data,secret) VALUES(?,?,?,?,?,?,?)", i.ID, i.Name, i.Root, i.Port, i.RCONPort, string(b), secret)
+	var archivedAt any
+	if i.ArchivedAt != nil {
+		archivedAt = i.ArchivedAt.UTC().Unix()
+	}
+	_, err = s.DB.ExecContext(ctx, "INSERT INTO instances(id,name,root,port,rcon_port,data,secret,archived_at) VALUES(?,?,?,?,?,?,?,?)", i.ID, i.Name, i.Root, i.Port, i.RCONPort, string(b), secret, archivedAt)
 	if err != nil {
 		return fmt.Errorf("could not register instance; directory or port may already be registered: %w", err)
 	}
@@ -45,6 +51,18 @@ func (s *Service) Save(ctx context.Context, i model.Instance) error {
 }
 
 func (s *Service) Update(ctx context.Context, i model.Instance) error {
+	return s.update(ctx, s.DB, i)
+}
+
+func (s *Service) UpdateTx(ctx context.Context, tx *sql.Tx, i model.Instance) error {
+	return s.update(ctx, tx, i)
+}
+
+type instanceWriter interface {
+	ExecContext(context.Context, string, ...any) (sql.Result, error)
+}
+
+func (s *Service) update(ctx context.Context, writer instanceWriter, i model.Instance) error {
 	if err := s.Validate(i); err != nil {
 		return err
 	}
@@ -52,8 +70,22 @@ func (s *Service) Update(ctx context.Context, i model.Instance) error {
 	if err != nil {
 		return err
 	}
-	_, err = s.DB.ExecContext(ctx, "UPDATE instances SET name=?,data=? WHERE id=?", i.Name, string(b), i.ID)
-	return err
+	var archivedAt any
+	if i.ArchivedAt != nil {
+		archivedAt = i.ArchivedAt.UTC().Unix()
+	}
+	result, err := writer.ExecContext(ctx, "UPDATE instances SET name=?,data=?,archived_at=? WHERE id=?", i.Name, string(b), archivedAt, i.ID)
+	if err != nil {
+		return err
+	}
+	changed, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if changed != 1 {
+		return sql.ErrNoRows
+	}
+	return nil
 }
 
 func (s *Service) Get(ctx context.Context, id string) (model.Instance, error) {
@@ -63,12 +95,14 @@ func (s *Service) Get(ctx context.Context, id string) (model.Instance, error) {
 	}
 	var data string
 	var encrypted []byte
-	if err := s.DB.QueryRowContext(ctx, "SELECT data,secret FROM instances WHERE id=?", id).Scan(&data, &encrypted); err != nil {
+	var archivedAt sql.NullInt64
+	if err := s.DB.QueryRowContext(ctx, "SELECT data,secret,archived_at FROM instances WHERE id=?", id).Scan(&data, &encrypted, &archivedAt); err != nil {
 		return i, err
 	}
 	if err := json.Unmarshal([]byte(data), &i); err != nil {
 		return i, err
 	}
+	i.ArchivedAt = archiveTime(archivedAt)
 	plain, err := s.Vault.Open(encrypted, "rcon:"+id)
 	if err != nil {
 		return i, errors.New("RCON credential could not be decrypted; restore the master key")
@@ -77,8 +111,33 @@ func (s *Service) Get(ctx context.Context, id string) (model.Instance, error) {
 	return i, nil
 }
 
+func (s *Service) IsActive(ctx context.Context, id string) (bool, error) {
+	if !model.ValidID(id) {
+		return false, errors.New("invalid instance identifier")
+	}
+	var archivedAt sql.NullInt64
+	if err := s.DB.QueryRowContext(ctx, "SELECT archived_at FROM instances WHERE id=?", id).Scan(&archivedAt); errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	} else if err != nil {
+		return false, fmt.Errorf("read instance archive state: %w", err)
+	}
+	return !archivedAt.Valid, nil
+}
+
 func (s *Service) List(ctx context.Context) ([]model.Instance, error) {
-	rows, err := s.DB.QueryContext(ctx, "SELECT data FROM instances ORDER BY name")
+	return s.list(ctx, "")
+}
+
+func (s *Service) ListActive(ctx context.Context) ([]model.Instance, error) {
+	return s.list(ctx, " WHERE archived_at IS NULL")
+}
+
+func (s *Service) ListArchived(ctx context.Context) ([]model.Instance, error) {
+	return s.list(ctx, " WHERE archived_at IS NOT NULL")
+}
+
+func (s *Service) list(ctx context.Context, filter string) ([]model.Instance, error) {
+	rows, err := s.DB.QueryContext(ctx, "SELECT data,archived_at FROM instances"+filter+" ORDER BY name")
 	if err != nil {
 		return nil, err
 	}
@@ -86,16 +145,26 @@ func (s *Service) List(ctx context.Context) ([]model.Instance, error) {
 	all := []model.Instance{}
 	for rows.Next() {
 		var b string
+		var archivedAt sql.NullInt64
 		var i model.Instance
-		if err := rows.Scan(&b); err != nil {
+		if err := rows.Scan(&b, &archivedAt); err != nil {
 			return nil, err
 		}
 		if err := json.Unmarshal([]byte(b), &i); err != nil {
 			return nil, err
 		}
+		i.ArchivedAt = archiveTime(archivedAt)
 		all = append(all, i)
 	}
 	return all, rows.Err()
+}
+
+func archiveTime(value sql.NullInt64) *time.Time {
+	if !value.Valid {
+		return nil
+	}
+	archivedAt := time.Unix(value.Int64, 0).UTC()
+	return &archivedAt
 }
 
 func (s *Service) Validate(i model.Instance) error {

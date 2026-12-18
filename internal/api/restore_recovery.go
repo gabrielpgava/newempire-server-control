@@ -11,12 +11,13 @@ import (
 )
 
 type restoreRecovery struct {
-	BackupID           string                `json:"backup_id"`
-	PreRestoreBackupID string                `json:"pre_restore_backup_id"`
-	Previous           model.Instance        `json:"previous"`
-	Restored           model.Instance        `json:"restored"`
-	Stage              string                `json:"stage"`
-	Restore            backups.RestoreResult `json:"restore"`
+	BackupID             string                `json:"backup_id"`
+	PreRestoreBackupID   string                `json:"pre_restore_backup_id"`
+	Previous             model.Instance        `json:"previous"`
+	Restored             model.Instance        `json:"restored"`
+	Stage                string                `json:"stage"`
+	ExpectedManifestHash string                `json:"expected_manifest_hash,omitempty"`
+	Restore              backups.RestoreResult `json:"restore"`
 }
 
 func (a *App) checkRestorePending(ctx context.Context, id string) error {
@@ -26,6 +27,13 @@ func (a *App) checkRestorePending(ctx context.Context, id string) error {
 	}
 	if pending {
 		return errors.New("an interrupted restore requires explicit offline reconciliation before starting Minecraft or changing files; inspect its retained recovery report")
+	}
+	_, pending, err := a.backupSaveRecoveryState(ctx, id)
+	if err != nil {
+		return err
+	}
+	if pending {
+		return errors.New("Minecraft save recovery is pending; re-enable saving or confirm the server stopped before changing files")
 	}
 	return nil
 }
@@ -44,6 +52,22 @@ func (a *App) finishBackupRestore(ctx context.Context, current, restored model.I
 	}
 	if review == backupID {
 		if _, err := a.DB.ExecContext(ctx, "DELETE FROM settings WHERE key=?", "runtime-world-review:"+current.ID); err != nil {
+			return err
+		}
+	}
+	var runtime runtimeRecovery
+	if err := a.setting(ctx, "runtime-pending:"+current.ID, &runtime); err != nil {
+		return err
+	}
+	if runtime.JobID != "" {
+		if err := a.Jobs.ResolveAwaitingVerification(ctx, runtime.JobID, jobs.VerificationResolution{
+			Step: "Runtime update superseded by verified backup restore",
+			Result: map[string]any{
+				"health":            "superseded by verified restore",
+				"restore_backup_id": backupID,
+			},
+			Failure: errors.New("runtime update was superseded by an explicit verified backup restore"),
+		}); err != nil {
 			return err
 		}
 	}
@@ -97,6 +121,9 @@ func (a *App) reconcileRestoreJob(ctx context.Context, t *jobs.Task, raw json.Ra
 	if err != nil {
 		return nil, err
 	}
+	if !body.UsePrevious && expected.Selection.Selective() {
+		restored = pending.Restored
+	}
 	root, err := a.Instances.OpenRoot(i.Root)
 	if err != nil {
 		return nil, err
@@ -106,7 +133,11 @@ func (a *App) reconcileRestoreJob(ctx context.Context, t *jobs.Task, raw json.Ra
 	if err != nil {
 		return nil, err
 	}
-	if manifestHash(actual) != manifestHash(expected) {
+	expectedHash := manifestHash(expected)
+	if !body.UsePrevious && pending.ExpectedManifestHash != "" {
+		expectedHash = pending.ExpectedManifestHash
+	}
+	if manifestHash(actual) != expectedHash {
 		return nil, errors.New("instance data does not exactly match the selected verified recovery snapshot; no runtime metadata was changed")
 	}
 	if err := t.CommitBarrier(ctx); err != nil {

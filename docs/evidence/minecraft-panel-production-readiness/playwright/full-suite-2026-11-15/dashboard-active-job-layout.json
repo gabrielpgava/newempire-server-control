@@ -1,0 +1,564 @@
+{
+  "desktopLayout": {
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "deviceScaleFactor": 1
+    },
+    "documentWidth": 1440,
+    "verticalScrollOwners": [
+      "document"
+    ],
+    "horizontalRegions": [],
+    "touchTargets": [
+      {
+        "label": "Skip to content",
+        "width": 126,
+        "height": 49
+      },
+      {
+        "label": "New EmpireServer Control",
+        "width": 202,
+        "height": 73
+      },
+      {
+        "label": "Dashboard",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Console",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Files",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Worlds",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Mods",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Backups",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Players",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Automation",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Overview",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Archived instances",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Jobs",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Settings",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Application updates",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Select an instanceSource survival",
+        "width": 300,
+        "height": 40
+      },
+      {
+        "label": "Add an instance",
+        "width": 133,
+        "height": 38
+      },
+      {
+        "label": "Sign out",
+        "width": 44,
+        "height": 38
+      },
+      {
+        "label": "Duplicate instance",
+        "width": 166,
+        "height": 38
+      },
+      {
+        "label": "Archive instance",
+        "width": 154,
+        "height": 38
+      },
+      {
+        "label": "Open console",
+        "width": 135,
+        "height": 38
+      },
+      {
+        "label": "Review jobs",
+        "width": 88,
+        "height": 20
+      },
+      {
+        "label": "Start",
+        "width": 81,
+        "height": 38
+      },
+      {
+        "label": "Stop",
+        "width": 78,
+        "height": 38
+      },
+      {
+        "label": "Restart",
+        "width": 95,
+        "height": 38
+      },
+      {
+        "label": "Manage backups",
+        "width": 110,
+        "height": 35
+      },
+      {
+        "label": "Create a backup",
+        "width": 152,
+        "height": 38
+      },
+      {
+        "label": "All jobs",
+        "width": 47,
+        "height": 35
+      },
+      {
+        "label": "start",
+        "width": 30,
+        "height": 16
+      },
+      {
+        "label": "dddddddd",
+        "width": 58,
+        "height": 14
+      }
+    ],
+    "spacing": {
+      "sectionPaddingTop": 24,
+      "headingMarginBottom": 12,
+      "groupGap": 24,
+      "headingRatio": 2,
+      "fieldMarginBottom": 12,
+      "groupRatio": 2
+    }
+  },
+  "wideLayout": {
+    "viewport": {
+      "width": 1920,
+      "height": 1080,
+      "deviceScaleFactor": 1
+    },
+    "documentWidth": 1920,
+    "verticalScrollOwners": [
+      "document"
+    ],
+    "horizontalRegions": [],
+    "touchTargets": [
+      {
+        "label": "Skip to content",
+        "width": 126,
+        "height": 49
+      },
+      {
+        "label": "New EmpireServer Control",
+        "width": 202,
+        "height": 73
+      },
+      {
+        "label": "Dashboard",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Console",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Files",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Worlds",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Mods",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Backups",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Players",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Automation",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Overview",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Archived instances",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Jobs",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Settings",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Application updates",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Select an instanceSource survival",
+        "width": 300,
+        "height": 40
+      },
+      {
+        "label": "Add an instance",
+        "width": 133,
+        "height": 38
+      },
+      {
+        "label": "Sign out",
+        "width": 44,
+        "height": 38
+      },
+      {
+        "label": "Duplicate instance",
+        "width": 166,
+        "height": 38
+      },
+      {
+        "label": "Archive instance",
+        "width": 154,
+        "height": 38
+      },
+      {
+        "label": "Open console",
+        "width": 135,
+        "height": 38
+      },
+      {
+        "label": "Review jobs",
+        "width": 88,
+        "height": 20
+      },
+      {
+        "label": "Start",
+        "width": 81,
+        "height": 38
+      },
+      {
+        "label": "Stop",
+        "width": 78,
+        "height": 38
+      },
+      {
+        "label": "Restart",
+        "width": 95,
+        "height": 38
+      },
+      {
+        "label": "Manage backups",
+        "width": 110,
+        "height": 35
+      },
+      {
+        "label": "Create a backup",
+        "width": 152,
+        "height": 38
+      },
+      {
+        "label": "All jobs",
+        "width": 47,
+        "height": 35
+      },
+      {
+        "label": "start",
+        "width": 30,
+        "height": 16
+      },
+      {
+        "label": "dddddddd",
+        "width": 58,
+        "height": 14
+      }
+    ],
+    "spacing": {
+      "sectionPaddingTop": 24,
+      "headingMarginBottom": 12,
+      "groupGap": 24,
+      "headingRatio": 2,
+      "fieldMarginBottom": 12,
+      "groupRatio": 2
+    }
+  },
+  "mobileLayout": {
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 1
+    },
+    "documentWidth": 390,
+    "verticalScrollOwners": [
+      "document"
+    ],
+    "horizontalRegions": [
+      "Recent jobs"
+    ],
+    "touchTargets": [
+      {
+        "label": "Skip to content",
+        "width": 126,
+        "height": 49
+      },
+      {
+        "label": "Open navigation",
+        "width": 48,
+        "height": 44
+      },
+      {
+        "label": "Select an instanceSource survival",
+        "width": 206,
+        "height": 44
+      },
+      {
+        "label": "Add an instance",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Sign out",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Duplicate instance",
+        "width": 166,
+        "height": 44
+      },
+      {
+        "label": "Archive instance",
+        "width": 154,
+        "height": 44
+      },
+      {
+        "label": "Open console",
+        "width": 135,
+        "height": 44
+      },
+      {
+        "label": "Review jobs",
+        "width": 88,
+        "height": 44
+      },
+      {
+        "label": "Start",
+        "width": 81,
+        "height": 44
+      },
+      {
+        "label": "Stop",
+        "width": 78,
+        "height": 44
+      },
+      {
+        "label": "Restart",
+        "width": 95,
+        "height": 44
+      },
+      {
+        "label": "Manage backups",
+        "width": 124,
+        "height": 44
+      },
+      {
+        "label": "Create a backup",
+        "width": 152,
+        "height": 44
+      },
+      {
+        "label": "All jobs",
+        "width": 61,
+        "height": 44
+      },
+      {
+        "label": "start",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "dddddddd",
+        "width": 58,
+        "height": 44
+      }
+    ],
+    "spacing": {
+      "sectionPaddingTop": 24,
+      "headingMarginBottom": 12,
+      "groupGap": 24,
+      "headingRatio": 2,
+      "fieldMarginBottom": 12,
+      "groupRatio": 2
+    }
+  },
+  "mobileEndLayout": {
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 1
+    },
+    "documentWidth": 390,
+    "verticalScrollOwners": [
+      "document"
+    ],
+    "horizontalRegions": [
+      "Recent jobs"
+    ],
+    "touchTargets": [
+      {
+        "label": "Skip to content",
+        "width": 126,
+        "height": 49
+      },
+      {
+        "label": "Open navigation",
+        "width": 48,
+        "height": 44
+      },
+      {
+        "label": "Select an instanceSource survival",
+        "width": 206,
+        "height": 44
+      },
+      {
+        "label": "Add an instance",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Sign out",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Duplicate instance",
+        "width": 166,
+        "height": 44
+      },
+      {
+        "label": "Archive instance",
+        "width": 154,
+        "height": 44
+      },
+      {
+        "label": "Open console",
+        "width": 135,
+        "height": 44
+      },
+      {
+        "label": "Review jobs",
+        "width": 88,
+        "height": 44
+      },
+      {
+        "label": "Start",
+        "width": 81,
+        "height": 44
+      },
+      {
+        "label": "Stop",
+        "width": 78,
+        "height": 44
+      },
+      {
+        "label": "Restart",
+        "width": 95,
+        "height": 44
+      },
+      {
+        "label": "Manage backups",
+        "width": 124,
+        "height": 44
+      },
+      {
+        "label": "Create a backup",
+        "width": 152,
+        "height": 44
+      },
+      {
+        "label": "All jobs",
+        "width": 61,
+        "height": 44
+      },
+      {
+        "label": "start",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "dddddddd",
+        "width": 58,
+        "height": 44
+      }
+    ],
+    "spacing": {
+      "sectionPaddingTop": 24,
+      "headingMarginBottom": 12,
+      "groupGap": 24,
+      "headingRatio": 2,
+      "fieldMarginBottom": 12,
+      "groupRatio": 2
+    }
+  }
+}

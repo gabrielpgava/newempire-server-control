@@ -42,7 +42,7 @@ export function DataTable<T>({ label, columns, rows, rowKey }: { label: string; 
 }
 export function Status({ value, label }: { value: string; label?: string }) {
   const normalized = value.toLowerCase()
-  const tone = ['running', 'ready', 'succeeded', 'completed', 'verified', 'online', 'active', 'enabled'].includes(normalized) ? 'good' : ['failed', 'error', 'banned'].includes(normalized) ? 'bad' : ['pending', 'queued', 'starting', 'stopping', 'cancelling', 'degraded', 'staged'].includes(normalized) ? 'warn' : 'neutral'
+  const tone = ['running', 'ready', 'succeeded', 'completed', 'verified', 'online', 'active', 'enabled'].includes(normalized) ? 'good' : ['failed', 'error', 'banned'].includes(normalized) ? 'bad' : ['pending', 'queued', 'recovering', 'starting', 'stopping', 'cancelling', 'degraded', 'staged'].includes(normalized) ? 'warn' : 'neutral'
   return <span className={`status status-${tone}`}><span aria-hidden="true" />{label ?? value.replaceAll('_', ' ')}</span>
 }
 export function JobResult({ job }: { job?: Job }) {

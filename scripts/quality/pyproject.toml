@@ -1,0 +1,23 @@
+[project]
+name = "newempire-quality-tools"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "coverage>=7.3",
+  "dryer @ git+https://github.com/unclebob/dryer@66ff6d21a42c04afcad89c78a80066176d1294b0",
+  "mutmut==3.8.0",
+  "pytest>=6.2.5,<9.2",
+]
+
+[tool.uv]
+package = false
+
+[tool.coverage.run]
+branch = true
+source = ["deploy", "scripts"]
+omit = ["*/test_*.py", "*/tests/*", "scripts/quality/*"]
+
+[tool.coverage.report]
+omit = ["*/test_*.py", "*/tests/*", "scripts/quality/*"]
+skip_empty = true
+show_missing = true

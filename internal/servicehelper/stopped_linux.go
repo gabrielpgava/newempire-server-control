@@ -58,28 +58,37 @@ func prepareRegistered(ctx context.Context, p policy, m manifest, guard bool) (m
 	if err != nil {
 		return m, err
 	}
-	if err := proveStopped(ctx, processRunner{}, m.Instance.ID, m.UID, guard); err != nil {
+	return prepareLoadedRegistration(ctx, processRunner{}, p, m, guard)
+}
+
+func prepareLoadedRegistration(ctx context.Context, r runner, p policy, m manifest, guard bool) (manifest, error) {
+	if err := proveStopped(ctx, r, m.Instance.ID, m.UID, guard); err != nil {
 		return m, err
 	}
-	m, err = prepareInstance(ctx, p, m)
+	prepared, err := prepareInstance(ctx, p, m)
 	if err != nil {
-		return m, err
+		return prepared, err
 	}
+	m = prepared
 	if !m.Instance.Adopted {
 		if err := savePreparedIdentity(m); err != nil {
 			return m, err
 		}
 	}
 	if guard {
-		if err := verifyLoadedCommand(ctx, processRunner{}, m); err != nil {
-			return m, err
-		}
-		if err := verifyData(m); err != nil {
-			return m, err
-		}
-		if err := verifyProperties(m); err != nil {
+		if err := verifyPreparedRegistration(ctx, r, m); err != nil {
 			return m, err
 		}
 	}
 	return m, nil
+}
+
+func verifyPreparedRegistration(ctx context.Context, r runner, m manifest) error {
+	if err := verifyLoadedCommand(ctx, r, m); err != nil {
+		return err
+	}
+	if err := verifyData(m); err != nil {
+		return err
+	}
+	return verifyProperties(m)
 }

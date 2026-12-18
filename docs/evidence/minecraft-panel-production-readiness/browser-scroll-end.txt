@@ -1,0 +1,9 @@
+Actions: goto local app; wait for username input -> logged in; current route renders Add an instance without hash navigation -> emulated iphone-14; verified 390 CSS px, coarse pointer, no horizontal overflow; scrolled to end
+Desktop top: {"innerWidth":1440,"innerHeight":900,"devicePixelRatio":1,"scrollWidth":1440,"scrollHeight":1027,"scrollY":0,"coarsePointer":false}
+Desktop end: {"innerWidth":1440,"innerHeight":900,"devicePixelRatio":1,"scrollWidth":1440,"scrollHeight":1027,"scrollY":127,"coarsePointer":false} PNG: {"bytes":111684,"width":1440,"height":900}
+Mobile top: {"innerWidth":390,"innerHeight":844,"devicePixelRatio":3,"scrollWidth":390,"scrollHeight":1390,"scrollY":107,"coarsePointer":true}
+Mobile end: {"innerWidth":390,"innerHeight":844,"devicePixelRatio":3,"scrollWidth":390,"scrollHeight":1390,"scrollY":546,"coarsePointer":true} PNG: {"bytes":174516,"width":1170,"height":2532}
+Visible diagnostic: no Java executable allowlist is configured in the disposable app environment; Create Fabric server remains disabled. The UI surfaced the actionable error; no Minecraft instance was created.
+Credentials: disposable owner only; password and setup token omitted.
+Console entries: []
+Screenshots: /Users/gabrielpgava/GitHub/newempire-server-control/docs/evidence/minecraft-panel-production-readiness/first-instance-desktop-end.png; /Users/gabrielpgava/GitHub/newempire-server-control/docs/evidence/minecraft-panel-production-readiness/first-instance-mobile-end.png

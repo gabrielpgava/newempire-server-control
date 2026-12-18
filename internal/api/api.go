@@ -29,7 +29,6 @@ import (
 	"github.com/gabrielpgava/newempire-server-control/internal/secrets"
 	"github.com/gabrielpgava/newempire-server-control/internal/uploads"
 	"github.com/go-chi/chi/v5"
-	"github.com/go-chi/chi/v5/middleware"
 )
 
 type Runtime interface {
@@ -70,112 +69,12 @@ const instanceKey contextKey = "instance"
 func New(c config.Config, db *database.Store, vault *secrets.Vault, rt Runtime, version string, ui http.Handler) *App {
 	e := jobs.New(db)
 	a := &App{Config: c, DB: db, Vault: vault, Auth: auth.New(db, vault), Jobs: e, Instances: &instances.Service{DB: db, Vault: vault, Config: c}, Runtime: rt, Version: version, UI: ui}
-	a.Schedules = &scheduler.Service{DB: db, Jobs: e}
+	a.Schedules = &scheduler.Service{
+		DB:             db,
+		Jobs:           e,
+		InstanceActive: a.instanceCanRunJobs,
+	}
 	return a
-}
-
-func (a *App) Router() http.Handler {
-	r := chi.NewRouter()
-	r.Use(middleware.RequestID)
-	r.Use(middleware.Recoverer)
-	r.Use(a.headers)
-	r.Get("/healthz", func(w http.ResponseWriter, r *http.Request) { respond(w, 200, map[string]string{"status": "ok"}) })
-	r.Get("/internal/health", a.localHealth)
-	r.Route("/api/v1", func(r chi.Router) {
-		r.Get("/setup", a.setupStatus)
-		r.Post("/setup", a.setup)
-		r.Post("/auth/login", a.login)
-		r.Group(func(r chi.Router) {
-			r.Use(a.authenticate)
-			r.Get("/auth/session", func(w http.ResponseWriter, r *http.Request) { respond(w, 200, session(r)) })
-			r.Post("/auth/logout", a.logout)
-			r.Get("/health", a.health)
-			r.Get("/events", a.events)
-			r.Get("/instances", a.listInstances)
-			r.With(a.require("admin")).Post("/instances", a.createInstance)
-			r.With(a.require("admin")).Get("/adoptions", func(w http.ResponseWriter, r *http.Request) {
-				respond(w, 200, map[string]any{"roots": a.Config.AdoptRoots})
-			})
-			r.With(a.require("admin")).Post("/adoptions/preview", a.previewAdoption)
-			r.With(a.require("admin")).Post("/imports/preview", a.previewUpload)
-			r.With(a.require("admin")).Get("/java", a.javaInstallations)
-			r.With(a.require("admin")).Get("/fabric/versions", a.fabricVersions)
-			r.Get("/jobs", a.listJobs)
-			r.Get("/jobs/{jobID}", a.getJob)
-			r.Post("/jobs/{jobID}/cancel", a.cancelJob)
-			r.Get("/schedules", a.listSchedules)
-			r.With(a.require("admin")).Post("/schedules", a.saveSchedule)
-			r.With(a.require("admin")).Delete("/schedules/{scheduleID}", a.deleteSchedule)
-			r.With(a.require("admin")).Get("/audit", a.auditList)
-			r.With(a.require("owner")).Get("/users", a.users)
-			r.With(a.require("owner")).Post("/users", a.createUser)
-			r.With(a.require("owner")).Delete("/users/{userID}", a.revokeUser)
-			r.Post("/auth/totp", a.enableTOTP)
-			r.Delete("/auth/totp", a.disableTOTP)
-			r.Post("/auth/password", a.changePassword)
-			r.Get("/settings", a.settings)
-			r.With(a.require("admin")).Put("/settings", a.saveSettings)
-			r.With(a.require("admin")).Get("/mods/search", a.searchMods)
-			r.With(a.require("admin")).Get("/updates", a.updatesStatus)
-			r.With(a.require("owner")).Put("/updates/policy", a.updatePolicy)
-			r.With(a.require("owner")).Post("/updates/{action}", a.updateAction)
-			if a.UploadHandler != nil {
-				r.With(a.require("admin")).Mount("/uploads", a.UploadHandler)
-			}
-			r.Route("/instances/{instanceID}", func(r chi.Router) {
-				r.Use(a.loadInstance)
-				r.Get("/", a.getInstance)
-				r.Get("/status", a.status)
-				r.Get("/logs", a.logs)
-				r.Get("/metrics", a.metrics)
-				r.With(a.require("operator")).Post("/actions/{action}", a.lifecycle)
-				r.With(a.require("operator")).Post("/console", a.console)
-				r.With(a.require("admin")).Get("/files", a.listFiles)
-				r.With(a.require("admin")).Get("/file", a.downloadFile)
-				r.With(a.require("admin")).Post("/files", a.mutateFiles)
-				r.With(a.require("admin")).Get("/export", a.exportFiles)
-				r.With(a.require("admin")).Post("/imports/preview", a.previewInstanceImport)
-				r.With(a.require("admin")).Post("/imports/apply", a.applyInstanceImport)
-				r.Get("/backups", a.listBackups)
-				r.With(a.require("admin")).Get("/recovery", a.listRecovery)
-				r.With(a.require("operator")).Post("/backups", a.createBackup)
-				r.With(a.require("admin")).Get("/backups/{backupID}/download", a.downloadBackup)
-				r.With(a.require("admin")).Get("/backups/{backupID}/preview", a.previewBackup)
-				r.With(a.require("operator")).Post("/backups/{backupID}/verify", a.verifyBackup)
-				r.With(a.require("admin")).Post("/backups/{backupID}/fetch-offsite", a.fetchOffsite)
-				r.With(a.require("admin")).Post("/backups/{backupID}/restore", a.restoreBackup)
-				r.Get("/properties", a.properties)
-				r.With(a.require("admin")).Put("/properties", a.saveProperties)
-				r.Get("/worlds", a.worlds)
-				r.With(a.require("admin")).Post("/worlds", a.mutateWorlds)
-				r.Get("/players", a.players)
-				r.With(a.require("operator")).Post("/players", a.playerAction)
-				r.Get("/mods", a.mods)
-				r.With(a.require("admin")).Post("/mods/plan", a.planMods)
-				r.With(a.require("admin")).Post("/mods/apply", a.applyMods)
-				r.With(a.require("admin")).Post("/mods/manage", a.manageMods)
-				r.With(a.require("admin")).Post("/modpacks/preview", a.previewModpack)
-				r.With(a.require("admin")).Post("/modpacks/apply", a.applyModpack)
-				r.With(a.require("admin")).Get("/modpacks/export", a.exportModpack)
-				r.Get("/mods/policy", a.modPolicy)
-				r.With(a.require("admin")).Put("/mods/policy", a.saveModPolicy)
-				r.With(a.require("admin")).Post("/runtime/plan", a.planRuntime)
-				r.With(a.require("admin")).Post("/runtime/apply", a.applyRuntime)
-			})
-		})
-	})
-	r.NotFound(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.Path, "/api/") {
-			fail(w, 404, errors.New("API endpoint not found"))
-			return
-		}
-		if a.UI == nil {
-			fail(w, 503, errors.New("frontend is not built"))
-			return
-		}
-		a.UI.ServeHTTP(w, r)
-	})
-	return r
 }
 
 func (a *App) headers(next http.Handler) http.Handler {
@@ -219,8 +118,7 @@ func (a *App) authenticate(next http.Handler) http.Handler {
 	})
 }
 func session(r *http.Request) auth.Session {
-	s, _ := r.Context().Value(sessionKey).(auth.Session)
-	return s
+	return requestContextValue[auth.Session](r, sessionKey)
 }
 func (a *App) require(role string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
@@ -253,12 +151,31 @@ func (a *App) loadInstance(next http.Handler) http.Handler {
 			fail(w, 404, errors.New("instance not found or its credentials cannot be recovered"))
 			return
 		}
+		if i.ArchivedAt != nil {
+			fail(w, 404, errors.New("instance is archived"))
+			return
+		}
+		if r.Method != http.MethodGet && r.Method != http.MethodHead && r.Method != http.MethodOptions &&
+			!strings.HasSuffix(r.URL.Path, "/backups/recover-save") {
+			_, pending, err := a.backupSaveRecoveryState(r.Context(), id)
+			if err != nil {
+				fail(w, 503, errors.New("could not read Minecraft save recovery state"))
+				return
+			}
+			if pending {
+				fail(w, 409, errors.New("Minecraft save recovery is pending; restore saving before changing this instance"))
+				return
+			}
+		}
 		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), instanceKey, i)))
 	})
 }
 func instance(r *http.Request) model.Instance {
-	i, _ := r.Context().Value(instanceKey).(model.Instance)
-	return i
+	return requestContextValue[model.Instance](r, instanceKey)
+}
+func requestContextValue[T any](r *http.Request, key contextKey) T {
+	value, _ := r.Context().Value(key).(T)
+	return value
 }
 func decode(r *http.Request, v any) error {
 	if ct := r.Header.Get("Content-Type"); !strings.HasPrefix(ct, "application/json") {
@@ -295,6 +212,17 @@ func (a *App) audit(ctx context.Context, user, action, id, detail string) error 
 	return err
 }
 func (a *App) enqueue(w http.ResponseWriter, r *http.Request, id, kind string, payload any) {
+	if id != "" && kind != backupSaveRecoveryKind {
+		_, pending, err := a.backupSaveRecoveryState(r.Context(), id)
+		if err != nil {
+			fail(w, 503, errors.New("could not read Minecraft save recovery state"))
+			return
+		}
+		if pending {
+			fail(w, 409, errors.New("Minecraft save recovery is pending; restore saving before requesting more work"))
+			return
+		}
+	}
 	if err := a.audit(r.Context(), session(r).User.ID, "job."+kind, id, "Requested through the authenticated API"); err != nil {
 		fail(w, 500, errors.New("could not write audit record; operation was not queued"))
 		return
@@ -308,7 +236,7 @@ func (a *App) enqueue(w http.ResponseWriter, r *http.Request, id, kind string, p
 		fail(w, 400, err)
 		return
 	}
-	respond(w, http.StatusAccepted, j)
+	respond(w, http.StatusAccepted, jobForClient(j))
 }
 
 func (a *App) setupStatus(w http.ResponseWriter, r *http.Request) {
@@ -440,20 +368,34 @@ func (a *App) events(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) listInstances(w http.ResponseWriter, r *http.Request) {
-	all, err := a.Instances.List(r.Context())
+	all, err := a.Instances.ListActive(r.Context())
 	if err != nil {
 		fail(w, 500, errors.New("could not list instances"))
 		return
 	}
-	visible := []model.Instance{}
-	for _, i := range all {
-		if a.canInstance(r.Context(), session(r).User, i.ID) {
-			visible = append(visible, i)
-		}
-	}
+	visible := filterInstanceAccessible(r.Context(), a, session(r).User, all, func(i model.Instance) string { return i.ID })
 	respond(w, 200, visible)
 }
+
+func filterInstanceAccessible[T any](ctx context.Context, a *App, user auth.User, items []T, instanceID func(T) string) []T {
+	visible := make([]T, 0, len(items))
+	for _, item := range items {
+		if a.canInstance(ctx, user, instanceID(item)) {
+			visible = append(visible, item)
+		}
+	}
+	return visible
+}
+
 func (a *App) getInstance(w http.ResponseWriter, r *http.Request) { respond(w, 200, instance(r)) }
+func (a *App) listArchivedInstances(w http.ResponseWriter, r *http.Request) {
+	all, err := a.Instances.ListArchived(r.Context())
+	if err != nil {
+		fail(w, 500, errors.New("could not list archived instances"))
+		return
+	}
+	respond(w, 200, all)
+}
 func (a *App) status(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
 	defer cancel()
@@ -462,6 +404,21 @@ func (a *App) status(w http.ResponseWriter, r *http.Request) {
 		status.State = "unknown"
 		status.Ready = false
 		status.Detail = err.Error()
+	}
+	_, pending, recoveryErr := a.backupSaveRecoveryState(ctx, instance(r).ID)
+	if recoveryErr != nil {
+		fail(w, 503, errors.New("could not read Minecraft save recovery state"))
+		return
+	}
+	status.RecoveryPending = pending
+	if pending {
+		status.Ready = false
+		status.State = "recovering"
+		if status.Detail == "" {
+			status.Detail = "An interrupted online backup may have left Minecraft saving disabled. Restore saving before continuing."
+		} else {
+			status.Detail += "; interrupted online-backup save recovery is pending"
+		}
 	}
 	if status.Players == nil {
 		status.Players = []string{}
@@ -579,7 +536,7 @@ func (a *App) listJobs(w http.ResponseWriter, r *http.Request) {
 	for _, j := range all {
 		if j.InstanceID == "" && auth.Permitted(session(r).User.Role, "admin") || a.canInstance(r.Context(), session(r).User, j.InstanceID) {
 			j.Payload = nil
-			visible = append(visible, j)
+			visible = append(visible, jobForClient(j))
 		}
 	}
 	respond(w, 200, visible)
@@ -603,7 +560,7 @@ func (a *App) getJob(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	j.Payload = nil
-	respond(w, 200, map[string]any{"job": j, "steps": steps})
+	respond(w, 200, map[string]any{"job": jobForClient(j), "steps": steps})
 }
 func (a *App) cancelJob(w http.ResponseWriter, r *http.Request) {
 	j, ok := a.accessibleJob(w, r)
@@ -612,6 +569,10 @@ func (a *App) cancelJob(w http.ResponseWriter, r *http.Request) {
 	}
 	if !auth.Permitted(session(r).User.Role, "admin") {
 		fail(w, 403, errors.New("cancelling maintenance requires administrator permission"))
+		return
+	}
+	if j.Kind == backupSaveRecoveryKind {
+		fail(w, 409, errors.New("Minecraft save recovery cannot be cancelled"))
 		return
 	}
 	if err := a.Jobs.Cancel(r.Context(), j.ID); err != nil {
@@ -627,18 +588,22 @@ func (a *App) listSchedules(w http.ResponseWriter, r *http.Request) {
 		fail(w, 500, err)
 		return
 	}
-	visible := []scheduler.Schedule{}
-	for _, s := range all {
-		if a.canInstance(r.Context(), session(r).User, s.InstanceID) {
-			visible = append(visible, s)
-		}
-	}
+	visible := filterInstanceAccessible(r.Context(), a, session(r).User, all, func(s scheduler.Schedule) string { return s.InstanceID })
 	respond(w, 200, visible)
 }
 func (a *App) saveSchedule(w http.ResponseWriter, r *http.Request) {
 	var entry scheduler.Schedule
 	if err := decode(r, &entry); err != nil {
 		fail(w, 400, err)
+		return
+	}
+	active, err := a.Instances.IsActive(r.Context(), entry.InstanceID)
+	if err != nil {
+		fail(w, 500, err)
+		return
+	}
+	if !active {
+		fail(w, 404, errors.New("active instance not found"))
 		return
 	}
 	saved, err := a.Schedules.Save(r.Context(), entry)
@@ -748,27 +713,6 @@ func (a *App) auditList(w http.ResponseWriter, r *http.Request) {
 	}
 	respond(w, 200, all)
 }
-func (a *App) metrics(w http.ResponseWriter, r *http.Request) {
-	rows, err := a.DB.QueryContext(r.Context(), "SELECT time,state,memory_bytes,cpu_seconds FROM metrics WHERE instance_id=? ORDER BY time DESC LIMIT 288", instance(r).ID)
-	if err != nil {
-		fail(w, 500, err)
-		return
-	}
-	defer rows.Close()
-	all := []map[string]any{}
-	for rows.Next() {
-		var at, memory int64
-		var cpu float64
-		var state string
-		if err := rows.Scan(&at, &state, &memory, &cpu); err != nil {
-			fail(w, 500, err)
-			return
-		}
-		all = append(all, map[string]any{"time": at, "state": state, "memory_bytes": memory, "cpu_seconds": cpu})
-	}
-	respond(w, 200, all)
-}
-
 func (a *App) setting(ctx context.Context, key string, out any) error {
 	var raw string
 	err := a.DB.QueryRowContext(ctx, "SELECT value FROM settings WHERE key=?", key).Scan(&raw)

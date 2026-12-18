@@ -1,0 +1,18 @@
+== 0. Bootstrap (mode: project) ==
+OK: bootstrap completed.
+
+== 1. Duplicate ADR numbers ==
+OK: no duplicate ADR numbers.
+
+== 2. ADRs missing from index docs/adr/README.md ==
+OK: all ADRs are in index.
+
+== 3. Inconsistent suffixes in intent/ (underscore instead of hyphen) ==
+OK: no divergent suffixes found.
+
+== 4. Skills in .agents/skills/ missing from list in AGENTS.md ==
+OK: every skill in .agents/skills/ is listed in AGENTS.md.
+
+
+Governance audit: ALL OK.
+EXIT_CODE=0

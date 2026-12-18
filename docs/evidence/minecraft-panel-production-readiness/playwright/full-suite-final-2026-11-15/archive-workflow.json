@@ -1,0 +1,41 @@
+{
+  "workflow": "archive-and-restore-instance",
+  "instance": "Source survival",
+  "archiveBackupID": "dddddddddddddddddddddddddddddddd",
+  "actions": [
+    "Confirmed archival after the warning.",
+    "Reviewed the archived instance and safety backup.",
+    "Confirmed restoration and followed the durable job."
+  ],
+  "screenshots": [
+    "archives-desktop.png",
+    "archives-wide.png",
+    "archives-mobile.png",
+    "archives-narrow.png"
+  ],
+  "desktopViewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "wideViewport": {
+    "viewportWidth": 1920,
+    "documentWidth": 1920
+  },
+  "mobileViewport": {
+    "viewportWidth": 390,
+    "documentWidth": 390,
+    "devicePixelRatio": 3,
+    "coarsePointer": true,
+    "touchCapable": true,
+    "scrollHeight": 844
+  },
+  "mobileHasVerticalScroll": false,
+  "narrowViewport": {
+    "viewportWidth": 320,
+    "documentWidth": 320
+  },
+  "archiveCount": 1,
+  "restoreCount": 1,
+  "apiFailureCount": 0,
+  "pageErrorCount": 0
+}

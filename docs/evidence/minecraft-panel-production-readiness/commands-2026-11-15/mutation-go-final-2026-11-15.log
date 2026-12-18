@@ -1,0 +1,7 @@
+PERSISTENT RUN 2026-11-15T17:47:45Z
+$ scripts/quality/mutation.sh go
+Gremlins dry-run log: /Users/gabrielpgava/GitHub/newempire-server-control/.quality/reports/mutation/gremlins-go-dry-20261115T174745Z-78188.log
+{"max_possible_percent": 80.3, "not_covered": 1269, "runnable": 5173, "state": "READY_FOR_MUTATION", "statuses": {"NOT COVERED": 1269, "RUNNABLE": 5173}, "threshold_percent": 80.0, "total": 6442}
+Gremlins mutation log: /Users/gabrielpgava/GitHub/newempire-server-control/.quality/reports/mutation/gremlins-go-20261115T174745Z-78188.log
+{"killed": 3063, "non_killed": 3379, "score_percent": 47.55, "state": "FAILED", "statuses": {"KILLED": 3063, "LIVED": 622, "NOT COVERED": 1269, "TIMED OUT": 1488}, "threshold_percent": 80.0, "total": 6442}
+EXIT_CODE=1

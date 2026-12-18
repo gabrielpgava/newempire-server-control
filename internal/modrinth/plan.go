@@ -277,6 +277,11 @@ func (s *Service) Plan(ctx context.Context, root *os.Root, req Request) (*Plan, 
 		plan.Blockers = append(plan.Blockers, err.Error())
 	}
 	for _, file := range plan.Files {
+		if needsDownload(plan, file) {
+			plan.Rationale = append(plan.Rationale, "The embedded Fabric Loader requirement for "+file.Filename+" will be checked after its hash-verified download and before any instance file changes.")
+		} else if err := VerifyFabricArtifact(ctx, root, "mods/"+file.Filename, plan.Target); err != nil {
+			plan.Blockers = append(plan.Blockers, "Installed mod "+file.Filename+" is not compatible with the selected Fabric Loader: "+err.Error())
+		}
 		if info, err := root.Lstat("mods/" + file.Filename); err == nil && !info.Mode().IsRegular() {
 			plan.Blockers = append(plan.Blockers, "Destination is not a regular managed file: "+file.Filename)
 		} else if err != nil && !errors.Is(err, fs.ErrNotExist) {

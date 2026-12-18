@@ -224,7 +224,9 @@ class BootstrapTests(unittest.TestCase):
         result, calls, output = self.run_main()
         self.assertEqual(result, 0)
         self.assertEqual(len(calls), 1)
-        self.assertEqual(output, "")
+        self.assertIn("Downloading and verifying pinned deployment files", output)
+        self.assertIn("Pinned deployment files verified; starting the native installer", output)
+        self.assertLess(output.index("Downloading"), output.index("starting the native installer"))
 
     def test_interrupted_worker_stops_without_installer_or_traceback(self):
         def interrupted(name, data):
@@ -237,6 +239,7 @@ class BootstrapTests(unittest.TestCase):
         self.assertEqual(result, 1)
         self.assertEqual(calls, [])
         self.assertIn("Bootstrap stopped", output)
+        self.assertNotIn("starting the native installer", output)
         self.assertNotIn("Traceback", output)
 
     def test_any_failed_download_prevents_installer_execution(self):

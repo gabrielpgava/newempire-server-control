@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -28,7 +29,7 @@ func interruptedRestore(t *testing.T) (*harness, restoreRecovery) {
 	h.app.Provision = func(context.Context, model.Instance, bool) error {
 		return errors.New("controlled helper acknowledgement failure")
 	}
-	j := h.queue(t, "/instances/"+current.ID+"/backups/"+id+"/restore", map[string]bool{"confirm": true})
+	j := h.queue(t, "/instances/"+current.ID+"/backups/"+id+"/restore", map[string]any{"confirm": true, "preview_hash": restorePreviewHash(t, h, id)})
 	if j.State != "failed" || !strings.Contains(j.Error, "controlled helper") {
 		t.Fatalf("restore did not reach the controlled post-swap failure: %+v", j)
 	}
@@ -116,6 +117,68 @@ func TestInterruptedRestoreBlocksUnsafeStartAndVerifiesReconciliation(t *testing
 		t.Fatal("successful reconciliation left the instance blocked:", err)
 	}
 	mustSucceed(t, h.queue(t, base+"/actions/start", map[string]any{}))
+}
+
+func TestInterruptedSelectiveRestoreReconcilesItsMergedTree(t *testing.T) {
+	h := newHarness(t, nil)
+	base := "/instances/" + h.instance.ID + "/backups"
+	if err := os.WriteFile(filepath.Join(h.instance.Root, "unrelated.txt"), []byte("before backup"), 0660); err != nil {
+		t.Fatal(err)
+	}
+	profile := decodeResponse[backupProfile](t, h.request(t, "POST", base+"/profiles", backupProfile{
+		Name:      "World only",
+		Selection: backups.Selection{Include: []string{"world"}, Exclude: []string{"world/playerdata"}},
+	}, &h.session, true), 200)
+	created := h.queue(t, base, map[string]any{"profile_id": profile.ID})
+	mustSucceed(t, created)
+	var result struct {
+		Backup struct {
+			ID string `json:"id"`
+		} `json:"backup"`
+	}
+	if err := json.Unmarshal(created.Result, &result); err != nil {
+		t.Fatal(err)
+	}
+	current := h.instance
+	current.MemoryMB = 2048
+	if err := h.app.Instances.Update(t.Context(), current); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(h.instance.Root, "world", "level.dat"), []byte("current world before restore"), 0660); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(h.instance.Root, "unrelated.txt"), []byte("current unrelated data"), 0660); err != nil {
+		t.Fatal(err)
+	}
+	previewHash := restorePreviewHash(t, h, result.Backup.ID)
+	h.app.Provision = func(context.Context, model.Instance, bool) error {
+		return errors.New("controlled selective restore provision failure")
+	}
+	restore := h.queue(t, base+"/"+result.Backup.ID+"/restore", map[string]any{"confirm": true, "preview_hash": previewHash})
+	if restore.State != "failed" || !strings.Contains(restore.Error, "controlled selective restore provision failure") {
+		t.Fatalf("selective restore did not retain its post-swap recovery state: %+v", restore)
+	}
+	var pending restoreRecovery
+	if err := h.app.setting(t.Context(), "restore-pending:"+h.instance.ID, &pending); err != nil {
+		t.Fatal(err)
+	}
+	if pending.ExpectedManifestHash == "" || pending.Restored.MemoryMB != 2048 {
+		t.Fatalf("selective restore recovery omitted its merged-tree identity or current runtime: %+v", pending)
+	}
+	unrelated, err := os.ReadFile(filepath.Join(h.instance.Root, "unrelated.txt"))
+	if err != nil || string(unrelated) != "current unrelated data" {
+		t.Fatalf("selective restore did not preserve unrelated current data: %q %v", unrelated, err)
+	}
+
+	h.app.Provision = func(context.Context, model.Instance, bool) error { return nil }
+	mustSucceed(t, runRestoreReconciliation(t, h, false, true))
+	active, err := h.app.Instances.Get(t.Context(), h.instance.ID)
+	if err != nil || active.MemoryMB != 2048 {
+		t.Fatalf("selective recovery reverted current runtime metadata: %+v %v", active, err)
+	}
+	if err := h.app.checkRestorePending(t.Context(), h.instance.ID); err != nil {
+		t.Fatalf("selective reconciliation left the instance blocked: %v", err)
+	}
 }
 
 func TestRetentionKeepsUnresolvedRuntimeRecoverySnapshots(t *testing.T) {

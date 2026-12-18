@@ -1,0 +1,11 @@
+Command: uname -s
+Result: Darwin
+
+Command: command -v systemctl
+Result: not installed
+
+Command: command -v java
+Result: /usr/bin/java
+
+Host-only runtime status:
+The current workstation is macOS and has no systemd manager. A real Linux/systemd Minecraft service lifecycle was not tested. The Java path lookup alone does not establish that a usable runtime is installed or allowlisted.

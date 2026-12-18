@@ -1,0 +1,41 @@
+# Modrinth unmanaged dependency regression
+
+Date: 2026-11-16
+Scope: the existing `Service.Plan` behavior for recognized but unmanaged
+Modrinth JARs. No product behavior or mutation scope was changed.
+
+## Regression coverage
+
+Added `internal/modrinth/plan_external_test.go`. Six table scenarios exercise
+selected-versus-unmanaged incompatibility, removal of a required project,
+an exact-version conflict, a permitted optional dependency, and a mismatched
+project/version identity. Each scenario verifies planning leaves the unmanaged
+JAR bytes unchanged.
+
+Command:
+
+`GOTOOLCHAIN=go1.27.4 go test -race -shuffle=on -count=1 -timeout=5m ./internal/modrinth`
+
+Result: **PASS**, exit 0; the package completed in 4.150 seconds. The captured
+output is `go-modrinth-unmanaged-plan-tests-20261116.log`.
+
+## Test discrimination proof
+
+In a disposable Go source copy, the selected-project incompatibility guard in
+`solver.checkExternal` was changed from `dep.Type == "incompatible"` to
+`false && dep.Type == "incompatible"`. The targeted subtest failed because the
+plan had no blocker, with the expected message:
+
+`plan blockers [] do not explain "project A is incompatible with unmanaged project B"`
+
+After restoring the copied file, its SHA-256 matched the pre-mutation value
+`b6cc4315207fc00378b1eeaf96523ad4886bcc63c4d98a4e0d59b647c7bfabf1`, and the
+targeted subtest passed. The checkout was not mutated during this proof.
+
+## Gate implication
+
+The focused package coverage profile now reports 92.0% statement coverage for
+`solver.checkExternal`. The corresponding CRAP diagnostic is still 23.270848
+with complexity 23, above the unchanged `<10` requirement; tests alone cannot
+clear this function. A behavior-preserving decomposition and the broader Go
+quality gates remain outstanding. This is regression evidence, not a gate pass.

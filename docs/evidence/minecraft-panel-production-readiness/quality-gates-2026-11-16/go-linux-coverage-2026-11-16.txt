@@ -1,0 +1,61 @@
+# Linux Go race and coverage follow-up
+
+Date: 2026-11-16
+Scope: isolated copy of the current Go source allowlist; no application data,
+installer, production host, or Minecraft instance was used.
+
+## Environment and command
+
+- Docker Engine: 29.9.3.
+- Image: `golang:1.27.3`, image ID
+  `sha256:e519d3b0a5b285e5aa53ab9eef02bc6bbb9cb04608389b743a136a9ce75f0d1e`,
+  `linux/arm64`.
+- The project’s existing `copy_project_tree(..., GO_COPY_PATHS)` helper created
+  a task-owned copy outside the checkout. It excludes `node_modules`, local
+  data, caches, credential files, and unrelated files; only Go source/tests
+  from `internal/secrets` are included.
+- Container ran with networking disabled, no `--privileged` flag, and no
+  Docker socket. Its module cache was mounted read-only; Go proxy and checksum
+  network access were disabled.
+- Command inside the copy:
+  `go test -race -coverprofile=/out/go-linux-root.cover -count=1 -timeout=5m -mod=readonly ./...`
+
+The first attempt used a login shell that removed Go from `PATH` (exit 127).
+The next attempt ran as the host UID and failed the root-owned updater-storage
+test at `cmd/control/updater_schema_linux_test.go:352`. The final attempt ran
+as container root, without privileged mode, so its root-ownership fixtures
+could execute.
+
+## Result
+
+The final Linux race-and-coverage command exited 0; all Go packages passed.
+Logs, raw coverage, and the resulting CRAP report are preserved beside this
+note:
+
+- `go-linux-race-20261116T234836Z.log`
+- `go-linux-coverage-20261116T234836Z.cover`
+- `crap-go-linux-20261116T234836Z.json`
+- `crap-go-linux-20261116T234836Z.log`
+
+Coverage profile SHA-256:
+`bb432145d4cb13088d3b07a71575c7f47f05283720660d4cfe1fcf7e2b6fd421`.
+
+The pinned poly-crap 0.8.2 run used the unchanged `9.99` threshold,
+pessimistic missing coverage, and `--min 0`. It analyzed 984 Go entries:
+**272 remain at CRAP >=10 and 712 are below 10**. The report has six
+source-only files and no coverage-only files. These are platform-specific
+`*_other.go`/Darwin files excluded from the Linux build; their coverage was not
+silently converted into passing evidence.
+
+Compared with the same-day macOS report (397/984 entries >=10, 12 source-only
+and one coverage-only file), Linux coverage lowered the failing count to
+272/984 and resolved the updater-copy functions:
+
+- `cmd/control/updater.go::copyPanelDatabaseFiles`: CRAP 56, 0% coverage on
+  macOS; CRAP 7, 100% coverage on Linux.
+- `cmd/control/updater.go::copyPanelDatabase`: CRAP 30, 0% coverage on macOS;
+  CRAP 5.01, 91.67% coverage on Linux.
+
+This is a **failed CRAP gate**, not production-readiness approval. No
+threshold, source scope, or test was changed. Go mutation remains a separate
+failed gate at 47.55%; the Linux coverage run does not replace its result.

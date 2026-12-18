@@ -75,13 +75,28 @@ describe('instance creation', () => {
 })
 
 describe('file safety', () => {
-  it('keeps viewer controls read-only and never exposes mutation/import controls', async () => {
-    mockAPI(() => [{ name: 'readme.txt', path: 'readme.txt', size: 10, is_dir: false, modified_at: '2026-11-02T00:00:00Z' }])
+  it('does not request or expose file contents to viewers', async () => {
+    const api = mockAPI(() => [{ name: 'readme.txt', path: 'readme.txt', size: 10, is_dir: false, modified_at: '2026-11-02T00:00:00Z' }])
     renderUI(<Files instance={instance} user={viewer} />)
-    expect(await screen.findByRole('button', { name: 'readme.txt' })).toBeVisible()
+    expect(await screen.findByText('Administrator access is required to browse instance files.')).toBeVisible()
+    expect(screen.getByText('An administrator role is required to change these settings.')).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'readme.txt' })).not.toBeInTheDocument()
     expect(screen.queryByText('Create a folder')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Recovery' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Import an archive or folder' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Export folder' })).not.toBeInTheDocument()
+    expect(api).not.toHaveBeenCalled()
+  })
+  it('shows local feedback and does not submit a parent-path folder name', async () => {
+    const api = mockAPI(() => [])
+    const user = userEvent.setup()
+    renderUI(<Files instance={instance} user={owner} />)
+    await screen.findByRole('heading', { name: 'Instance directory' })
+    await user.click(screen.getByText('Create a folder'))
+    await user.type(screen.getByLabelText('Relative folder name'), '..')
+    await user.click(screen.getByRole('button', { name: 'Create folder' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Enter a safe folder name other than . or ..')
+    expect(api.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false)
   })
   it('queues text changes with the original etag after explicit confirmation', async () => {
     let body: Record<string, unknown> | undefined

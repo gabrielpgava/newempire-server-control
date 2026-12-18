@@ -39,16 +39,16 @@ PINNED_KEY_SHA256 = "d7ab48a9fa4414e04027255f140f6677a451e868470e14ef3c64770420d
 
 
 def command(*args):
-    return subprocess.run(args, check=True, env={"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LANG": "C", "LC_ALL": "C"}, stdin=subprocess.DEVNULL)
+    return subprocess.run((program(args[0]), *args[1:]), check=True, env={"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LANG": "C", "LC_ALL": "C"}, stdin=subprocess.DEVNULL)
 
 
 def required_versions():
     env = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LANG": "C", "LC_ALL": "C"}
-    sudo = subprocess.check_output(["/usr/bin/sudo", "--version"], env=env, stdin=subprocess.DEVNULL).decode("utf-8", errors="replace")
+    sudo = subprocess.check_output([program("/usr/bin/sudo"), "--version"], env=env, stdin=subprocess.DEVNULL).decode("utf-8", errors="replace")
     match = re.search(r"Sudo version (\d+)\.(\d+)\.(\d+)", sudo)
     if not match or tuple(map(int, match.groups())) < (1, 9, 10):
         raise ValueError("sudo 1.9.10+ is required for argument regular expressions")
-    systemd = subprocess.check_output(["/usr/bin/systemctl", "--version"], env=env, stdin=subprocess.DEVNULL).decode("utf-8", errors="replace")
+    systemd = subprocess.check_output([program("/usr/bin/systemctl"), "--version"], env=env, stdin=subprocess.DEVNULL).decode("utf-8", errors="replace")
     match = re.match(r"systemd (\d+)", systemd)
     if not match or int(match.group(1)) < 247:
         raise ValueError("systemd 247+ is required for the service hardening policy")
@@ -92,6 +92,7 @@ def directory(path, create=False, owner=(0, 0), mode=0o755):
 
 
 def program(path):
+    path = str(pathlib.Path(path).resolve(strict=True))
     with directory(str(pathlib.Path(path).parent)) as parent:
         fd = os.open(pathlib.Path(path).name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
         try:
@@ -100,6 +101,7 @@ def program(path):
                 raise ValueError("executable must be root-owned and not writable by other users: " + path)
         finally:
             os.close(fd)
+    return path
 
 
 def write_once(path, data, mode=0o644, gid=0, preserve=False):
@@ -183,13 +185,11 @@ def ensure_panel():
     try:
         group = grp.getgrnam(PANEL)
     except KeyError:
-        program("/usr/sbin/groupadd")
         command("/usr/sbin/groupadd", "--system", PANEL)
         group = grp.getgrnam(PANEL)
     try:
         account = pwd.getpwnam(PANEL)
     except KeyError:
-        program("/usr/sbin/useradd")
         command("/usr/sbin/useradd", "--system", "--gid", PANEL, "--no-create-home", "--home-dir", DATA, "--shell", "/usr/sbin/nologin", PANEL)
         account = pwd.getpwnam(PANEL)
     if account.pw_uid == 0 or group.gr_gid == 0 or account.pw_gid != group.gr_gid or account.pw_shell != "/usr/sbin/nologin" or account.pw_dir != DATA:
@@ -246,13 +246,18 @@ def install(args, stage, java_paths):
     current(args.version)
     command("/usr/sbin/visudo", "--check")
     command("/usr/bin/systemctl", "daemon-reload")
-    command("/usr/bin/systemctl", "enable", "--now", "new-empire-control.service")
+    print("Starting and enabling new-empire-control.service with systemd...")
+    try:
+        command("/usr/bin/systemctl", "enable", "--now", "new-empire-control.service")
+    except subprocess.CalledProcessError as error:
+        raise ValueError("systemd did not confirm new-empire-control.service startup; inspect systemctl status and the journal") from error
+    print("new-empire-control.service is enabled and started.")
 
 
 def local_addresses():
     try:
-        program("/usr/bin/hostname")
-        raw = subprocess.check_output(["/usr/bin/hostname", "-I"], timeout=3, stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env={"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C"})
+        hostname = program("/usr/bin/hostname")
+        raw = subprocess.check_output([hostname, "-I"], timeout=3, stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env={"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C"})
         if len(raw) > 65536:
             return []
     except (OSError, ValueError, subprocess.SubprocessError):
@@ -313,7 +318,7 @@ def print_installation_access():
         token_path = str(pathlib.Path(data_dir) / "setup-token")
         read_command = "sudo cat -- " + shlex.quote(token_path)
         if not sys.stdout.isatty():
-            print("First-owner code omitted from non-interactive output. If setup is required, read it locally: " + read_command)
+            print("First-owner setup code omitted from captured output to avoid logging credentials. If setup is required, read it locally: " + read_command)
             return
         for attempt in range(20):
             try:
@@ -327,7 +332,7 @@ def print_installation_access():
                 if not re.fullmatch(rb"[A-Za-z0-9_-]{43}\n", token):
                     raise ValueError("invalid setup-code file")
                 print("First-owner setup code: " + token.decode("ascii").rstrip("\n"))
-                print("Use this code to create the first owner in the dashboard. Keep it private; do not share terminal recordings.")
+                print("Use this code to create the first owner in the dashboard. It is sensitive; do not share it or terminal recordings.")
                 return
             except FileNotFoundError:
                 if attempt < 19:
@@ -348,7 +353,7 @@ def approved_java(values):
         path = str(pathlib.Path(java).resolve(strict=True))
         if not re.fullmatch(r"/[A-Za-z0-9_./-]+", path) or path in paths:
             raise ValueError("Java paths must be distinct canonical executable paths without special characters")
-        program(path)
+        path = program(path)
         paths.append(path)
     return paths
 
@@ -380,8 +385,10 @@ def main():
         parser.error("--archive, --manifest and --signature must be supplied together")
     if args.archive and not args.version:
         parser.error("offline installation requires an explicit --version")
-    if os.getuid() != 0 or os.geteuid() != 0 or os.uname().sysname != "Linux" or not pathlib.Path("/run/systemd/system").is_dir():
-        parser.error("installation requires a root administrator on a booted Linux/systemd host")
+    if os.getuid() != 0 or os.geteuid() != 0 or os.uname().sysname != "Linux":
+        parser.error("installation requires a root administrator on Linux")
+    if not pathlib.Path("/run/systemd/system").is_dir():
+        parser.error("active systemd is required; Docker containers without systemd are unsupported. No service was started.")
     arch = {"x86_64": "amd64", "aarch64": "arm64"}.get(os.uname().machine)
     if arch is None:
         parser.error("only Linux amd64 and arm64 are supported")
@@ -393,6 +400,7 @@ def main():
         required_versions()
         java_paths = approved_java(args.java)
         command("/usr/sbin/visudo", "--check", "--file", str(HERE / "sudoers/new-empire-control"))
+        print("Host prerequisites passed; preparing the signed release...")
         with tempfile.TemporaryDirectory(prefix="new-empire-install-", dir="/var/tmp") as temporary:
             stage = pathlib.Path(temporary)
             if args.version is None:
@@ -403,8 +411,9 @@ def main():
                 else:
                     download(f"https://github.com/{vr.REPOSITORY}/releases/download/v{args.version}/{name}", stage / name, limit)
             vr.verify(argparse.Namespace(manifest=str(stage / "release.json"), signature=str(stage / "release.json.sig"), public_key=args.public_key, version=args.version, arch=arch, archive=str(stage / f"new-empire-control_{args.version}_linux_{arch}.tar.gz"), output=str(stage / "new-empire-control")))
+            print("Signed release verified; installing files...")
             install(args, stage, java_paths)
-        print("Installed signed release " + args.version + "; enabled new-empire-control.service.")
+        print("Installed signed release " + args.version + ".")
         print_installation_access()
         print("Minecraft instances require independent root registration with install-service; none were started.")
     except (ValueError, TypeError, KeyError, OSError, EOFError, tarfile.TarError, subprocess.SubprocessError) as error:

@@ -1,0 +1,1 @@
+{"interrupted": 0, "killed": 0, "non_killed": 2262, "score_percent": 0.0, "state": "FAILED", "statuses": {"KILLED": 0, "NO_TESTS": 548, "SEGFAULT": 0, "SKIPPED": 0, "SURVIVED": 1714, "SUSPICIOUS": 0, "TIMEOUT": 0}, "threshold_percent": 80.0, "total": 2262, "unclassified": 0}

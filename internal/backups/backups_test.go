@@ -184,6 +184,81 @@ func TestBackupSafetyCancellationAndStagedTampering(t *testing.T) {
 	}
 }
 
+func TestCreateSelectedIncludesParentsAndExcludesConfiguredPaths(t *testing.T) {
+	ctx := context.Background()
+	parent, storage := rootFixture(t), rootFixture(t)
+	source := sourceFixture(t, parent)
+	if err := source.Mkdir("world/playerdata", 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.WriteFile("world/playerdata/player.dat", []byte("player progress"), 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	excluded, err := CreateSelected(ctx, source, storage, ZIP, Selection{
+		Include: []string{"world"},
+		Exclude: []string{"world/playerdata"},
+	}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifest, err := Verify(ctx, storage, excluded.ID, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	paths := make(map[string]bool, len(manifest.Entries))
+	for _, entry := range manifest.Entries {
+		paths[entry.Path] = true
+	}
+	if !paths["world"] || !paths["world/level.dat"] || paths["world/playerdata"] || paths["world/playerdata/player.dat"] || paths["server.properties"] {
+		t.Fatalf("backup did not honor include/exclude paths: %+v", manifest.Entries)
+	}
+
+	selected, err := CreateSelected(ctx, source, storage, ZIP, Selection{Include: []string{"world/playerdata/player.dat"}}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifest, err = Verify(ctx, storage, selected.ID, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	paths = make(map[string]bool, len(manifest.Entries))
+	for _, entry := range manifest.Entries {
+		paths[entry.Path] = true
+	}
+	if !paths["world"] || !paths["world/playerdata"] || !paths["world/playerdata/player.dat"] || paths["world/level.dat"] || paths["server.properties"] {
+		t.Fatalf("backup omitted an included file or captured an unrelated path: %+v", manifest.Entries)
+	}
+	compressed, err := CreateSelected(ctx, source, storage, TARZSTD, Selection{Include: []string{"world/playerdata/player.dat"}}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	compressedManifest, err := Verify(ctx, storage, compressed.ID, nil)
+	if err != nil || len(compressedManifest.Entries) != 3 {
+		t.Fatalf("tar.zst selective manifest was not verified: %+v %v", compressedManifest, err)
+	}
+}
+
+func TestCreateSelectedRejectsUnsafeMissingAndContradictoryPaths(t *testing.T) {
+	ctx := context.Background()
+	parent, storage := rootFixture(t), rootFixture(t)
+	source := sourceFixture(t, parent)
+	for _, selection := range []Selection{
+		{Include: []string{"../outside"}},
+		{Include: []string{"missing/file"}},
+		{Include: []string{"world/level.dat"}, Exclude: []string{"world"}},
+		{Include: []string{".nesc-internal"}},
+	} {
+		if _, err := CreateSelected(ctx, source, storage, ZIP, selection, nil); err == nil {
+			t.Fatalf("unsafe or contradictory selection was accepted: %+v", selection)
+		}
+	}
+	entries, err := List(ctx, storage)
+	if err != nil || len(entries) != 0 {
+		t.Fatalf("invalid selection left a listed backup: %+v %v", entries, err)
+	}
+}
+
 func TestVerifyChecksManifestAndEveryDataFile(t *testing.T) {
 	for _, alterManifest := range []bool{false, true} {
 		t.Run(map[bool]string{false: "data", true: "manifest"}[alterManifest], func(t *testing.T) {

@@ -1,0 +1,5 @@
+PERSISTENT RUN 2026-11-15T17:47:45Z
+$ scripts/quality/mutation.sh typescript
+OPERATOR_CLEANUP: The session was stopped after Stryker had remained idle without updating its log for more than an hour. No final mutation report was produced.
+MUTATION_GATE_RESULT=INCOMPLETE
+EXIT_CODE=1

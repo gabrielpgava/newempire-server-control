@@ -26,3 +26,27 @@ func TestRejectUnsafeOriginsAndOverlappingBackupRoots(t *testing.T) {
 		t.Fatal("accepted backups inside instance directory")
 	}
 }
+
+func TestListenerMustRemainLoopbackBound(t *testing.T) {
+	t.Setenv("NEC_LISTEN", "")
+	for _, address := range []string{"", ":8080", "0.0.0.0:8080", "[::]:8080", "192.0.2.10:8080"} {
+		path := filepath.Join(t.TempDir(), "config.json")
+		b, _ := json.Marshal(map[string]string{"listen": address})
+		if err := os.WriteFile(path, b, 0600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := Load(path); err == nil {
+			t.Errorf("accepted non-loopback listener %q", address)
+		}
+	}
+	for _, address := range []string{"127.0.0.1:8080", "[::1]:8080", "localhost:8080"} {
+		path := filepath.Join(t.TempDir(), "config.json")
+		b, _ := json.Marshal(map[string]string{"listen": address})
+		if err := os.WriteFile(path, b, 0600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := Load(path); err != nil {
+			t.Errorf("rejected loopback listener %q: %v", address, err)
+		}
+	}
+}

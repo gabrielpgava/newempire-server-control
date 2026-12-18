@@ -1,0 +1,197 @@
+RUN 2026-11-15T17:48:11Z
+$ NEC_E2E_EVIDENCE_DIR=/Users/gabrielpgava/GitHub/newempire-server-control/docs/evidence/minecraft-panel-production-readiness/playwright/full-suite-2026-11-15 npm --prefix web run test:e2e -- --project=chromium
+
+> newempire-admin-web@0.1.0 test:e2e
+> tsc --noEmit -p tsconfig.e2e.json && node ./scripts/e2e/run.mjs --project=chromium
+
+npm --prefix web ci
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 556 packages, and audited 557 packages in 3s
+
+121 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   fsevents@2.3.3 (install: (install scripts present))
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+npm --prefix web run typecheck
+
+> newempire-admin-web@0.1.0 typecheck
+> tsc -b
+
+npm --prefix web test
+
+> newempire-admin-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /private/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-UeVfVF/app/web
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+
+ Test Files  10 passed (10)
+      Tests  112 passed (112)
+   Start at  14:48:17
+   Duration  4.93s (tests 53%, environment 23%, import 11%, transform 9%, setup 4%)
+
+npm --prefix web run build
+
+> newempire-admin-web@0.1.0 build
+> tsc -b && vite build
+
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 1655 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.50 kB │ gzip:   0.31 kB
+dist/assets/index-nYdqG6hc.css   31.31 kB │ gzip:   7.68 kB
+dist/assets/index-CPSYlIH2.js   470.38 kB │ gzip: 136.57 kB
+
+[32m✓ built in 358ms[39m
+go build -mod=readonly -trimpath -o bin/new-empire-control ./cmd/control
+[WebServer] {"time":"2026-11-15T14:48:26.011001-03:00","level":"INFO","msg":"first-run setup requires the protected local token","token_file":"/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-UeVfVF/data/setup-token"}
+[WebServer] {"time":"2026-11-15T14:48:26.020728-03:00","level":"INFO","msg":"panel listening","address":"127.0.0.1:61782","public_url":"http://127.0.0.1:61782","version":"dev"}
+
+Running 54 tests using 1 worker
+
+  ✓   1 [chromium] › .stryker-tmp/sandbox-NdeB6x/e2e/automation.pw.ts:8:1 › owner follows a saved schedule after the browser reconnects (946ms)
+  ✓   2 [chromium] › .stryker-tmp/sandbox-NdeB6x/e2e/automation.pw.ts:90:1 › viewer can inspect a schedule without create or delete controls (152ms)
+  ✓   3 [chromium] › .stryker-tmp/sandbox-NdeB6x/e2e/dashboard-availability.pw.ts:7:1 › labels unavailable live measurements instead of displaying zero values (384ms)
+  ✓   4 [chromium] › .stryker-tmp/sandbox-NdeB6x/e2e/dashboard-availability.pw.ts:38:1 › keeps reported zero measurements distinct from unavailable values (305ms)
+  ✓   5 [chromium] › .stryker-tmp/sandbox-NdeB6x/e2e/dashboard-jobs.pw.ts:7:1 › dashboard keeps recent job state and identifier readable on mobile (434ms)
+  ✓   6 [chromium] › .stryker-tmp/sandbox-NdeB6x/e2e/files.pw.ts:14:1 › owner previews files and confirms only a bounded text edit (721ms)
+  ✓   7 [chromium] › .stryker-tmp/sandbox-NdeB6x/e2e/files.pw.ts:72:1 › viewer receives no file listing, preview, export, or mutation controls (203ms)
+  ✓   8 [chromium] › .stryker-tmp/sandbox-NdeB6x/e2e/instance-archive.pw.ts:51:1 › owner archives after confirmation and restores from the archived instance list (882ms)
+  ✓   9 [chromium] › .stryker-tmp/sandbox-NdeB6x/e2e/instance-dashboard.pw.ts:7:1 › dashboard shows its source instance and lifecycle status (252ms)
+  ✓  10 [chromium] › .stryker-tmp/sandbox-NdeB6x/e2e/instance-duplicate.pw.ts:55:1 › owner reviews and confirms an independent instance duplicate (568ms)
+  ✓  11 [chromium] › .stryker-tmp/sandbox-NdeB6x/e2e/mods.pw.ts:30:1 › owner identifies a locally changed mod and cannot adopt it (810ms)
+  ✓  12 [chromium] › .stryker-tmp/sandbox-NdeB6x/e2e/mods.pw.ts:112:1 › owner enables automatic-safe mod updates only after explicit confirmation (386ms)
+  ✓  13 [chromium] › .stryker-tmp/sandbox-NdeB6x/e2e/overview.pw.ts:17:1 › owner sees instance state, recent work, backups, notifications, and updates in the overview (628ms)
+  ✓  14 [chromium] › .stryker-tmp/sandbox-NdeB6x/e2e/overview.pw.ts:98:1 › viewer sees only assigned instances and no administrative overview controls (155ms)
+  ✓  15 [chromium] › .stryker-tmp/sandbox-NdeB6x/e2e/runtime-recovery.pw.ts:24:1 › owner sees an offline runtime migration awaiting startup verification (572ms)
+  ✓  16 [chromium] › .stryker-tmp/sandbox-NdeB6x/e2e/selective-backup.pw.ts:50:1 › owner saves a selective backup profile and confirms an exact restore preview (1.4s)
+  ✓  17 [chromium] › .stryker-tmp/sandbox-NdeB6x/e2e/updates.pw.ts:24:1 › owner confirms automatic panel updates and saves the explicit maintenance policy (351ms)
+  ✓  18 [chromium] › .stryker-tmp/sandbox-NdeB6x/tests/e2e/production-readiness.spec.ts:7:1 › owner completes setup and authenticates into the safe empty-instance state (883ms)
+  ✓  19 [chromium] › .stryker-tmp/sandbox-t5ML6x/e2e/automation.pw.ts:8:1 › owner follows a saved schedule after the browser reconnects (726ms)
+  ✓  20 [chromium] › .stryker-tmp/sandbox-t5ML6x/e2e/automation.pw.ts:90:1 › viewer can inspect a schedule without create or delete controls (150ms)
+  ✓  21 [chromium] › .stryker-tmp/sandbox-t5ML6x/e2e/dashboard-availability.pw.ts:7:1 › labels unavailable live measurements instead of displaying zero values (385ms)
+  ✓  22 [chromium] › .stryker-tmp/sandbox-t5ML6x/e2e/dashboard-availability.pw.ts:38:1 › keeps reported zero measurements distinct from unavailable values (306ms)
+  ✓  23 [chromium] › .stryker-tmp/sandbox-t5ML6x/e2e/dashboard-jobs.pw.ts:7:1 › dashboard keeps recent job state and identifier readable on mobile (430ms)
+  ✓  24 [chromium] › .stryker-tmp/sandbox-t5ML6x/e2e/files.pw.ts:14:1 › owner previews files and confirms only a bounded text edit (668ms)
+  ✓  25 [chromium] › .stryker-tmp/sandbox-t5ML6x/e2e/files.pw.ts:72:1 › viewer receives no file listing, preview, export, or mutation controls (179ms)
+  ✓  26 [chromium] › .stryker-tmp/sandbox-t5ML6x/e2e/instance-archive.pw.ts:51:1 › owner archives after confirmation and restores from the archived instance list (810ms)
+  ✓  27 [chromium] › .stryker-tmp/sandbox-t5ML6x/e2e/instance-dashboard.pw.ts:7:1 › dashboard shows its source instance and lifecycle status (298ms)
+  ✓  28 [chromium] › .stryker-tmp/sandbox-t5ML6x/e2e/instance-duplicate.pw.ts:55:1 › owner reviews and confirms an independent instance duplicate (567ms)
+  ✓  29 [chromium] › .stryker-tmp/sandbox-t5ML6x/e2e/mods.pw.ts:30:1 › owner identifies a locally changed mod and cannot adopt it (811ms)
+  ✓  30 [chromium] › .stryker-tmp/sandbox-t5ML6x/e2e/mods.pw.ts:112:1 › owner enables automatic-safe mod updates only after explicit confirmation (368ms)
+  ✓  31 [chromium] › .stryker-tmp/sandbox-t5ML6x/e2e/overview.pw.ts:17:1 › owner sees instance state, recent work, backups, notifications, and updates in the overview (550ms)
+  ✓  32 [chromium] › .stryker-tmp/sandbox-t5ML6x/e2e/overview.pw.ts:98:1 › viewer sees only assigned instances and no administrative overview controls (171ms)
+  ✓  33 [chromium] › .stryker-tmp/sandbox-t5ML6x/e2e/runtime-recovery.pw.ts:24:1 › owner sees an offline runtime migration awaiting startup verification (590ms)
+  ✓  34 [chromium] › .stryker-tmp/sandbox-t5ML6x/e2e/selective-backup.pw.ts:50:1 › owner saves a selective backup profile and confirms an exact restore preview (1.5s)
+  ✓  35 [chromium] › .stryker-tmp/sandbox-t5ML6x/e2e/updates.pw.ts:24:1 › owner confirms automatic panel updates and saves the explicit maintenance policy (351ms)
+  ✘  36 [chromium] › .stryker-tmp/sandbox-t5ML6x/tests/e2e/production-readiness.spec.ts:7:1 › owner completes setup and authenticates into the safe empty-instance state (10.1s)
+  ✓  37 [chromium] › e2e/automation.pw.ts:7:1 › owner follows a saved schedule after the browser reconnects (746ms)
+  ✓  38 [chromium] › e2e/automation.pw.ts:89:1 › viewer can inspect a schedule without create or delete controls (152ms)
+  ✓  39 [chromium] › e2e/dashboard-availability.pw.ts:6:1 › labels unavailable live measurements instead of displaying zero values (422ms)
+  ✓  40 [chromium] › e2e/dashboard-availability.pw.ts:37:1 › keeps reported zero measurements distinct from unavailable values (320ms)
+  ✓  41 [chromium] › e2e/dashboard-jobs.pw.ts:6:1 › dashboard keeps recent job state and identifier readable on mobile (437ms)
+  ✓  42 [chromium] › e2e/files.pw.ts:13:1 › owner previews files and confirms only a bounded text edit (705ms)
+  ✓  43 [chromium] › e2e/files.pw.ts:71:1 › viewer receives no file listing, preview, export, or mutation controls (167ms)
+  ✓  44 [chromium] › e2e/instance-archive.pw.ts:50:1 › owner archives after confirmation and restores from the archived instance list (813ms)
+  ✓  45 [chromium] › e2e/instance-dashboard.pw.ts:6:1 › dashboard shows its source instance and lifecycle status (319ms)
+  ✓  46 [chromium] › e2e/instance-duplicate.pw.ts:54:1 › owner reviews and confirms an independent instance duplicate (569ms)
+  ✓  47 [chromium] › e2e/mods.pw.ts:29:1 › owner identifies a locally changed mod and cannot adopt it (805ms)
+  ✓  48 [chromium] › e2e/mods.pw.ts:111:1 › owner enables automatic-safe mod updates only after explicit confirmation (348ms)
+  ✓  49 [chromium] › e2e/overview.pw.ts:16:1 › owner sees instance state, recent work, backups, notifications, and updates in the overview (542ms)
+  ✓  50 [chromium] › e2e/overview.pw.ts:97:1 › viewer sees only assigned instances and no administrative overview controls (170ms)
+  ✓  51 [chromium] › e2e/runtime-recovery.pw.ts:23:1 › owner sees an offline runtime migration awaiting startup verification (545ms)
+  ✓  52 [chromium] › e2e/selective-backup.pw.ts:49:1 › owner saves a selective backup profile and confirms an exact restore preview (1.5s)
+  ✓  53 [chromium] › e2e/updates.pw.ts:23:1 › owner confirms automatic panel updates and saves the explicit maintenance policy (370ms)
+  ✘  54 [chromium] › tests/e2e/production-readiness.spec.ts:6:1 › owner completes setup and authenticates into the safe empty-instance state (10.1s)
+
+
+  1) [chromium] › .stryker-tmp/sandbox-t5ML6x/tests/e2e/production-readiness.spec.ts:7:1 › owner completes setup and authenticates into the safe empty-instance state 
+
+    Error: expect(page).toHaveTitle(expected) failed
+
+    Expected: "Set up your control panel · New Empire"
+    Received: "Welcome back · New Empire"
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveTitle" with timeout 10000ms
+        24 × locator resolved to <html lang="en">…</html>
+           - unexpected value "Welcome back · New Empire"
+
+
+      31 |   await page.goto('/')
+      32 |
+    > 33 |   await expect(page).toHaveTitle('Set up your control panel · New Empire')
+         |                      ^
+      34 |   documentTitles.push(await page.title())
+      35 |   await expect(page.getByRole('heading', { name: 'Set up your control panel' })).toBeVisible()
+      36 |   await page.setViewportSize({ width: 390, height: 844 })
+        at /Users/gabrielpgava/GitHub/newempire-server-control/web/.stryker-tmp/sandbox-t5ML6x/tests/e2e/production-readiness.spec.ts:33:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../../var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-UeVfVF/app/web/.playwright/test-results/.stryker-tmp-sandbox-t5ML6-92d03-e-safe-empty-instance-state-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../../var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-UeVfVF/app/web/.playwright/test-results/.stryker-tmp-sandbox-t5ML6-92d03-e-safe-empty-instance-state-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-UeVfVF/app/web/.playwright/test-results/.stryker-tmp-sandbox-t5ML6-92d03-e-safe-empty-instance-state-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-UeVfVF/app/web/.playwright/test-results/.stryker-tmp-sandbox-t5ML6-92d03-e-safe-empty-instance-state-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests/e2e/production-readiness.spec.ts:6:1 › owner completes setup and authenticates into the safe empty-instance state 
+
+    Error: expect(page).toHaveTitle(expected) failed
+
+    Expected: "Set up your control panel · New Empire"
+    Received: "Welcome back · New Empire"
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveTitle" with timeout 10000ms
+        24 × locator resolved to <html lang="en">…</html>
+           - unexpected value "Welcome back · New Empire"
+
+
+      30 |   await page.goto('/')
+      31 |
+    > 32 |   await expect(page).toHaveTitle('Set up your control panel · New Empire')
+         |                      ^
+      33 |   documentTitles.push(await page.title())
+      34 |   await expect(page.getByRole('heading', { name: 'Set up your control panel' })).toBeVisible()
+      35 |   await page.setViewportSize({ width: 390, height: 844 })
+        at /Users/gabrielpgava/GitHub/newempire-server-control/web/tests/e2e/production-readiness.spec.ts:32:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../../var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-UeVfVF/app/web/.playwright/test-results/tests-e2e-production-readi-ac1ad-e-safe-empty-instance-state-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../../var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-UeVfVF/app/web/.playwright/test-results/tests-e2e-production-readi-ac1ad-e-safe-empty-instance-state-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-UeVfVF/app/web/.playwright/test-results/tests-e2e-production-readi-ac1ad-e-safe-empty-instance-state-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/new-empire-e2e-UeVfVF/app/web/.playwright/test-results/tests-e2e-production-readi-ac1ad-e-safe-empty-instance-state-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chromium] › .stryker-tmp/sandbox-t5ML6x/tests/e2e/production-readiness.spec.ts:7:1 › owner completes setup and authenticates into the safe empty-instance state 
+    [chromium] › tests/e2e/production-readiness.spec.ts:6:1 › owner completes setup and authenticates into the safe empty-instance state 
+  52 passed (50.8s)
+EXIT_CODE=1

@@ -45,36 +45,60 @@ func lookupAccount(name string) (account, error) {
 	if err != nil {
 		return account{}, err
 	}
-	uid, err := strconv.ParseUint(u.Uid, 10, 32)
-	if err != nil || uid == 0 {
-		return account{}, errors.New("service user must not be root")
+	uid, err := parseServiceAccountID(u.Uid, "service user must not be root")
+	if err != nil {
+		return account{}, err
 	}
-	gid, err := strconv.ParseUint(u.Gid, 10, 32)
-	if err != nil || gid == 0 {
-		return account{}, errors.New("service group must not be root")
+	gid, err := parseServiceAccountID(u.Gid, "service group must not be root")
+	if err != nil {
+		return account{}, err
 	}
 	groupIDs, err := u.GroupIds()
 	if err != nil {
 		return account{}, err
 	}
-	a := account{uid: uint32(uid), gid: uint32(gid), groups: map[uint32]bool{uint32(gid): true}}
-	for _, id := range groupIDs {
-		n, err := strconv.ParseUint(id, 10, 32)
-		if err != nil || n == 0 {
-			return account{}, errors.New("service account has an unsafe group")
-		}
-		a.groups[uint32(n)] = true
+	groups, err := serviceAccountGroups(groupIDs, gid)
+	if err != nil {
+		return account{}, err
 	}
-	return a, nil
+	return account{uid: uid, gid: gid, groups: groups}, nil
+}
+
+func parseServiceAccountID(value, unsafeMessage string) (uint32, error) {
+	id, err := strconv.ParseUint(value, 10, 32)
+	if err != nil || id == 0 {
+		return 0, errors.New(unsafeMessage)
+	}
+	return uint32(id), nil
+}
+
+func serviceAccountGroups(ids []string, primary uint32) (map[uint32]bool, error) {
+	groups := map[uint32]bool{primary: true}
+	for _, id := range ids {
+		group, err := strconv.ParseUint(id, 10, 32)
+		if err != nil || group == 0 {
+			return nil, errors.New("service account has an unsafe group")
+		}
+		groups[uint32(group)] = true
+	}
+	return groups, nil
 }
 
 func loadPolicy() (policy, error) {
-	b, err := readTrusted(configPath)
+	return loadPolicyFrom(configPath)
+}
+
+func loadPolicyFrom(path string) (policy, error) {
+	b, err := readTrusted(path)
 	if err != nil {
 		return policy{}, err
 	}
+	return decodePolicy(b)
+}
+
+func decodePolicy(data []byte) (policy, error) {
 	var p policy
-	if err := decode(bytes.NewReader(b), &p); err != nil {
+	if err := decode(bytes.NewReader(data), &p); err != nil {
 		return p, err
 	}
 	return p, p.validate()
@@ -100,12 +124,35 @@ func authorize(p policy, req request) error {
 }
 
 func loadManifest(p policy, id string) (manifest, error) {
-	b, err := readTrusted(filepath.Join(manifestDir, id+".json"))
+	return loadManifestAt(
+		p,
+		id,
+		filepath.Join(manifestDir, id+".json"),
+		filepath.Join(unitDir, unitName(id)),
+	)
+}
+
+func loadManifestAt(p policy, id, manifestPath, unitPath string) (manifest, error) {
+	b, err := readTrusted(manifestPath)
 	if err != nil {
 		return manifest{}, errors.New("instance is not root-registered; run install-service from an administrator shell")
 	}
+	m, err := decodeRegisteredManifest(p, id, b)
+	if err != nil {
+		return m, err
+	}
+	if err := verifyRegisteredAccount(id, m); err != nil {
+		return m, err
+	}
+	if err := verifyRegisteredUnit(unitPath, m); err != nil {
+		return m, err
+	}
+	return m, nil
+}
+
+func decodeRegisteredManifest(p policy, id string, data []byte) (manifest, error) {
 	var m manifest
-	if err := decode(bytes.NewReader(b), &m); err != nil {
+	if err := decode(bytes.NewReader(data), &m); err != nil {
 		return m, err
 	}
 	if m.Instance.ID != id || m.UID == 0 || m.GID == 0 || m.Inode == 0 {
@@ -114,19 +161,31 @@ func loadManifest(p policy, id string) (manifest, error) {
 	if err := validateInstance(p, m.Instance); err != nil {
 		return m, err
 	}
+	return m, nil
+}
+
+func verifyRegisteredAccount(id string, m manifest) error {
 	a, err := lookupAccount(accountName(id))
-	if err != nil || a.uid != m.UID || a.gid != m.GID || len(a.groups) != 1 {
-		return m, errors.New("instance account no longer matches its registration")
+	if err != nil || !registeredAccountMatches(a, m) {
+		return errors.New("instance account no longer matches its registration")
 	}
 	u, err := user.Lookup(accountName(id))
 	if err != nil || u.HomeDir != "/nonexistent" {
-		return m, errors.New("instance account must be a dedicated non-login service account")
+		return errors.New("instance account must be a dedicated non-login service account")
 	}
-	unit, err := readTrusted(filepath.Join(unitDir, unitName(id)))
+	return nil
+}
+
+func registeredAccountMatches(a account, m manifest) bool {
+	return a.uid == m.UID && a.gid == m.GID && len(a.groups) == 1
+}
+
+func verifyRegisteredUnit(path string, m manifest) error {
+	unit, err := readTrusted(path)
 	if err != nil || !bytes.Equal(unit, renderUnit(m.Instance)) {
-		return m, errors.New("instance unit differs from its root registration")
+		return errors.New("instance unit differs from its root registration")
 	}
-	return m, nil
+	return nil
 }
 
 func verifyData(m manifest) error {
@@ -169,7 +228,7 @@ func verifyLoadedCommand(ctx context.Context, r runner, m manifest) error {
 	return nil
 }
 
-func runPlatform(ctx context.Context, req request, stdin io.Reader, stdout io.Writer) (result error) {
+func runPlatform(ctx context.Context, req request, stdin io.Reader, stdout io.Writer) error {
 	if err := rootOnly(); err != nil {
 		return err
 	}
@@ -177,12 +236,24 @@ func runPlatform(ctx context.Context, req request, stdin io.Reader, stdout io.Wr
 	if err != nil {
 		return err
 	}
+	return runPlatformWithPolicy(ctx, p, req, stdin, stdout)
+}
+
+func runPlatformWithPolicy(ctx context.Context, p policy, req request, stdin io.Reader, stdout io.Writer) error {
 	if err := authorize(p, req); err != nil {
 		return err
 	}
 	if req.op == "provision" || req.op == "reconfigure" {
 		return provisionPlatform(ctx, stdin, req)
 	}
+	return runRuntimePlatform(ctx, p, req, stdout)
+}
+
+type runtimeAuditLogger interface {
+	Notice(string) error
+}
+
+func runRuntimePlatform(ctx context.Context, p policy, req request, stdout io.Writer) (result error) {
 	if err := checkExecutable(controlPath); err != nil {
 		return err
 	}
@@ -191,6 +262,12 @@ func runPlatform(ctx context.Context, req request, stdin io.Reader, stdout io.Wr
 		return errors.New("privileged audit socket unavailable; refusing runtime operation")
 	}
 	defer journal.Close()
+	return runAuditedRuntime(req, journal, func() error {
+		return runRuntimeOperation(ctx, p, req, stdout, processRunner{})
+	})
+}
+
+func runAuditedRuntime(req request, journal runtimeAuditLogger, operation func() error) (result error) {
 	if err := journal.Notice("requested " + req.op + " " + req.id); err != nil {
 		return errors.New("privileged audit write failed")
 	}
@@ -201,36 +278,60 @@ func runPlatform(ctx context.Context, req request, stdin io.Reader, stdout io.Wr
 		}
 		_ = journal.Notice(outcome + " " + req.op + " " + req.id)
 	}()
+	return operation()
+}
+
+func runRuntimeOperation(ctx context.Context, p policy, req request, stdout io.Writer, r runner) error {
+	return runRuntimeOperationWithExecutableCheck(ctx, p, req, stdout, r, checkRuntimeExecutables)
+}
+
+func runRuntimeOperationWithExecutableCheck(ctx context.Context, p policy, req request, stdout io.Writer, r runner, checkExecutables func(string) error) error {
 	var m manifest
 	if req.op != "panel-update" {
-		m, err = loadManifest(p, req.id)
+		loaded, err := loadManifest(p, req.id)
 		if err != nil {
 			return err
 		}
+		m = loaded
 	}
-	if req.op == "start" || req.op == "restart" || req.op == "protect" {
+	if err := checkExecutables(req.op); err != nil {
+		return err
+	}
+	m, skipDispatch, err := prepareRuntimeInstance(ctx, p, req, m)
+	if err != nil {
+		return err
+	}
+	if skipDispatch {
+		return nil
+	}
+	return dispatchRuntimeOperation(ctx, p, r, req, m, stdout)
+}
+
+func checkRuntimeExecutables(operation string) error {
+	if operation == "start" || operation == "restart" || operation == "protect" {
 		if err := checkExecutable(nft); err != nil {
 			return err
 		}
 	}
-	if req.op == "logs" {
-		err = checkExecutable(journalctl)
-	} else {
-		err = checkExecutable(systemctl)
+	if operation == "logs" {
+		return checkExecutable(journalctl)
 	}
+	return checkExecutable(systemctl)
+}
+
+func prepareRuntimeInstance(ctx context.Context, p policy, req request, m manifest) (manifest, bool, error) {
+	if req.op != "protect" && req.op != "prepare" {
+		return m, false, nil
+	}
+	prepared, err := prepareRegistered(ctx, p, m, req.op == "protect")
 	if err != nil {
-		return err
+		return m, false, err
 	}
-	if req.op == "protect" || req.op == "prepare" {
-		m, err = prepareRegistered(ctx, p, m, req.op == "protect")
-		if err != nil {
-			return err
-		}
-		if req.op == "prepare" {
-			return nil
-		}
-	}
-	data, err := dispatch(ctx, processRunner{}, req, m)
+	return prepared, req.op == "prepare", nil
+}
+
+func dispatchRuntimeOperation(ctx context.Context, p policy, r runner, req request, m manifest, stdout io.Writer) error {
+	data, err := dispatch(ctx, r, req, m)
 	if err != nil {
 		return err
 	}

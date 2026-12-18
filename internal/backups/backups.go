@@ -14,6 +14,8 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -39,7 +41,109 @@ type Manifest struct {
 	ID        string           `json:"id"`
 	CreatedAt time.Time        `json:"created_at"`
 	Bytes     int64            `json:"bytes"`
+	Selection Selection        `json:"selection,omitempty"`
 	Entries   []importer.Entry `json:"entries"`
+}
+
+type Selection struct {
+	Include []string `json:"include,omitempty"`
+	Exclude []string `json:"exclude,omitempty"`
+}
+
+func (s Selection) Selective() bool {
+	return len(s.Include) > 0 || len(s.Exclude) > 0
+}
+
+func (s Selection) Normalize() (Selection, error) {
+	return normalizeSelection(s)
+}
+
+func normalizeSelection(selection Selection) (Selection, error) {
+	if len(selection.Include)+len(selection.Exclude) > 256 {
+		return Selection{}, errors.New("backup selection may contain at most 256 paths")
+	}
+	totalPathBytes := 0
+	normalize := func(paths []string) ([]string, error) {
+		seen := make(map[string]bool, len(paths))
+		out := append([]string(nil), paths...)
+		for _, name := range out {
+			totalPathBytes += len(name)
+			if totalPathBytes > 64<<10 {
+				return nil, errors.New("backup selection paths exceed the 64 KiB total limit")
+			}
+			if files.ValidatePath(name) != nil || name == "." || path.Clean(name) != name {
+				return nil, fmt.Errorf("unsafe backup selection path %q", name)
+			}
+			for _, part := range strings.Split(name, "/") {
+				if strings.HasPrefix(strings.ToLower(part), ".nesc-") {
+					return nil, errors.New("backup selection cannot include reserved internal paths")
+				}
+			}
+			if seen[name] {
+				return nil, fmt.Errorf("backup selection repeats path %q", name)
+			}
+			seen[name] = true
+		}
+		sort.Strings(out)
+		return out, nil
+	}
+	var err error
+	selection.Include, err = normalize(selection.Include)
+	if err != nil {
+		return Selection{}, err
+	}
+	selection.Exclude, err = normalize(selection.Exclude)
+	if err != nil {
+		return Selection{}, err
+	}
+	for _, included := range selection.Include {
+		for _, excluded := range selection.Exclude {
+			if included == excluded || strings.HasPrefix(included, excluded+"/") {
+				return Selection{}, fmt.Errorf("backup selection excludes included path %q", included)
+			}
+		}
+	}
+	return selection, nil
+}
+
+func within(name, root string) bool {
+	return name == root || strings.HasPrefix(name, root+"/")
+}
+
+func (s Selection) Covers(name string) bool {
+	if withinAny(name, s.Exclude) {
+		return false
+	}
+	if len(s.Include) == 0 {
+		return true
+	}
+	for _, root := range s.Include {
+		if within(name, root) {
+			return true
+		}
+	}
+	return false
+}
+
+func (s Selection) ArchiveEntry(name string) bool {
+	if s.Covers(name) {
+		return true
+	}
+	for _, root := range s.Include {
+		if strings.HasPrefix(root, name+"/") {
+			return true
+		}
+	}
+	return false
+}
+
+func withinAny(name string, roots []string) bool {
+	for _, root := range roots {
+		if within(name, root) {
+			return true
+		}
+	}
+	return false
 }
 
 type Backup struct {
@@ -65,12 +169,26 @@ func extension(format Format) (string, error) {
 // Create requires a stopped instance, or an externally coordinated consistent
 // snapshot. It never claims that a running directory scan is an online backup.
 func Create(ctx context.Context, source, storage *os.Root, format Format, progress files.Progress) (Backup, error) {
+	return CreateSelected(ctx, source, storage, format, Selection{}, progress)
+}
+
+// CreateSelected stores only the selected paths and their required parent directories.
+func CreateSelected(ctx context.Context, source, storage *os.Root, format Format, selection Selection, progress files.Progress) (Backup, error) {
 	ext, err := extension(format)
 	if err != nil {
 		return Backup{}, err
 	}
 	if err = files.DisjointRoots(source, storage); err != nil {
 		return Backup{}, err
+	}
+	selection, err = normalizeSelection(selection)
+	if err != nil {
+		return Backup{}, err
+	}
+	for _, name := range selection.Include {
+		if _, err := files.Check(source, name); err != nil {
+			return Backup{}, fmt.Errorf("included backup path %q is missing or unsafe: %w", name, err)
+		}
 	}
 	b := Backup{ID: model.NewID(), Format: format, CreatedAt: time.Now().UTC()}
 	tmp := ".nesc-backup-" + b.ID
@@ -135,12 +253,16 @@ func Create(ctx context.Context, source, storage *os.Root, format Format, progre
 		}
 		closeArchive = func() error { return errors.Join(tw.Close(), zw.Close()) }
 	}
-	m := Manifest{Version: 1, ID: b.ID, CreatedAt: b.CreatedAt, Entries: []importer.Entry{}}
+	m := Manifest{Version: 1, ID: b.ID, CreatedAt: b.CreatedAt, Selection: selection, Entries: []importer.Entry{}}
+	included := make(map[string]bool, len(selection.Include))
 	err = add("data", 0, true, nil)
 	if err == nil {
 		err = files.Walk(ctx, source, ".", func(name string, info fs.FileInfo) error {
-			if name == "." {
+			if name == "." || !selection.ArchiveEntry(name) {
 				return nil
+			}
+			if selection.Covers(name) {
+				included[name] = true
 			}
 			if len(m.Entries) >= 99998 || info.Size() > 32<<30 || (!info.IsDir() && info.Size() > (128<<30)-m.Bytes) {
 				return files.ErrTooLarge
@@ -171,6 +293,14 @@ func Create(ctx context.Context, source, storage *os.Root, format Format, progre
 			m.Entries = append(m.Entries, e)
 			return nil
 		})
+	}
+	if err == nil {
+		for _, name := range selection.Include {
+			if !included[name] {
+				err = fmt.Errorf("included backup path %q was not captured", name)
+				break
+			}
+		}
 	}
 	var raw []byte
 	if err == nil {
@@ -399,17 +529,31 @@ func match(m Manifest, p importer.Preview) error {
 	if m.Version != 1 || !model.ValidID(m.ID) || m.Bytes < 0 || len(m.Entries) > 99998 {
 		return errors.New("invalid backup manifest")
 	}
+	selection, err := normalizeSelection(m.Selection)
+	if err != nil || !slices.Equal(selection.Include, m.Selection.Include) || !slices.Equal(selection.Exclude, m.Selection.Exclude) {
+		return errors.New("invalid backup path selection")
+	}
 	expected := make(map[string]importer.Entry, len(m.Entries))
+	manifestPaths := make(map[string]bool, len(m.Entries))
 	var total int64
 	for _, e := range m.Entries {
 		if err := files.ValidatePath(e.Path); err != nil || e.Path == "." {
 			return errors.New("invalid manifest path")
 		}
+		if !m.Selection.ArchiveEntry(e.Path) {
+			return fmt.Errorf("backup manifest contains an unselected path: %q", e.Path)
+		}
 		if _, exists := expected[e.Path]; exists || e.Size < 0 || e.Size > (128<<30)-total || (!e.Directory && !digest(e.SHA256)) || (e.Directory && (e.Size != 0 || e.SHA256 != "")) {
 			return errors.New("invalid manifest entry")
 		}
 		expected[e.Path] = e
+		manifestPaths[e.Path] = true
 		total += e.Size
+	}
+	for _, name := range m.Selection.Include {
+		if !manifestPaths[name] {
+			return fmt.Errorf("backup manifest is missing selected path %q", name)
+		}
 	}
 	if total != m.Bytes {
 		return errors.New("manifest byte total mismatch")

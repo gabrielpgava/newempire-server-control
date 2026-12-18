@@ -1,0 +1,12 @@
+
+Desktop page metrics: "{\"title\":\"Welcome back · New Empire\",\"viewport\":{\"width\":1440,\"height\":900},\"documentWidth\":1440,\"scrollHeight\":900,\"heading\":\"Welcome back\"}"
+
+Browser console: 
+Page errors: 
+Mobile page metrics: "{\"title\":\"Welcome back · New Empire\",\"viewport\":{\"width\":390,\"height\":844},\"documentWidth\":390,\"scrollHeight\":844,\"heading\":\"Welcome back\"}"
+
+Mobile browser errors: 
+Mobile targets: "{\"viewport\":{\"width\":390,\"height\":844,\"dpr\":1},\"documentWidth\":390,\"targets\":[{\"label\":\"input\",\"width\":322,\"height\":44},{\"label\":\"password\",\"width\":322,\"height\":44},{\"label\":\"input\",\"width\":322,\"height\":44},{\"label\":\"Sign in\",\"width\":322,\"height\":44}]}"
+
+WCAG A/AA audit: url: http://127.0.0.1:8080/
+axe-core: 4.12.1  violations: 0  incomplete: 0  passes: 12

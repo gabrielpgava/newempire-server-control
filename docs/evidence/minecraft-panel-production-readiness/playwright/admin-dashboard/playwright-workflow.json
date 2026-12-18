@@ -1,0 +1,47 @@
+{
+  "workflow": "owner-setup-sign-in-empty-instance",
+  "actions": [
+    "Opened the first-run owner setup form.",
+    "Created an owner using the isolated setup token.",
+    "Checked the first-run setup form at 390px without entering credentials.",
+    "Confirmed the empty instance page reports the missing Java allowlist and disables creation.",
+    "Signed out and authenticated the owner through the browser.",
+    "Checked the mobile layout for horizontal overflow and 44px touch targets."
+  ],
+  "screenshots": [
+    "playwright-setup-mobile.png",
+    "playwright-admin-desktop.png",
+    "playwright-admin-mobile.png"
+  ],
+  "desktopViewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "setupMobileViewport": {
+    "width": 390,
+    "height": 844,
+    "deviceScaleFactor": 1
+  },
+  "mobileViewport": {
+    "width": 390,
+    "height": 844,
+    "deviceScaleFactor": 1
+  },
+  "documentTitles": [
+    "Set up your control panel · New Empire",
+    "Add an instance · New Empire",
+    "Add an instance · New Empire"
+  ],
+  "consoleErrorCount": 3,
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "pageErrorCount": 0,
+  "apiFailures": [
+    "GET /api/v1/java 503",
+    "GET /api/v1/auth/session 401",
+    "GET /api/v1/java 503"
+  ]
+}

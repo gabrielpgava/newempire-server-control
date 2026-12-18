@@ -19,7 +19,7 @@ type processRunner struct{}
 type boundedBuffer struct{ bytes.Buffer }
 
 func (b *boundedBuffer) Write(p []byte) (int, error) {
-	if len(p) > maxOutput-b.Len() {
+	if len(p) > maxOutput || b.Len() > maxOutput-len(p) {
 		return 0, errors.New("command output exceeds 4 MiB")
 	}
 	return b.Buffer.Write(p)

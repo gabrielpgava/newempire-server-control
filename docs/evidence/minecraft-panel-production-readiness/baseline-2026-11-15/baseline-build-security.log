@@ -1,0 +1,119 @@
+npm --prefix web ci
+
+added 343 packages, and audited 344 packages in 3s
+
+66 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   fsevents@2.3.3 (install: (install scripts present))
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+npm --prefix web run typecheck
+
+> newempire-admin-web@0.1.0 typecheck
+> tsc -b
+
+npm --prefix web test
+
+> newempire-admin-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /private/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/tmp.MNDv001RS6/baseline-snapshot/web
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+
+ Test Files  8 passed (8)
+      Tests  108 passed (108)
+   Start at  22:49:26
+   Duration  3.09s (tests 50%, environment 31%, transform 7%, import 7%, setup 5%)
+
+npm --prefix web run build
+
+> newempire-admin-web@0.1.0 build
+> tsc -b && vite build
+
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 1648 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.50 kB │ gzip:   0.30 kB
+dist/assets/index-tp6Uw0dI.css   26.93 kB │ gzip:   6.98 kB
+dist/assets/index-BlRWjtTq.js   445.21 kB │ gzip: 130.74 kB
+
+[32m✓ built in 236ms[39m
+go build -mod=readonly -trimpath -o bin/new-empire-control ./cmd/control
+go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+go: downloading golang.org/x/vuln v1.9.0
+go: downloading golang.org/x/telemetry v0.0.0-20261010193011-f71dc92da45e
+go: downloading golang.org/x/mod v0.42.0
+go: downloading golang.org/x/tools v0.52.0
+go: downloading golang.org/x/sync v0.24.0
+=== Symbol Results ===
+
+Vulnerability #1: GO-2026-6859
+    HTTP/1 server crash due to MaxBytesReader header race in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6859
+  Standard library
+    Found in: net/http@go1.27.3
+    Fixed in: net/http@go1.27.4
+    Example traces found:
+      #1: internal/api/api.go:32:2: api.init calls middleware.init, which calls http.CanonicalHeaderKey
+      #2: internal/notifications/sender.go:122:24: notifications.Sender.Notify calls http.Client.Do
+      #3: internal/api/api.go:32:2: api.init calls middleware.init, which eventually calls http.HandleFunc
+      #4: internal/storage/client.go:157:19: storage.Client.Put calls io.Copy, which eventually calls http.Header.Add
+      #5: internal/storage/client.go:157:19: storage.Client.Put calls io.Copy, which eventually calls http.Header.Del
+      #6: internal/notifications/sender.go:132:41: notifications.Sender.Notify calls http.Header.Get
+      #7: internal/notifications/sender.go:120:16: notifications.Sender.Notify calls http.Header.Set
+      #8: cmd/control/main.go:310:29: control.loginCLI calls http.NewRequest
+      #9: internal/notifications/sender.go:116:40: notifications.Sender.Notify calls http.NewRequestWithContext
+      #10: internal/notifications/sender.go:142:37: notifications.retryAfter calls http.ParseTime
+      #11: cmd/control/main.go:345:16: control.apiRequest calls http.Request.AddCookie
+      #12: internal/files/files.go:211:25: files.Copy calls handler.bodyReader.Read, which eventually calls http.ResponseController.SetReadDeadline
+      #13: internal/files/files.go:211:25: files.Copy calls handler.bodyReader.Read, which eventually calls http.ResponseController.SetWriteDeadline
+      #14: cmd/control/main.go:214:43: control.serve calls http.Server.ListenAndServe
+      #15: cmd/control/main.go:227:24: control.serve calls http.Server.Shutdown
+      #16: internal/notifications/sender.go:126:2: notifications.Sender.Notify calls http.body.Close
+      #17: internal/storage/client.go:360:22: storage.contextReader.Read calls http.body.Read
+      #18: internal/notifications/sender.go:126:2: notifications.Sender.Notify calls http.bodyEOFSignal.Close
+      #19: internal/storage/client.go:360:22: storage.contextReader.Read calls http.bodyEOFSignal.Read
+      #20: internal/updates/files.go:219:17: updates.contextReader.Read calls io.LimitedReader.Read, which calls http.bodyLocked.Read
+      #21: internal/storage/client.go:157:19: storage.Client.Put calls io.Copy, which eventually calls http.bufioFlushWriter.Write
+      #22: internal/notifications/sender.go:126:2: notifications.Sender.Notify calls http.cancelTimerBody.Close
+      #23: internal/storage/client.go:360:22: storage.contextReader.Read calls http.cancelTimerBody.Read
+      #24: internal/files/files.go:591:34: files.ExportZIP calls zip.Writer.Close, which eventually calls http.checkConnErrorWriter.Write
+      #25: internal/files/files.go:591:34: files.ExportZIP calls zip.Writer.Close, which eventually calls http.chunkWriter.Write
+      #26: internal/updates/files.go:219:17: updates.contextReader.Read calls io.LimitedReader.Read, which calls http.connReader.Read
+      #27: internal/notifications/sender.go:126:2: notifications.Sender.Notify calls http2.transportResponseBody.Close, which eventually calls http.expectContinueReader.Close
+      #28: internal/fabric/source.go:45:28: fabric.InspectSourceLauncher calls io.ReadAll, which calls http.expectContinueReader.Read
+      #29: internal/notifications/sender.go:126:2: notifications.Sender.Notify calls http.gzipReader.Close
+      #30: internal/storage/client.go:360:22: storage.contextReader.Read calls http.gzipReader.Read
+      #31: internal/secrets/secrets.go:58:26: secrets.Vault.Seal calls io.ReadFull, which eventually calls http.loggingConn.Read
+      #32: internal/fabric/properties.go:309:17: fabric.escapeProperty calls fmt.Fprintf, which calls http.loggingConn.Write
+      #33: internal/notifications/sender.go:126:2: notifications.Sender.Notify calls http2.transportResponseBody.Close, which eventually calls http.maxBytesReader.Close
+      #34: internal/fabric/source.go:45:28: fabric.InspectSourceLauncher calls io.ReadAll, which calls http.maxBytesReader.Read
+      #35: internal/scheduler/scheduler.go:139:31: scheduler.InWindow calls time.LoadLocation, which eventually calls http.onceCloseListener.Close
+      #36: internal/updates/files.go:219:17: updates.contextReader.Read calls io.LimitedReader.Read, which calls http.persistConn.Read
+      #37: internal/storage/client.go:157:19: storage.Client.Put calls io.Copy, which eventually calls http.persistConnWriter.ReadFrom
+      #38: internal/files/files.go:591:34: files.ExportZIP calls zip.Writer.Close, which eventually calls http.persistConnWriter.Write
+      #39: internal/notifications/sender.go:126:2: notifications.Sender.Notify calls http2.transportResponseBody.Close, which eventually calls http.readTrackingBody.Close
+      #40: internal/fabric/source.go:45:28: fabric.InspectSourceLauncher calls io.ReadAll, which calls http.readTrackingBody.Read
+      #41: internal/storage/client.go:360:22: storage.contextReader.Read calls http.readWriteCloserBody.Read
+      #42: internal/storage/client.go:157:19: storage.Client.Put calls io.Copy, which eventually calls http.response.ReadFrom
+      #43: internal/storage/client.go:157:19: storage.Client.Put calls io.Copy, which eventually calls http.response.Write
+      #44: internal/storage/client.go:157:19: storage.Client.Put calls io.Copy, which eventually calls http.response.WriteHeader
+      #45: internal/files/files.go:591:34: files.ExportZIP calls zip.Writer.Close, which eventually calls http.response.WriteString
+      #46: internal/modrinth/plan.go:309:49: modrinth.planFailure calls http.transportReadFromServerError.Error
+
+Your code is affected by 1 vulnerability from the Go standard library.
+This scan also found 0 vulnerabilities in packages you import and 1
+vulnerability in modules you require, but your code doesn't appear to call these
+vulnerabilities.
+Use '-show verbose' for more details.
+exit status 3
+make: *** [security] Error 1

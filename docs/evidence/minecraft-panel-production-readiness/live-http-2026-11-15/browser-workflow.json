@@ -1,0 +1,42 @@
+{
+  "date": "2026-11-15",
+  "url": "http://127.0.0.1:8080/",
+  "browser": "agent-browser isolated session nesc-readiness-6c6eecd92499; Chrome for Testing 157.0.8103.52",
+  "browserNote": "The browser tool warned that its bundled patch was behind stable. Navigation was restricted to the task-owned loopback panel and no credentials were submitted.",
+  "connectionMethod": "The requested connectPipe helper was not available in the active tool catalog; an isolated local agent-browser session was used instead.",
+  "pageTitle": "Welcome back · New Empire",
+  "heading": "Welcome back",
+  "actions": [
+    "Opened the live local panel in a task-owned browser session.",
+    "Confirmed the sign-in heading and username, password, and optional two-factor controls.",
+    "Captured desktop and mobile screenshots without submitting credentials.",
+    "Measured the mobile viewport and visible input/button targets.",
+    "Ran a local WCAG A/AA axe audit."
+  ],
+  "desktop": {
+    "viewport": { "width": 1440, "height": 900 },
+    "documentWidth": 1440,
+    "screenshot": "sign-in-desktop.png"
+  },
+  "mobile": {
+    "viewport": { "width": 390, "height": 844 },
+    "documentWidth": 390,
+    "scrollHeight": 844,
+    "minimumVisibleControlHeight": 44,
+    "deviceScaleFactor": 1,
+    "screenshot": "sign-in-mobile.png"
+  },
+  "browserConsoleErrors": 0,
+  "pageErrors": 0,
+  "cleanup": {
+    "sessionClosed": true,
+    "sessionInfoAfterClose": { "active": false, "pid": null, "runtime": null }
+  },
+  "wcagAxe": {
+    "engine": "axe-core 4.12.1",
+    "violations": 0,
+    "incomplete": 0,
+    "passes": 12
+  },
+  "scope": "This is a real sign-in surface check. It does not validate account submission or Minecraft operations; the isolated Playwright setup test covers disposable setup/sign-in, and supported-host runtime acceptance remains separately gated."
+}

@@ -1,0 +1,8 @@
+test_service_relative_default_and_nested_paths_use_real_traversal (test_deploy.InstallationAccessPathTests.test_service_relative_default_and_nested_paths_use_real_traversal) ... ok
+test_unsafe_data_ancestors_do_not_display_code (test_deploy.InstallationAccessPathTests.test_unsafe_data_ancestors_do_not_display_code) ... ok
+test_installer_rejects_legacy_panel_owned_updater_state (test_deploy.InstallerMainTests.test_installer_rejects_legacy_panel_owned_updater_state) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.004s
+
+OK

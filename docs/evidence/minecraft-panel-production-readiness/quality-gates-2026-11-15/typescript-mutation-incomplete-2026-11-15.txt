@@ -1,0 +1,7 @@
+TypeScript mutation gate — incomplete
+
+Command: scripts/quality/mutation.sh typescript
+Final-source attempt started: 2026-11-15T22:26:23Z
+Stryker instrumented 21 of 96 TypeScript files and generated 5,124 mutants. Its initial Vitest dry run passed all 113 tests.
+
+The command later exited with status 1 without producing a mutation summary or score. The captured command output is in `../commands-2026-11-15/mutation-typescript-incomplete-2026-11-15.log`; the Stryker log is `stryker-typescript-20261115T222623Z-59516-incomplete.log`. No final TypeScript mutation result is available, so the configured gate remains incomplete and blocks approval.

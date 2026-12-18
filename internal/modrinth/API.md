@@ -43,5 +43,3 @@ Read validates ZIP paths/types/bounds, the official index, exact Minecraft/Fabri
 Export writes a server-only reconstruction index referencing original CDN URLs, never redistributes JARs, and includes explicitly requested config files only. It refuses unmanaged or modified JARs rather than inventing redistributable metadata. No licensing or download-access restrictions are bypassed.
 
 `Reconstruct(ctx, client, index, target)` returns `([]modrinth.LockedFile, []string, error)` for independent index validation. `Pack{Index, Warnings}` exposes parsed metadata. `ExportOptions{Name, VersionID, Target, ConfigPaths}` includes no config unless explicitly selected. Pack import is currently stable-only, even when the existing mod policy permits prereleases.
-
-See [`docs/modrinth-and-modpacks.md`](../../docs/modrinth-and-modpacks.md) for transaction recovery, bounds, unsupported archive content, and integration obligations.

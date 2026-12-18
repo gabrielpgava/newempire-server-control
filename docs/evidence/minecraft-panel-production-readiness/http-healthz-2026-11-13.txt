@@ -1,0 +1,17 @@
+Command:
+curl -i --max-time 5 http://127.0.0.1:18080/healthz
+
+Result:
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+Content-Type: application/json
+Referrer-Policy: no-referrer
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Date: Fri, 13 Nov 2026 16:11:15 GMT
+Content-Length: 16
+
+{"status":"ok"}
+
+Port note:
+Port 8080 was occupied by Docker Desktop when checked, so the existing task-owned QA server on 127.0.0.1:18080 was used. No unrelated listener was stopped.

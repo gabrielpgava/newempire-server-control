@@ -37,6 +37,8 @@ type Event struct {
 	OccurredAt time.Time `json:"occurred_at"`
 }
 
+func (e Event) Summary() string { return eventMessage(e.Kind) }
+
 func (e Event) Validate() error {
 	if !model.ValidID(e.ID) || (e.InstanceID != "" && !model.ValidID(e.InstanceID)) || (e.JobID != "" && !model.ValidID(e.JobID)) {
 		return errors.New("notification IDs must be 32 lowercase hexadecimal characters")

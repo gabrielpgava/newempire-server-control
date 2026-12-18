@@ -1,0 +1,6 @@
+Date UTC: 2026-11-15T17:44:18Z
+uname -s: Darwin
+systemctl: not installed
+java: /usr/bin/java
+Disposable E2E prerequisite: GET /api/v1/java returned HTTP 503, the UI reported no Java executables configured, and Create Fabric server was disabled (see playwright/production-readiness-2026-11-15/playwright-workflow.json).
+Conclusion: native Linux/systemd and real two-instance Fabric lifecycle are NOT_TESTED on this host.

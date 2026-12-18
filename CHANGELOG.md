@@ -2,6 +2,24 @@
 
 All entries are in English. Published releases use Semantic Versioning.
 
+## [Unreleased]
+
+### Added
+
+- Recoverable instance duplication and archive/restore workflows, durable job recovery, selective backup profiles, runtime and content recovery records, and a global operational overview.
+- Current availability flags for systemd metrics, persisted scheduling checks, authenticated local health reporting, and an operator runbook.
+- Reproducible Chromium E2E workflows for setup, sign-in, administration, responsive layouts, file safety, schedules, and update policies.
+
+### Fixed
+
+- Require current preview hashes for offline and remote CLI restore; keep backup preview read-only when the requested store is absent.
+- Restrict the panel's HTTP listener to loopback, reject new schedules for inactive instances, and keep administrator-only file routes out of viewer UI requests.
+- Show inline validation for unsafe folder names, preserve touch-sized upload controls, and keep browser E2E discovery out of active Stryker sandboxes.
+
+### Readiness
+
+Local tests, builds, and the security command have executed; the supported Linux/systemd two-Fabric acceptance scenario and mandatory quality gates remain unresolved. See [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md). No release is claimed.
+
 ## [0.1.0] - 2026-11-03
 
 ### Added

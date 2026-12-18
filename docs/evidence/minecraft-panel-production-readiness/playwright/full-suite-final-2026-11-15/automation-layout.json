@@ -1,0 +1,602 @@
+{
+  "desktopLayout": {
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "deviceScaleFactor": 1
+    },
+    "documentWidth": 1440,
+    "verticalScrollOwners": [
+      "document"
+    ],
+    "horizontalRegions": [],
+    "touchTargets": [
+      {
+        "label": "Skip to content",
+        "width": 126,
+        "height": 49
+      },
+      {
+        "label": "New EmpireServer Control",
+        "width": 202,
+        "height": 73
+      },
+      {
+        "label": "Dashboard",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Console",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Files",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Worlds",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Mods",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Backups",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Players",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Automation",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Overview",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Archived instances",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Jobs",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Settings",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Application updates",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Select an instanceSource survival",
+        "width": 300,
+        "height": 40
+      },
+      {
+        "label": "Add an instance",
+        "width": 133,
+        "height": 38
+      },
+      {
+        "label": "Sign out",
+        "width": 44,
+        "height": 38
+      },
+      {
+        "label": "dddddddd",
+        "width": 63,
+        "height": 16
+      },
+      {
+        "label": "Delete",
+        "width": 89,
+        "height": 38
+      },
+      {
+        "label": "BackupGraceful restartMod update check",
+        "width": 440,
+        "height": 40
+      },
+      {
+        "label": "",
+        "width": 440,
+        "height": 40
+      },
+      {
+        "label": "",
+        "width": 440,
+        "height": 40
+      },
+      {
+        "label": "Sun",
+        "width": 49,
+        "height": 20
+      },
+      {
+        "label": "Mon",
+        "width": 52,
+        "height": 20
+      },
+      {
+        "label": "Tue",
+        "width": 48,
+        "height": 20
+      },
+      {
+        "label": "Wed",
+        "width": 53,
+        "height": 20
+      },
+      {
+        "label": "Thu",
+        "width": 49,
+        "height": 20
+      },
+      {
+        "label": "Fri",
+        "width": 41,
+        "height": 20
+      },
+      {
+        "label": "Sat",
+        "width": 46,
+        "height": 20
+      },
+      {
+        "label": "Enable schedule",
+        "width": 1098,
+        "height": 20
+      },
+      {
+        "label": "Create schedule",
+        "width": 152,
+        "height": 38
+      }
+    ],
+    "spacing": {
+      "sectionPaddingTop": 24,
+      "headingMarginBottom": 12,
+      "groupGap": 24,
+      "headingRatio": 2,
+      "fieldMarginBottom": 12,
+      "groupRatio": 2
+    }
+  },
+  "wideLayout": {
+    "viewport": {
+      "width": 1920,
+      "height": 1080,
+      "deviceScaleFactor": 1
+    },
+    "documentWidth": 1920,
+    "verticalScrollOwners": [],
+    "horizontalRegions": [],
+    "touchTargets": [
+      {
+        "label": "Skip to content",
+        "width": 126,
+        "height": 49
+      },
+      {
+        "label": "New EmpireServer Control",
+        "width": 202,
+        "height": 73
+      },
+      {
+        "label": "Dashboard",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Console",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Files",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Worlds",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Mods",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Backups",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Players",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Automation",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Overview",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Archived instances",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Jobs",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Settings",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Application updates",
+        "width": 202,
+        "height": 41
+      },
+      {
+        "label": "Select an instanceSource survival",
+        "width": 300,
+        "height": 40
+      },
+      {
+        "label": "Add an instance",
+        "width": 133,
+        "height": 38
+      },
+      {
+        "label": "Sign out",
+        "width": 44,
+        "height": 38
+      },
+      {
+        "label": "dddddddd",
+        "width": 63,
+        "height": 16
+      },
+      {
+        "label": "Delete",
+        "width": 89,
+        "height": 38
+      },
+      {
+        "label": "BackupGraceful restartMod update check",
+        "width": 440,
+        "height": 40
+      },
+      {
+        "label": "",
+        "width": 440,
+        "height": 40
+      },
+      {
+        "label": "",
+        "width": 440,
+        "height": 40
+      },
+      {
+        "label": "Sun",
+        "width": 49,
+        "height": 20
+      },
+      {
+        "label": "Mon",
+        "width": 52,
+        "height": 20
+      },
+      {
+        "label": "Tue",
+        "width": 48,
+        "height": 20
+      },
+      {
+        "label": "Wed",
+        "width": 53,
+        "height": 20
+      },
+      {
+        "label": "Thu",
+        "width": 49,
+        "height": 20
+      },
+      {
+        "label": "Fri",
+        "width": 41,
+        "height": 20
+      },
+      {
+        "label": "Sat",
+        "width": 46,
+        "height": 20
+      },
+      {
+        "label": "Enable schedule",
+        "width": 1466,
+        "height": 20
+      },
+      {
+        "label": "Create schedule",
+        "width": 152,
+        "height": 38
+      }
+    ],
+    "spacing": {
+      "sectionPaddingTop": 24,
+      "headingMarginBottom": 12,
+      "groupGap": 24,
+      "headingRatio": 2,
+      "fieldMarginBottom": 12,
+      "groupRatio": 2
+    }
+  },
+  "mobileLayout": {
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 1
+    },
+    "documentWidth": 390,
+    "verticalScrollOwners": [
+      "document"
+    ],
+    "horizontalRegions": [
+      "Instance schedules"
+    ],
+    "touchTargets": [
+      {
+        "label": "Skip to content",
+        "width": 126,
+        "height": 49
+      },
+      {
+        "label": "Open navigation",
+        "width": 48,
+        "height": 44
+      },
+      {
+        "label": "Select an instanceSource survival",
+        "width": 206,
+        "height": 44
+      },
+      {
+        "label": "Add an instance",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Sign out",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "dddddddd",
+        "width": 63,
+        "height": 44
+      },
+      {
+        "label": "Delete",
+        "width": 89,
+        "height": 44
+      },
+      {
+        "label": "BackupGraceful restartMod update check",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "label": "",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "label": "",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "label": "Sun",
+        "width": 49,
+        "height": 44
+      },
+      {
+        "label": "Mon",
+        "width": 52,
+        "height": 44
+      },
+      {
+        "label": "Tue",
+        "width": 48,
+        "height": 44
+      },
+      {
+        "label": "Wed",
+        "width": 53,
+        "height": 44
+      },
+      {
+        "label": "Thu",
+        "width": 49,
+        "height": 44
+      },
+      {
+        "label": "Fri",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Sat",
+        "width": 46,
+        "height": 44
+      },
+      {
+        "label": "Enable schedule",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "label": "Create schedule",
+        "width": 152,
+        "height": 44
+      }
+    ],
+    "spacing": {
+      "sectionPaddingTop": 24,
+      "headingMarginBottom": 12,
+      "groupGap": 24,
+      "headingRatio": 2,
+      "fieldMarginBottom": 12,
+      "groupRatio": 2
+    }
+  },
+  "mobileEndLayout": {
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 1
+    },
+    "documentWidth": 390,
+    "verticalScrollOwners": [
+      "document"
+    ],
+    "horizontalRegions": [
+      "Instance schedules"
+    ],
+    "touchTargets": [
+      {
+        "label": "Skip to content",
+        "width": 126,
+        "height": 49
+      },
+      {
+        "label": "Open navigation",
+        "width": 48,
+        "height": 44
+      },
+      {
+        "label": "Select an instanceSource survival",
+        "width": 206,
+        "height": 44
+      },
+      {
+        "label": "Add an instance",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Sign out",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "dddddddd",
+        "width": 63,
+        "height": 44
+      },
+      {
+        "label": "Delete",
+        "width": 89,
+        "height": 44
+      },
+      {
+        "label": "BackupGraceful restartMod update check",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "label": "",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "label": "",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "label": "Sun",
+        "width": 49,
+        "height": 44
+      },
+      {
+        "label": "Mon",
+        "width": 52,
+        "height": 44
+      },
+      {
+        "label": "Tue",
+        "width": 48,
+        "height": 44
+      },
+      {
+        "label": "Wed",
+        "width": 53,
+        "height": 44
+      },
+      {
+        "label": "Thu",
+        "width": 49,
+        "height": 44
+      },
+      {
+        "label": "Fri",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Sat",
+        "width": 46,
+        "height": 44
+      },
+      {
+        "label": "Enable schedule",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "label": "Create schedule",
+        "width": 152,
+        "height": 44
+      }
+    ],
+    "spacing": {
+      "sectionPaddingTop": 24,
+      "headingMarginBottom": 12,
+      "groupGap": 24,
+      "headingRatio": 2,
+      "fieldMarginBottom": 12,
+      "groupRatio": 2
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "workflow": "selective-backup-profile-and-preview-bound-restore",
+  "instance": "Source survival",
+  "actions": [
+    "Saved a profile from the discovered world path.",
+    "Created a backup using the saved profile.",
+    "Reviewed exact restore effects.",
+    "Confirmed restore with its current preview hash."
+  ],
+  "screenshots": [
+    "selective-backup-desktop.png",
+    "selective-backup-mobile.png"
+  ],
+  "desktopViewport": {
+    "viewportWidth": 1440,
+    "documentWidth": 1440
+  },
+  "mobileViewport": {
+    "viewportWidth": 390,
+    "documentWidth": 390,
+    "devicePixelRatio": 3,
+    "coarsePointer": true,
+    "touchCapable": true
+  },
+  "profileSaveCount": 1,
+  "backupCount": 1,
+  "restoreCount": 2,
+  "apiFailureCount": 0,
+  "pageErrorCount": 0
+}

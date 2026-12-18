@@ -104,6 +104,9 @@ func Compatible(p Project, v Version, target Target, allowPrerelease bool) error
 	if err := target.Validate(); err != nil {
 		return err
 	}
+	if target.Loader != "fabric" || target.LoaderVersion == "" || len(target.LoaderVersion) > 128 || strings.ContainsAny(target.LoaderVersion, "\x00\r\n") {
+		return errors.New("an exact, valid Fabric Loader version is required for compatibility planning")
+	}
 	if p.ID == "" || v.ProjectID != p.ID || v.ID == "" {
 		return errors.New("project/version identity is missing or inconsistent")
 	}

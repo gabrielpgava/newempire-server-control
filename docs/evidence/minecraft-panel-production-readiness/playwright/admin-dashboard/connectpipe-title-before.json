@@ -1,0 +1,22 @@
+{
+  "browser": "Omowright connectPipe with an owned profile",
+  "url": "http://127.0.0.1:18081/",
+  "page_heading": "Set up your control panel",
+  "document_title": "Overview · New Empire",
+  "desktop": {
+    "css_viewport": { "width": 1440, "height": 900 },
+    "device_scale_factor": 1,
+    "document_scroll_width": 1440,
+    "screenshot": "connectpipe-setup-before-title-desktop.png"
+  },
+  "mobile": {
+    "css_viewport": { "width": 390, "height": 844 },
+    "device_scale_factor": 3,
+    "max_touch_points": 5,
+    "coarse_pointer": true,
+    "document_scroll_width": 390,
+    "screenshot": "connectpipe-setup-before-title-mobile.png"
+  },
+  "console_errors": [],
+  "page_errors": []
+}

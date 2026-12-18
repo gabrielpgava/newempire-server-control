@@ -24,11 +24,13 @@ import (
 	"time"
 
 	"github.com/gabrielpgava/newempire-server-control/internal/auth"
+	"github.com/gabrielpgava/newempire-server-control/internal/backups"
 	"github.com/gabrielpgava/newempire-server-control/internal/config"
 	"github.com/gabrielpgava/newempire-server-control/internal/database"
 	"github.com/gabrielpgava/newempire-server-control/internal/jobs"
 	"github.com/gabrielpgava/newempire-server-control/internal/model"
 	"github.com/gabrielpgava/newempire-server-control/internal/modrinth"
+	"github.com/gabrielpgava/newempire-server-control/internal/scheduler"
 	"github.com/gabrielpgava/newempire-server-control/internal/secrets"
 )
 
@@ -265,6 +267,153 @@ func TestAuthenticationCSRFIsolationAndSecretRedaction(t *testing.T) {
 	}
 }
 
+func TestJobAndScheduleRoutesEnforceInstanceAccessAndAdminCancellation(t *testing.T) {
+	h := newHarness(t, nil)
+	ctx := context.Background()
+
+	other := h.instance
+	other.ID = model.NewID()
+	other.Name = "Second integration fixture"
+	other.Root = filepath.Join(h.app.Config.InstanceDir, other.ID)
+	other.Port = 25566
+	other.RCONPort = 25576
+	other.CreatedAt = time.Now().UTC()
+	if err := os.Mkdir(other.Root, 0770); err != nil {
+		t.Fatal(err)
+	}
+	if err := h.app.Instances.Save(ctx, other); err != nil {
+		t.Fatal(err)
+	}
+
+	viewer, err := h.app.Auth.CreateUser(ctx, "job-viewer", "controlled-password", "viewer", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	viewerSession, err := h.app.Auth.Login(ctx, "job-viewer", "controlled-password", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := h.app.DB.ExecContext(ctx, "INSERT INTO instance_permissions VALUES(?,?,?)", viewer.ID, h.instance.ID, "viewer"); err != nil {
+		t.Fatal(err)
+	}
+	ownSchedule, err := h.app.Schedules.Save(ctx, scheduler.Schedule{
+		InstanceID: h.instance.ID, Kind: "backup", Hour: 3, Weekdays: []int{1}, Timezone: "UTC", Enabled: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	otherSchedule, err := h.app.Schedules.Save(ctx, scheduler.Schedule{
+		InstanceID: other.ID, Kind: "backup", Hour: 3, Weekdays: []int{1}, Timezone: "UTC", Enabled: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	viewerSchedules := decodeResponse[[]scheduler.Schedule](t, h.request(t, http.MethodGet, "/schedules", nil, &viewerSession, false), http.StatusOK)
+	if len(viewerSchedules) != 1 || viewerSchedules[0].ID != ownSchedule.ID {
+		t.Fatalf("viewer schedule scope = %+v, want only %s", viewerSchedules, ownSchedule.ID)
+	}
+	ownerSchedules := decodeResponse[[]scheduler.Schedule](t, h.request(t, http.MethodGet, "/schedules", nil, &h.session, false), http.StatusOK)
+	visibleScheduleIDs := make(map[string]bool, len(ownerSchedules))
+	for _, schedule := range ownerSchedules {
+		visibleScheduleIDs[schedule.ID] = true
+	}
+	if len(ownerSchedules) != 2 || !visibleScheduleIDs[ownSchedule.ID] || !visibleScheduleIDs[otherSchedule.ID] {
+		t.Fatalf("owner schedule list = %+v, want both fixture schedules", ownerSchedules)
+	}
+
+	const payload = `{"credential":"api-job-payload-sentinel"}`
+	insertJob := func(instanceID, state string, cancellable bool) string {
+		t.Helper()
+		id := model.NewID()
+		_, err := h.app.DB.ExecContext(ctx,
+			"INSERT INTO jobs(id,instance_id,kind,payload,state,cancellable,created_at) VALUES(?,?,?,?,?,?,?)",
+			id, instanceID, "api_access_fixture", payload, state, cancellable, time.Now().Unix(),
+		)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	ownJob := insertJob(h.instance.ID, "succeeded", false)
+	otherJob := insertJob(other.ID, "succeeded", false)
+	globalJob := insertJob("", "succeeded", false)
+	cancellableJob := insertJob(h.instance.ID, "running", true)
+	completedJob := insertJob(h.instance.ID, "succeeded", false)
+	if _, err := h.app.DB.ExecContext(ctx, "INSERT INTO job_steps(job_id,time,progress,message) VALUES(?,?,?,?)", ownJob, time.Now().Unix(), 100, "completed fixture step"); err != nil {
+		t.Fatal(err)
+	}
+
+	viewerResponse := h.request(t, http.MethodGet, "/jobs", nil, &viewerSession, false)
+	viewerJobs := decodeResponse[[]jobs.Job](t, viewerResponse, http.StatusOK)
+	visibleToViewer := make(map[string]bool, len(viewerJobs))
+	for _, job := range viewerJobs {
+		visibleToViewer[job.ID] = true
+	}
+	if !visibleToViewer[ownJob] || visibleToViewer[otherJob] || visibleToViewer[globalJob] {
+		t.Fatalf("viewer job scope is wrong: %v", visibleToViewer)
+	}
+	if bytes.Contains(viewerResponse.Body.Bytes(), []byte("api-job-payload-sentinel")) {
+		t.Fatal("job listing exposed a job payload")
+	}
+
+	ownerResponse := h.request(t, http.MethodGet, "/jobs", nil, &h.session, false)
+	ownerJobs := decodeResponse[[]jobs.Job](t, ownerResponse, http.StatusOK)
+	visibleToOwner := make(map[string]bool, len(ownerJobs))
+	for _, job := range ownerJobs {
+		visibleToOwner[job.ID] = true
+	}
+	for _, id := range []string{ownJob, otherJob, globalJob, cancellableJob, completedJob} {
+		if !visibleToOwner[id] {
+			t.Errorf("owner cannot see job %s", id)
+		}
+	}
+	if bytes.Contains(ownerResponse.Body.Bytes(), []byte("api-job-payload-sentinel")) {
+		t.Fatal("admin job listing exposed a job payload")
+	}
+
+	ownDetail := decodeResponse[struct {
+		Job   jobs.Job    `json:"job"`
+		Steps []jobs.Step `json:"steps"`
+	}](t, h.request(t, http.MethodGet, "/jobs/"+ownJob, nil, &viewerSession, false), http.StatusOK)
+	if ownDetail.Job.ID != ownJob || len(ownDetail.Steps) != 1 || ownDetail.Steps[0].Message != "completed fixture step" {
+		t.Fatalf("unexpected visible job detail: %+v", ownDetail)
+	}
+	if bytes.Contains(ownDetail.Job.Payload, []byte("api-job-payload-sentinel")) {
+		t.Fatal("job detail exposed a job payload")
+	}
+	for _, id := range []string{otherJob, globalJob, model.NewID()} {
+		response := h.request(t, http.MethodGet, "/jobs/"+id, nil, &viewerSession, false)
+		if response.Code != http.StatusNotFound {
+			t.Errorf("viewer GET /jobs/%s returned %d, want 404", id, response.Code)
+		}
+	}
+	globalDetail := decodeResponse[struct {
+		Job jobs.Job `json:"job"`
+	}](t, h.request(t, http.MethodGet, "/jobs/"+globalJob, nil, &h.session, false), http.StatusOK)
+	if globalDetail.Job.ID != globalJob || bytes.Contains(globalDetail.Job.Payload, []byte("api-job-payload-sentinel")) {
+		t.Fatalf("unexpected global job detail: %+v", globalDetail.Job)
+	}
+
+	if response := h.request(t, http.MethodPost, "/jobs/"+cancellableJob+"/cancel", map[string]any{}, &viewerSession, true); response.Code != http.StatusForbidden {
+		t.Errorf("viewer cancellation returned %d, want 403", response.Code)
+	}
+	if response := h.request(t, http.MethodPost, "/jobs/"+otherJob+"/cancel", map[string]any{}, &viewerSession, true); response.Code != http.StatusNotFound {
+		t.Errorf("viewer cancellation of another instance returned %d, want 404", response.Code)
+	}
+	decodeResponse[map[string]bool](t, h.request(t, http.MethodPost, "/jobs/"+cancellableJob+"/cancel", map[string]any{}, &h.session, true), http.StatusOK)
+	var state string
+	var cancelRequested bool
+	if err := h.app.DB.QueryRowContext(ctx, "SELECT state,cancel_requested FROM jobs WHERE id=?", cancellableJob).Scan(&state, &cancelRequested); err != nil {
+		t.Fatal(err)
+	}
+	if state != "running" || !cancelRequested {
+		t.Fatalf("cancellation state = %q, requested=%v", state, cancelRequested)
+	}
+	if response := h.request(t, http.MethodPost, "/jobs/"+completedJob+"/cancel", map[string]any{}, &h.session, true); response.Code != http.StatusConflict {
+		t.Errorf("completed job cancellation returned %d, want 409", response.Code)
+	}
+}
+
 func TestFileEditRecoveryBackupRangeAndRestore(t *testing.T) {
 	h := newHarness(t, nil)
 	base := "/instances/" + h.instance.ID
@@ -281,6 +430,10 @@ func TestFileEditRecoveryBackupRangeAndRestore(t *testing.T) {
 	var entry recoveryEntry
 	if err := json.Unmarshal(trash.Result, &entry); err != nil {
 		t.Fatal(err)
+	}
+	recovery := decodeResponse[[]recoveryEntry](t, h.request(t, http.MethodGet, base+"/recovery", nil, &h.session, false), http.StatusOK)
+	if len(recovery) != 1 || recovery[0].Token != entry.Token {
+		t.Fatalf("recovery list = %+v, want trashed entry %s", recovery, entry.Token)
 	}
 	recover := h.queue(t, base+"/files", map[string]any{"operation": "recover", "token": entry.Token, "confirm": true})
 	mustSucceed(t, recover)
@@ -303,7 +456,7 @@ func TestFileEditRecoveryBackupRangeAndRestore(t *testing.T) {
 		t.Fatalf("range download failed: %d", response.Code)
 	}
 	os.WriteFile(filepath.Join(h.instance.Root, "world", "level.dat"), []byte("newer-world-progress"), 0660)
-	restore := h.queue(t, base+"/backups/"+result.Backup.ID+"/restore", map[string]bool{"confirm": true})
+	restore := h.queue(t, base+"/backups/"+result.Backup.ID+"/restore", map[string]any{"confirm": true, "preview_hash": restorePreviewHash(t, h, result.Backup.ID)})
 	mustSucceed(t, restore)
 	world, err := os.ReadFile(filepath.Join(h.instance.Root, "world", "level.dat"))
 	if err != nil || string(world) != "controlled-world-progress" {
@@ -312,6 +465,230 @@ func TestFileEditRecoveryBackupRangeAndRestore(t *testing.T) {
 	var records int
 	if err := h.app.DB.QueryRow("SELECT count(*) FROM audit WHERE instance_id=?", h.instance.ID).Scan(&records); err != nil || records < 6 {
 		t.Fatal("mutations lack audit history")
+	}
+}
+
+func TestFileReadAndExportRoutesPreserveBoundaries(t *testing.T) {
+	h := newHarness(t, nil)
+	base := "/instances/" + h.instance.ID
+	for name, content := range map[string][]byte{
+		"docs/readme.txt":        []byte("visible documentation"),
+		"docs/.NeWempire-lock":   []byte("hidden transaction data"),
+		"docs/server.properties": []byte("rcon.password=hidden"),
+		"public/export.txt":      []byte("archive content"),
+		"binary.dat":             {0, 1, 2},
+		"large.txt":              []byte(strings.Repeat("x", (1<<20)+1)),
+	} {
+		path := filepath.Join(h.instance.Root, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, content, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	outside := filepath.Join(t.TempDir(), "outside.txt")
+	if err := os.WriteFile(outside, []byte("outside instance"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outside, filepath.Join(h.instance.Root, "outside-link.txt")); err != nil {
+		t.Fatal(err)
+	}
+
+	listed := decodeResponse[[]map[string]any](t, h.request(t, http.MethodGet, base+"/files?path=docs", nil, &h.session, false), http.StatusOK)
+	if len(listed) != 1 || listed[0]["path"] != "docs/readme.txt" {
+		t.Fatalf("protected files appeared in listing: %+v", listed)
+	}
+	search := decodeResponse[[]map[string]any](t, h.request(t, http.MethodGet, base+"/files?path=docs&q=readme", nil, &h.session, false), http.StatusOK)
+	if len(search) != 1 || search[0]["path"] != "docs/readme.txt" {
+		t.Fatalf("file search returned unexpected results: %+v", search)
+	}
+	file := h.request(t, http.MethodGet, base+"/file?path=docs/readme.txt", nil, &h.session, false)
+	if file.Code != http.StatusOK || file.Body.String() != "visible documentation" {
+		t.Fatalf("safe file download = %d %q", file.Code, file.Body.String())
+	}
+	for _, test := range []struct {
+		path string
+		code int
+	}{{"server.properties", http.StatusBadRequest}, {"outside-link.txt", http.StatusNotFound}} {
+		response := h.request(t, http.MethodGet, base+"/file?path="+test.path, nil, &h.session, false)
+		if response.Code != test.code {
+			t.Errorf("download of protected path %q returned %d, want %d", test.path, response.Code, test.code)
+		}
+	}
+	for _, path := range []string{"binary.dat", "large.txt"} {
+		response := h.request(t, http.MethodGet, base+"/file?path="+path+"&preview=true", nil, &h.session, false)
+		if response.Code != http.StatusBadRequest {
+			t.Errorf("preview of invalid/oversized file %q returned %d", path, response.Code)
+		}
+	}
+
+	export := h.request(t, http.MethodGet, base+"/export?path=public", nil, &h.session, false)
+	if export.Code != http.StatusOK || export.Header().Get("Content-Type") != "application/zip" {
+		t.Fatalf("safe export = %d %q", export.Code, export.Header().Get("Content-Type"))
+	}
+	archive, err := zip.NewReader(bytes.NewReader(export.Body.Bytes()), int64(export.Body.Len()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	foundExport := false
+	for _, archivedFile := range archive.File {
+		if archivedFile.Name != "public/export.txt" {
+			continue
+		}
+		file, err := archivedFile.Open()
+		if err != nil {
+			t.Fatal(err)
+		}
+		content, err := io.ReadAll(file)
+		file.Close()
+		if err != nil || string(content) != "archive content" {
+			t.Fatalf("exported file content = %q, %v", content, err)
+		}
+		foundExport = true
+	}
+	if !foundExport {
+		t.Fatalf("safe export archive omitted public/export.txt: %+v", archive.File)
+	}
+	blocked := h.request(t, http.MethodGet, base+"/export?path=.", nil, &h.session, false)
+	if blocked.Code != http.StatusBadRequest || !strings.Contains(blocked.Body.String(), "protected configuration") {
+		t.Fatalf("export containing protected configuration = %d %s", blocked.Code, blocked.Body.String())
+	}
+
+	viewer, err := h.app.Auth.CreateUser(context.Background(), "file-viewer", "controlled-password", "viewer", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	viewerSession, err := h.app.Auth.Login(context.Background(), "file-viewer", "controlled-password", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := h.app.DB.Exec("INSERT INTO instance_permissions VALUES(?,?,?)", viewer.ID, h.instance.ID, "viewer"); err != nil {
+		t.Fatal(err)
+	}
+	if response := h.request(t, http.MethodGet, base+"/files", nil, &viewerSession, false); response.Code != http.StatusForbidden {
+		t.Fatalf("viewer file listing returned %d, want 403", response.Code)
+	}
+}
+
+func TestFileMutationRejectsUnsafeRequests(t *testing.T) {
+	h := newHarness(t, nil)
+	base := "/instances/" + h.instance.ID + "/files"
+	for _, test := range []struct {
+		name string
+		body map[string]any
+		want string
+	}{
+		{"unsupported operation", map[string]any{"operation": "chmod", "path": "safe.txt", "confirm": true}, "unsupported file operation"},
+		{"traversal", map[string]any{"operation": "mkdir", "path": "../outside"}, "unsafe relative path"},
+		{"invalid recovery token", map[string]any{"operation": "recover", "token": "invalid", "confirm": true}, "invalid recovery token"},
+		{"protected move destination", map[string]any{"operation": "move", "path": "safe.txt", "destination": "server.properties", "confirm": true}, "use Settings to edit server.properties"},
+		{"missing confirmation", map[string]any{"operation": "trash", "path": "safe.txt"}, "explicit confirmation is required"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			response := h.request(t, http.MethodPost, base, test.body, &h.session, true)
+			var failure map[string]string
+			if response.Code != http.StatusBadRequest || json.Unmarshal(response.Body.Bytes(), &failure) != nil || !strings.Contains(failure["error"], test.want) {
+				t.Fatalf("invalid mutation response = %d %s, want error containing %q", response.Code, response.Body.String(), test.want)
+			}
+		})
+	}
+}
+
+func TestBackupListAndOperationRoutesPreserveOutcomes(t *testing.T) {
+	h := newHarness(t, nil)
+	base := "/instances/" + h.instance.ID + "/backups"
+	for _, test := range []struct {
+		body map[string]any
+		want string
+	}{
+		{map[string]any{"note": strings.Repeat("x", 1001)}, "backup note must not exceed 1000 bytes"},
+		{map[string]any{"format": "rar"}, "backup format must be zip or tar.zst"},
+	} {
+		response := h.request(t, http.MethodPost, base, test.body, &h.session, true)
+		var failure map[string]string
+		if response.Code != http.StatusBadRequest || json.Unmarshal(response.Body.Bytes(), &failure) != nil || failure["error"] != test.want {
+			t.Fatalf("invalid backup request = %d %s, want %q", response.Code, response.Body.String(), test.want)
+		}
+	}
+	created := h.queue(t, base, map[string]any{"note": "listed fixture"})
+	mustSucceed(t, created)
+	var result struct {
+		Backup struct {
+			ID string `json:"id"`
+		} `json:"backup"`
+	}
+	if err := json.Unmarshal(created.Result, &result); err != nil {
+		t.Fatal(err)
+	}
+	remoteID := model.NewID()
+	remote := offsiteRecord{
+		State: "uploaded",
+		Backup: backups.Backup{
+			ID: remoteID, CreatedAt: time.Now().UTC(), Bytes: 42, ArchiveSHA256: "controlled-digest",
+		},
+		Instance: h.instance,
+	}
+	if err := h.app.saveSetting(t.Context(), "backup-remote:"+h.instance.ID+":"+remoteID, remote); err != nil {
+		t.Fatal(err)
+	}
+	localRemote := remote
+	localRemote.Backup.ID = result.Backup.ID
+	if err := h.app.saveSetting(t.Context(), "backup-remote:"+h.instance.ID+":"+result.Backup.ID, localRemote); err != nil {
+		t.Fatal(err)
+	}
+	listed := decodeResponse[[]map[string]any](t, h.request(t, http.MethodGet, base, nil, &h.session, false), http.StatusOK)
+	byID := make(map[string]map[string]any, len(listed))
+	for _, backup := range listed {
+		byID[backup["id"].(string)] = backup
+	}
+	if len(byID) != 2 || byID[result.Backup.ID]["note"] != "listed fixture" || byID[result.Backup.ID]["local"] != true || byID[remoteID]["local"] != false {
+		t.Fatalf("backup listing = %+v, want local and remote-only records", listed)
+	}
+	for _, action := range []string{"verify", "fetch-offsite"} {
+		invalid := h.request(t, http.MethodPost, base+"/invalid/"+action, map[string]any{}, &h.session, true)
+		var failure map[string]string
+		if invalid.Code != http.StatusBadRequest || json.Unmarshal(invalid.Body.Bytes(), &failure) != nil || failure["error"] != "invalid backup identifier" {
+			t.Fatalf("invalid %s request = %d %s", action, invalid.Code, invalid.Body.String())
+		}
+		accepted := h.request(t, http.MethodPost, base+"/"+result.Backup.ID+"/"+action, map[string]any{}, &h.session, true)
+		if accepted.Code != http.StatusAccepted {
+			t.Fatalf("valid %s request returned %d: %s", action, accepted.Code, accepted.Body.String())
+		}
+		var queued struct {
+			ID string `json:"id"`
+		}
+		if err := json.Unmarshal(accepted.Body.Bytes(), &queued); err != nil {
+			t.Fatal(err)
+		}
+		if job := h.wait(t, queued.ID); job.State == "queued" || job.State == "running" {
+			t.Fatalf("%s job did not reach a terminal state: %+v", action, job)
+		}
+	}
+
+	corrupt := filepath.Join(h.app.Config.BackupDir, h.instance.ID, model.NewID()+".json")
+	if err := os.WriteFile(corrupt, []byte("{"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if response := h.request(t, http.MethodGet, base, nil, &h.session, false); response.Code != http.StatusInternalServerError {
+		t.Fatalf("corrupt backup metadata returned %d", response.Code)
+	}
+	if err := os.Remove(corrupt); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := h.app.DB.Exec("DROP TABLE settings"); err != nil {
+		t.Fatal(err)
+	}
+	if response := h.request(t, http.MethodGet, base, nil, &h.session, false); response.Code != http.StatusInternalServerError {
+		t.Fatalf("remote backup listing database failure returned %d", response.Code)
+	}
+	backupDirFile := filepath.Join(t.TempDir(), "not-a-directory")
+	if err := os.WriteFile(backupDirFile, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	h.app.Config.BackupDir = backupDirFile
+	if response := h.request(t, http.MethodGet, base, nil, &h.session, false); response.Code != http.StatusInternalServerError {
+		t.Fatalf("backup root failure returned %d", response.Code)
 	}
 }
 
@@ -335,6 +712,36 @@ func TestOnlineBackupAlwaysReenablesSavingAndOfflineMutationsRejectRunning(t *te
 	h.runtime.mu.Unlock()
 	if !slices.Contains(commands, "save-off") || !slices.Contains(commands, "save-all flush") || commands[len(commands)-1] != "save-on" {
 		t.Fatalf("save sequence did not recover after failure: %v", commands)
+	}
+}
+
+func TestWorldDiscoveryExposesConfiguredRecoveryPaths(t *testing.T) {
+	h := newHarness(t, nil)
+	for _, name := range []string{"world/playerdata", "world/region", "mods", "config"} {
+		if err := os.MkdirAll(filepath.Join(h.instance.Root, name), 0770); err != nil {
+			t.Fatal(err)
+		}
+	}
+	view := decodeResponse[struct {
+		Active        string   `json:"active"`
+		RecoveryPaths []string `json:"recovery_paths"`
+		Worlds        []struct {
+			Path          string   `json:"path"`
+			Active        bool     `json:"active"`
+			Dimensions    []string `json:"dimensions"`
+			RecoveryPaths []string `json:"recovery_paths"`
+		} `json:"worlds"`
+	}](t, h.request(t, http.MethodGet, "/instances/"+h.instance.ID+"/worlds", nil, &h.session, false), http.StatusOK)
+	if view.Active != "world" || len(view.Worlds) != 1 || !view.Worlds[0].Active || view.Worlds[0].Path != "world" {
+		t.Fatalf("world discovery ignored server.properties level-name: %+v", view)
+	}
+	if !slices.Contains(view.Worlds[0].Dimensions, "minecraft:overworld") ||
+		!slices.Contains(view.Worlds[0].RecoveryPaths, "world/playerdata") ||
+		!slices.Contains(view.Worlds[0].RecoveryPaths, "world/region") ||
+		!slices.Contains(view.RecoveryPaths, "server.properties") ||
+		!slices.Contains(view.RecoveryPaths, "mods") ||
+		!slices.Contains(view.RecoveryPaths, "config") {
+		t.Fatalf("world and instance recovery paths were not discovered from existing data: %+v", view)
 	}
 }
 
@@ -387,7 +794,36 @@ type roundTripFunc func(*http.Request) (*http.Response, error)
 func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 func fixtureContent(t *testing.T) *modrinth.Service {
 	t.Helper()
-	jar := []byte("controlled fake JAR bytes")
+	var archive bytes.Buffer
+	writer := zip.NewWriter(&archive)
+	metadata, err := writer.Create("fabric.mod.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := json.Marshal(map[string]any{
+		"schemaVersion": 1,
+		"id":            "fixture_mod",
+		"version":       "1.0.0",
+		"environment":   "server",
+		"depends":       map[string]string{"fabricloader": "*"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := metadata.Write(raw); err != nil {
+		t.Fatal(err)
+	}
+	payload, err := writer.Create("payload.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := payload.Write([]byte("controlled fake JAR bytes")); err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	jar := archive.Bytes()
 	sum := sha512.Sum512(jar)
 	hash := hex.EncodeToString(sum[:])
 	version := map[string]any{"id": "version1", "project_id": "project1", "version_number": "1.0.0", "version_type": "release", "date_published": "2026-01-01T00:00:00Z", "game_versions": []string{"fixture"}, "loaders": []string{"fabric"}, "environment": "server_only", "dependencies": []any{}, "files": []any{map[string]any{"filename": "fixture.jar", "size": len(jar), "primary": true, "url": "https://cdn.modrinth.com/data/project1/versions/version1/fixture.jar", "hashes": map[string]string{"sha512": hash}}}}

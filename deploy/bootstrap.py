@@ -13,9 +13,9 @@ import sys
 import tempfile
 import time
 
-SOURCE_COMMIT = "e0332ed582e4446d450aa1eb1391ae7345e02327"
+SOURCE_COMMIT = "21e0cc3fce8e5ce09d98710be234498b87f3fc0b"
 FILES = {
-    "install.py": "cb8d1fd0b7abc3fb371803612679c108b52a85dced7290de78af39df3212d814",
+    "install.py": "f17f4543e29f7e2359c7bbd96e7ede5b5adc6b76de59e4f151d1a0a6e02d348f",
     "install.sh": "e9171efef22e7dc941a4cf866161cc549a0bd4b0035352fd3e24bb74ab2f6467",
     "verify_release.py": "1dbc963f336721a836b56da47c072cfb9cc87f4a59c38ecc77353a37637803fe",
     "release-public-key.pem": "6fa987ba6fa0a98a74529503328df6edd8e3f570cdc07a750215c99afd488081",
@@ -138,7 +138,9 @@ def main():
         # The existing key verifier requires root-owned, non-writable ancestors.
         with tempfile.TemporaryDirectory(prefix="new-empire-deploy-", dir="/root") as temporary:
             stage = pathlib.Path(temporary)
+            print("Downloading and verifying pinned deployment files...", file=sys.stderr)
             stage_deployment(stage)
+            print("Pinned deployment files verified; starting the native installer.", file=sys.stderr)
             subprocess.run(["/bin/sh", str(stage / "install.sh"), *sys.argv[1:]], check=True, env={"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LANG": "C", "LC_ALL": "C"})
         return 0
     except (OSError, ValueError, http.client.HTTPException, subprocess.SubprocessError) as error:

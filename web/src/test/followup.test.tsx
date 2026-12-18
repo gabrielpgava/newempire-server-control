@@ -109,7 +109,14 @@ describe('offline operator level and backup wording', () => {
   })
   it('qualifies stored verification and leaves current verification as a job', async () => {
     let verificationPath: string | undefined
-    mockAPI((path, init) => { if (init.method === 'POST') { verificationPath = path; return job }; return [{ id: 'backup-id', instance_id: instance.id, created_at: job.created_at, size: 10, sha256: 'expected-hash', note: '', verified: true }] })
+    mockAPI((path, init) => {
+      if (init.method === 'POST') { verificationPath = path; return job }
+      if (path.endsWith('/worlds')) return { active: 'world', worlds: [] }
+      if (path.endsWith('/backups/profiles')) return []
+      if (path.endsWith('/backups/save-recovery')) return { pending: false }
+      if (path.endsWith('/backups')) return [{ id: 'backup-id', instance_id: instance.id, created_at: job.created_at, size: 10, sha256: 'expected-hash', note: '', verified: true }]
+      return []
+    })
     const user = userEvent.setup(); renderUI(<Backups instance={instance} user={owner} />)
     expect(await screen.findByText('Verified when created')).toHaveClass('status-good')
     await user.click(screen.getByRole('button', { name: 'Verify' }))

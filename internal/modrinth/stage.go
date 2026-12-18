@@ -95,10 +95,21 @@ func needsDownload(plan *Plan, file LockedFile) bool {
 func blobPath(file LockedFile) string { return "downloads/" + file.SHA512 + ".jar" }
 
 // Stage downloads only exact official CDN artifacts and never touches instance/world files.
-func (s *Service) Stage(ctx context.Context, stage *os.Root, plan *Plan) error {
+func (s *Service) Stage(ctx context.Context, stage *os.Root, plan *Plan) (resultErr error) {
 	if err := plan.Validate(); err != nil {
 		return err
 	}
+	complete := false
+	defer func() {
+		if complete {
+			return
+		}
+		cleanupErr := stage.RemoveAll("downloads")
+		if manifestErr := stage.Remove(stageManifest); manifestErr != nil && !errors.Is(manifestErr, fs.ErrNotExist) {
+			cleanupErr = errors.Join(cleanupErr, manifestErr)
+		}
+		resultErr = errors.Join(resultErr, cleanupErr)
+	}()
 	if err := ensureDirs(stage, "downloads"); err != nil {
 		return err
 	}
@@ -111,11 +122,17 @@ func (s *Service) Stage(ctx context.Context, stage *os.Root, plan *Plan) error {
 			if err := verifyFile(ctx, stage, name, f.SHA512, f.Size); err != nil {
 				return err
 			}
+			if err := VerifyFabricArtifact(ctx, stage, name, plan.Target); err != nil {
+				return fmt.Errorf("stage %s: %w", f.Filename, err)
+			}
 			continue
 		} else if !errors.Is(err, fs.ErrNotExist) {
 			return err
 		}
 		if err := s.download(ctx, stage, name, f); err != nil {
+			return fmt.Errorf("stage %s: %w", f.Filename, err)
+		}
+		if err := VerifyFabricArtifact(ctx, stage, name, plan.Target); err != nil {
 			return fmt.Errorf("stage %s: %w", f.Filename, err)
 		}
 	}
@@ -128,7 +145,11 @@ func (s *Service) Stage(ctx context.Context, stage *os.Root, plan *Plan) error {
 	if err != nil {
 		return err
 	}
-	return atomicWrite(stage, stageManifest, data)
+	if err := atomicWrite(stage, stageManifest, data); err != nil {
+		return err
+	}
+	complete = true
+	return nil
 }
 
 func (s *Service) download(ctx context.Context, stage *os.Root, name string, file LockedFile) error {
@@ -205,7 +226,7 @@ func writeVerified(ctx context.Context, root *os.Root, name string, src io.Reade
 	return syncDir(root, path.Dir(name))
 }
 
-func verifyStage(ctx context.Context, stage *os.Root, plan *Plan) error {
+func verifyStage(ctx context.Context, root, stage *os.Root, plan *Plan) error {
 	data, err := readOptional(stage, stageManifest, 4096)
 	if err != nil {
 		return err
@@ -219,6 +240,11 @@ func verifyStage(ctx context.Context, stage *os.Root, plan *Plan) error {
 			if err := verifyFile(ctx, stage, blobPath(f), f.SHA512, f.Size); err != nil {
 				return err
 			}
+			if err := VerifyFabricArtifact(ctx, stage, blobPath(f), plan.Target); err != nil {
+				return err
+			}
+		} else if err := VerifyFabricArtifact(ctx, root, "mods/"+f.Filename, plan.Target); err != nil {
+			return err
 		}
 	}
 	for _, f := range plan.Config {

@@ -118,23 +118,32 @@ func writeExclusive(path string, data []byte, mode uint32) error {
 		return err
 	}
 	defer dir.Close()
-	fd, err := unix.Openat(int(dir.Fd()), filepath.Base(path), unix.O_WRONLY|unix.O_CREAT|unix.O_EXCL|unix.O_CLOEXEC|unix.O_NOFOLLOW, mode)
-	if errors.Is(err, unix.EEXIST) {
-		existing, err := readTrusted(path)
-		if err == nil && bytes.Equal(existing, data) {
-			return nil
-		}
-		return errors.New("registration already exists with different contents; stop and review it offline")
-	}
+	name := filepath.Base(path)
+	fd, err := unix.Openat(int(dir.Fd()), name, unix.O_WRONLY|unix.O_CREAT|unix.O_EXCL|unix.O_CLOEXEC|unix.O_NOFOLLOW, mode)
 	if err != nil {
-		return err
+		return existingExclusiveWrite(path, data, err)
 	}
 	f := os.NewFile(uintptr(fd), path)
+	return writeNewExclusiveFile(dir, name, f, data, mode)
+}
+
+func existingExclusiveWrite(path string, data []byte, openErr error) error {
+	if !errors.Is(openErr, unix.EEXIST) {
+		return openErr
+	}
+	existing, err := readTrusted(path)
+	if err == nil && bytes.Equal(existing, data) {
+		return nil
+	}
+	return errors.New("registration already exists with different contents; stop and review it offline")
+}
+
+func writeNewExclusiveFile(dir *os.File, name string, f *os.File, data []byte, mode uint32) error {
 	ok := false
 	defer func() {
 		f.Close()
 		if !ok {
-			_ = unix.Unlinkat(int(dir.Fd()), filepath.Base(path), 0)
+			_ = unix.Unlinkat(int(dir.Fd()), name, 0)
 		}
 	}()
 	if _, err := f.Write(data); err != nil {
@@ -154,7 +163,11 @@ func writeExclusive(path string, data []byte, mode uint32) error {
 }
 
 func lockRegistry() (*os.File, error) {
-	dir, err := trustedDir(filepath.Dir(configPath))
+	return lockRegistryIn(filepath.Dir(configPath))
+}
+
+func lockRegistryIn(registryDir string) (*os.File, error) {
+	dir, err := trustedDir(registryDir)
 	if err != nil {
 		return nil, err
 	}
@@ -229,9 +242,8 @@ func ensureManagedRoot(path string, uid, gid uint32) (*os.File, error) {
 		return nil, err
 	}
 	defer dir.Close()
-	err = unix.Mkdirat(int(dir.Fd()), filepath.Base(path), 0700)
-	created := err == nil
-	if err != nil && !errors.Is(err, unix.EEXIST) {
+	created, err := createManagedRoot(dir, filepath.Base(path))
+	if err != nil {
 		return nil, err
 	}
 	f, err := dataDir(path)
@@ -239,31 +251,49 @@ func ensureManagedRoot(path string, uid, gid uint32) (*os.File, error) {
 		return nil, err
 	}
 	if created {
-		if err := f.Chown(int(uid), int(gid)); err != nil {
-			f.Close()
-			return nil, err
-		}
-		if err := unix.Fchmod(int(f.Fd()), 02770); err != nil {
-			f.Close()
-			return nil, err
-		}
-		if err := f.Sync(); err != nil {
-			f.Close()
-			return nil, err
-		}
-		if err := dir.Sync(); err != nil {
+		if err := initializeManagedRoot(f, dir, uid, gid); err != nil {
 			f.Close()
 			return nil, err
 		}
 	}
-	var st unix.Stat_t
-	if err := unix.Fstat(int(f.Fd()), &st); err != nil {
+	if err := verifyManagedRootOwner(f, uid); err != nil {
 		f.Close()
 		return nil, err
 	}
-	if st.Uid != uid {
-		f.Close()
-		return nil, fmt.Errorf("existing managed root requires panel UID %d; no ownership was changed", uid)
-	}
 	return f, nil
+}
+
+func createManagedRoot(parent *os.File, name string) (bool, error) {
+	err := unix.Mkdirat(int(parent.Fd()), name, 0700)
+	if err == nil {
+		return true, nil
+	}
+	if errors.Is(err, unix.EEXIST) {
+		return false, nil
+	}
+	return false, err
+}
+
+func initializeManagedRoot(root, parent *os.File, uid, gid uint32) error {
+	if err := root.Chown(int(uid), int(gid)); err != nil {
+		return err
+	}
+	if err := unix.Fchmod(int(root.Fd()), 02770); err != nil {
+		return err
+	}
+	if err := root.Sync(); err != nil {
+		return err
+	}
+	return parent.Sync()
+}
+
+func verifyManagedRootOwner(root *os.File, uid uint32) error {
+	var st unix.Stat_t
+	if err := unix.Fstat(int(root.Fd()), &st); err != nil {
+		return err
+	}
+	if st.Uid != uid {
+		return fmt.Errorf("existing managed root requires panel UID %d; no ownership was changed", uid)
+	}
+	return nil
 }

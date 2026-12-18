@@ -135,7 +135,7 @@ func (a *App) exportFiles(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/zip")
 	w.Header().Set("Content-Disposition", "attachment; filename=\"export.zip\"")
-	if err := files.ExportZIP(r.Context(), root, name, w, nil); err != nil {
+	if err := files.ExportZIP(r.Context(), root, name, w, nil, func(p string) bool { return visiblePath(p) == nil }); err != nil {
 		panic(http.ErrAbortHandler)
 	}
 }
@@ -155,33 +155,45 @@ type recoveryEntry struct {
 	CreatedAt int64  `json:"created_at"`
 }
 
+func supportedFileMutation(operation string) bool {
+	switch operation {
+	case "mkdir", "write", "move", "trash", "recover":
+		return true
+	default:
+		return false
+	}
+}
+
+func validateFileMutation(body fileMutation) error {
+	if !supportedFileMutation(body.Operation) {
+		return errors.New("unsupported file operation")
+	}
+	if body.Operation != "recover" {
+		if err := visiblePath(body.Path); err != nil {
+			return err
+		}
+	} else if !model.ValidID(body.Token) {
+		return errors.New("invalid recovery token")
+	}
+	if body.Operation == "move" {
+		if err := visiblePath(body.Destination); err != nil {
+			return err
+		}
+	}
+	if body.Operation != "mkdir" && !body.Confirm {
+		return errors.New("explicit confirmation is required")
+	}
+	return nil
+}
+
 func (a *App) mutateFiles(w http.ResponseWriter, r *http.Request) {
 	var body fileMutation
 	if err := decode(r, &body); err != nil {
 		fail(w, 400, err)
 		return
 	}
-	if body.Operation != "mkdir" && body.Operation != "write" && body.Operation != "move" && body.Operation != "trash" && body.Operation != "recover" {
-		fail(w, 400, errors.New("unsupported file operation"))
-		return
-	}
-	if body.Operation != "recover" {
-		if err := visiblePath(body.Path); err != nil {
-			fail(w, 400, err)
-			return
-		}
-	} else if !model.ValidID(body.Token) {
-		fail(w, 400, errors.New("invalid recovery token"))
-		return
-	}
-	if body.Operation == "move" {
-		if err := visiblePath(body.Destination); err != nil {
-			fail(w, 400, err)
-			return
-		}
-	}
-	if body.Operation != "mkdir" && !body.Confirm {
-		fail(w, 400, errors.New("explicit confirmation is required"))
+	if err := validateFileMutation(body); err != nil {
+		fail(w, 400, err)
 		return
 	}
 	a.enqueue(w, r, instance(r).ID, "file", body)
@@ -680,65 +692,6 @@ func (a *App) applyInstanceImport(w http.ResponseWriter, r *http.Request) {
 	a.enqueue(w, r, instance(r).ID, "import", body)
 }
 
-func copyTree(ctx context.Context, source, destination *os.Root, allowReplace bool) error {
-	return files.Walk(ctx, source, ".", func(name string, info fs.FileInfo) error {
-		if name == "." {
-			return nil
-		}
-		if info.IsDir() {
-			if err := destination.Mkdir(name, 0700); err != nil && !errors.Is(err, fs.ErrExist) {
-				return err
-			}
-			other, err := files.Check(destination, name)
-			if err != nil {
-				return err
-			}
-			if !other.IsDir() {
-				return errors.New("import directory collides with a file")
-			}
-			return nil
-		}
-		if _, err := destination.Lstat(name); err == nil && !allowReplace {
-			return files.ErrExists
-		} else if err != nil && !errors.Is(err, fs.ErrNotExist) {
-			return err
-		}
-		if err := destination.MkdirAll(path.Dir(name), 0700); err != nil {
-			return err
-		}
-		in, err := files.OpenRegular(source, name)
-		if err != nil {
-			return err
-		}
-		defer in.Close()
-		tmp := path.Join(path.Dir(name), ".nesc-copy-"+model.NewID())
-		out, err := destination.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
-		if err != nil {
-			return err
-		}
-		defer destination.Remove(tmp)
-		n, copyErr := files.Copy(ctx, out, in, 32<<30, nil)
-		syncErr := out.Sync()
-		closeErr := out.Close()
-		if err := errors.Join(copyErr, syncErr, closeErr); err != nil {
-			return err
-		}
-		after, err := in.Stat()
-		if err != nil {
-			return err
-		}
-		if n != info.Size() || after.Size() != n || !after.ModTime().Equal(info.ModTime()) {
-			return errors.New("source changed during staged copy")
-		}
-		if !allowReplace {
-			return files.RenameNoReplace(destination, tmp, name)
-		}
-		if old, err := files.Check(destination, name); err == nil && !old.Mode().IsRegular() {
-			return errors.New("import file collides with a directory")
-		}
-		return destination.Rename(tmp, name)
-	})
-}
 func writeManifest(ctx context.Context, parent *os.Root, outer string, data *os.Root) error {
 	m, err := treeManifest(ctx, data, model.NewID())
 	if err != nil {

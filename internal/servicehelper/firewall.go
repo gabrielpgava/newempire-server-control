@@ -37,37 +37,68 @@ func validFirewall(data []byte, table string, port int) bool {
 	wantJSON := fmt.Sprintf(`[{"match":{"op":"!=","left":{"meta":{"key":"iifname"}},"right":"lo"}},{"match":{"op":"==","left":{"payload":{"protocol":"tcp","field":"dport"}},"right":%d}},{"drop":null}]`, port)
 	var want any
 	_ = json.Unmarshal([]byte(wantJSON), &want)
-	counts := map[string]int{}
+	counts := firewallCounts{}
 	for _, entry := range doc.NFTables {
-		if len(entry) != 1 {
+		kind, object, ok := parseFirewallEntry(entry)
+		if !ok {
 			return false
 		}
-		for kind, raw := range entry {
-			if kind == "metainfo" {
-				continue
-			}
-			counts[kind]++
-			var v map[string]any
-			if json.Unmarshal(raw, &v) != nil || v["family"] != "inet" {
-				return false
-			}
-			switch kind {
-			case "table":
-				if v["name"] != table || v["flags"] != nil {
-					return false
-				}
-			case "chain":
-				if v["table"] != table || v["name"] != "rcon" || v["type"] != "filter" || v["hook"] != "input" || v["prio"] != float64(-150) || v["policy"] != "accept" {
-					return false
-				}
-			case "rule":
-				if v["table"] != table || v["chain"] != "rcon" || !reflect.DeepEqual(v["expr"], want) {
-					return false
-				}
-			default:
-				return false
-			}
+		if kind == "metainfo" {
+			continue
+		}
+		if !counts.add(kind) || !validFirewallObject(kind, object, table, want) {
+			return false
 		}
 	}
-	return counts["table"] == 1 && counts["chain"] == 1 && counts["rule"] == 1
+	return counts.table == 1 && counts.chain == 1 && counts.rule == 1
+}
+
+type firewallCounts struct{ table, chain, rule int }
+
+func (c *firewallCounts) add(kind string) bool {
+	switch kind {
+	case "table":
+		c.table++
+	case "chain":
+		c.chain++
+	case "rule":
+		c.rule++
+	default:
+		return false
+	}
+	return true
+}
+
+func parseFirewallEntry(entry map[string]json.RawMessage) (string, map[string]any, bool) {
+	if len(entry) != 1 {
+		return "", nil, false
+	}
+	for kind, raw := range entry {
+		if kind == "metainfo" {
+			return kind, nil, true
+		}
+		var object map[string]any
+		if err := json.Unmarshal(raw, &object); err != nil || object["family"] != "inet" {
+			return kind, nil, false
+		}
+		return kind, object, true
+	}
+	return "", nil, false
+}
+
+func validFirewallObject(kind string, object map[string]any, table string, want any) bool {
+	switch kind {
+	case "table":
+		return object["name"] == table && object["flags"] == nil
+	case "chain":
+		return validRCONChain(object, table)
+	case "rule":
+		return object["table"] == table && object["chain"] == "rcon" && reflect.DeepEqual(object["expr"], want)
+	default:
+		return false
+	}
+}
+
+func validRCONChain(object map[string]any, table string) bool {
+	return object["table"] == table && object["name"] == "rcon" && object["type"] == "filter" && object["hook"] == "input" && object["prio"] == float64(-150) && object["policy"] == "accept"
 }

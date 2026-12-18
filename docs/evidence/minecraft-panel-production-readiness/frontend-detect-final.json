@@ -1,0 +1,32 @@
+{
+  "server": "Vite production bundle on loopback with deterministic API fixtures",
+  "browser": "installed Chrome through Playwright",
+  "routes": [
+    "archives",
+    "dashboard"
+  ],
+  "themes": [
+    "light"
+  ],
+  "darkThemeSupported": false,
+  "results": {
+    "archives": {
+      "failed": false,
+      "summary": {
+        "error": 0,
+        "warning": 0,
+        "advisory": 0
+      },
+      "findings": []
+    },
+    "dashboard": {
+      "failed": false,
+      "summary": {
+        "error": 0,
+        "warning": 0,
+        "advisory": 0
+      },
+      "findings": []
+    }
+  }
+}

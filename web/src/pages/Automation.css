@@ -1,0 +1,23 @@
+.schedule-operation,
+.schedule-time {
+  white-space: nowrap;
+}
+
+.schedule-days,
+.schedule-next-run {
+  white-space: nowrap;
+}
+
+.schedule-last-job {
+  white-space: nowrap;
+}
+
+.table-scroll tbody td.schedule-last-job a {
+  white-space: nowrap;
+}
+
+.schedule-state .status {
+  max-width: none;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}

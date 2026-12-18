@@ -1,0 +1,9 @@
+.job-state .status {
+  max-width: none;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.table-scroll tbody td.job-id a {
+  white-space: nowrap;
+}

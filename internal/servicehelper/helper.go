@@ -6,6 +6,8 @@ import (
 	"io"
 	"os"
 	"strconv"
+
+	"github.com/gabrielpgava/newempire-server-control/internal/model"
 )
 
 // RefuseRootHTTP must run before the HTTP listener is opened.
@@ -18,31 +20,52 @@ func RefuseRootHTTP() error {
 
 func dispatch(ctx context.Context, r runner, req request, m manifest) ([]byte, error) {
 	if req.op == "panel-update" {
-		return r.run(ctx, systemctl, nil, "start", "--no-block", "new-empire-update.service")
+		return dispatchPanelUpdate(ctx, r)
 	}
-	unit := unitName(req.id)
+	return dispatchInstanceOperation(ctx, r, req, m)
+}
+
+func dispatchInstanceOperation(ctx context.Context, r runner, req request, m manifest) ([]byte, error) {
 	switch req.op {
 	case "protect", "start", "restart":
-		if err := protectRCON(ctx, r, m.Instance); err != nil {
-			return nil, err
-		}
-		if req.op == "protect" {
-			return nil, nil
-		}
-		return r.run(ctx, systemctl, nil, req.op, unit)
+		return dispatchProtectedOperation(ctx, r, req, m.Instance)
 	case "stop":
-		return r.run(ctx, systemctl, nil, "stop", unit)
+		return r.run(ctx, systemctl, nil, "stop", unitName(req.id))
 	case "status":
-		loaded, err := r.run(ctx, systemctl, nil, "show", "--property=LoadState", "--value", unit)
-		if err != nil || string(loaded) != "loaded\n" {
-			return nil, errors.New("registered systemd unit is not loaded")
-		}
-		return r.run(ctx, systemctl, nil, "show", "--property="+statusFields, unit)
+		return dispatchStatus(ctx, r, req.id)
 	case "logs":
-		return r.run(ctx, journalctl, nil, "--unit="+unit, "--lines="+strconv.Itoa(req.lines), "--output=json", "--no-pager", "--quiet")
+		return dispatchLogs(ctx, r, req)
 	default:
 		return nil, errors.New("unsupported runtime operation")
 	}
+}
+
+func dispatchPanelUpdate(ctx context.Context, r runner) ([]byte, error) {
+	return r.run(ctx, systemctl, nil, "start", "--no-block", "new-empire-update.service")
+}
+
+func dispatchProtectedOperation(ctx context.Context, r runner, req request, instance model.Instance) ([]byte, error) {
+	if err := protectRCON(ctx, r, instance); err != nil {
+		return nil, err
+	}
+	if req.op == "protect" {
+		return nil, nil
+	}
+	return r.run(ctx, systemctl, nil, req.op, unitName(req.id))
+}
+
+func dispatchStatus(ctx context.Context, r runner, id string) ([]byte, error) {
+	unit := unitName(id)
+	loaded, err := r.run(ctx, systemctl, nil, "show", "--property=LoadState", "--value", unit)
+	if err != nil || string(loaded) != "loaded\n" {
+		return nil, errors.New("registered systemd unit is not loaded")
+	}
+	return r.run(ctx, systemctl, nil, "show", "--property="+statusFields, unit)
+}
+
+func dispatchLogs(ctx context.Context, r runner, req request) ([]byte, error) {
+	unit := unitName(req.id)
+	return r.run(ctx, journalctl, nil, "--unit="+unit, "--lines="+strconv.Itoa(req.lines), "--output=json", "--no-pager", "--quiet")
 }
 
 // Run implements the validated, restricted runtime-helper CLI.

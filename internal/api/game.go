@@ -109,10 +109,11 @@ func activeWorld(values map[string]string) string {
 }
 
 type worldInfo struct {
-	Name       string   `json:"name"`
-	Path       string   `json:"path"`
-	Active     bool     `json:"active"`
-	Dimensions []string `json:"dimensions"`
+	Name          string   `json:"name"`
+	Path          string   `json:"path"`
+	Active        bool     `json:"active"`
+	Dimensions    []string `json:"dimensions"`
+	RecoveryPaths []string `json:"recovery_paths"`
 }
 
 func (a *App) worlds(w http.ResponseWriter, r *http.Request) {
@@ -148,7 +149,13 @@ func (a *App) worlds(w http.ResponseWriter, r *http.Request) {
 		if hasLevel != nil && entry.Name != active && !slices.Contains(known, entry.Name) {
 			continue
 		}
-		world := worldInfo{Name: entry.Name, Path: entry.Path, Active: entry.Name == active, Dimensions: []string{}}
+		world := worldInfo{Name: entry.Name, Path: entry.Path, Active: entry.Name == active, Dimensions: []string{}, RecoveryPaths: []string{}}
+		for _, recoveryPath := range []string{"region", "playerdata", "stats", "advancements", "data", "entities", "poi", "DIM-1", "DIM1", "dimensions"} {
+			name := entry.Path + "/" + recoveryPath
+			if info, err := files.Check(root, name); err == nil && info.IsDir() {
+				world.RecoveryPaths = append(world.RecoveryPaths, name)
+			}
+		}
 		for _, dimension := range []string{"region", "DIM-1", "DIM1"} {
 			if info, err := files.Check(root, entry.Path+"/"+dimension); err == nil && info.IsDir() {
 				name := dimension
@@ -182,7 +189,13 @@ func (a *App) worlds(w http.ResponseWriter, r *http.Request) {
 		}
 		all = append(all, world)
 	}
-	respond(w, 200, map[string]any{"active": active, "worlds": all})
+	recoveryPaths := []string{}
+	for _, name := range []string{"server.properties", "eula.txt", "whitelist.json", "ops.json", "banned-players.json", "banned-ips.json", "usercache.json", "mods", "config"} {
+		if info, err := files.Check(root, name); err == nil && (info.IsDir() || info.Mode().IsRegular()) {
+			recoveryPaths = append(recoveryPaths, name)
+		}
+	}
+	respond(w, 200, map[string]any{"active": active, "worlds": all, "recovery_paths": recoveryPaths})
 }
 
 type worldRequest struct {

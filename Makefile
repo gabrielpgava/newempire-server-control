@@ -1,6 +1,14 @@
-.PHONY: check test frontend build security dist release-plan release-test release-dry-run test-sandbox
+.DEFAULT_GOAL := help
+
+COMMANDS := help check test frontend local build security dist release-plan release-test release-dry-run test-sandbox
+
+.PHONY: $(COMMANDS)
 
 OUT ?= dist/release-$(VERSION)
+
+help:
+	@printf 'Declared Make commands:\n'
+	@printf '  make %s\n' $(COMMANDS)
 
 check:
 	bash scripts/check.sh
@@ -11,8 +19,13 @@ frontend:
 	npm --prefix web test
 	npm --prefix web run build
 
+local:
+	npm --prefix web ci
+	npm --prefix web run build
+	NEC_DATA_DIR=./data/local go run ./cmd/control serve
+
 test: frontend
-	python3 -B -m unittest discover -s scripts -p '*_test.py'
+	python3 -B -m unittest discover -s scripts/tests -p 'test_*.py'
 	python3 -B -m unittest discover -s deploy -p 'test_*.py'
 	go test -race -count=1 -timeout=5m ./...
 
@@ -35,7 +48,7 @@ release-plan:
 	python3 -B scripts/release.py plan
 
 release-test:
-	python3 -B -m unittest discover -s scripts -p '*_test.py'
+	python3 -B -m unittest discover -s scripts/tests -p 'test_*.py'
 	go test -race -count=1 ./scripts/release
 
 # This creates no tag/release and never reads a private signing key.

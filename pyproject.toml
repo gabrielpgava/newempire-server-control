@@ -1,0 +1,9 @@
+[tool.mutmut]
+source_paths = ["deploy"]
+also_copy = ["install.sh"]
+only_mutate = [
+  "deploy/install.py",
+  "deploy/bootstrap.py",
+  "deploy/verify_release.py",
+]
+pytest_add_cli_args_test_selection = ["-p", "mutmut_fixtures", "deploy"]

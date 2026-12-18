@@ -1,0 +1,15 @@
+FINAL-SOURCE RUN 2026-11-15T17:32:57Z
+$ GOTOOLCHAIN=go1.27.4 make build && make security
+go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+=== Symbol Results ===
+
+No vulnerabilities found.
+
+Your code is affected by 0 vulnerabilities.
+This scan also found 0 vulnerabilities in packages you import and 1
+vulnerability in modules you require, but your code doesn't appear to call these
+vulnerabilities.
+Use '-show verbose' for more details.
+npm --prefix web audit --omit=dev --audit-level=low
+found 0 vulnerabilities
+EXIT_CODE=0

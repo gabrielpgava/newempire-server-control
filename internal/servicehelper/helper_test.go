@@ -55,16 +55,26 @@ func TestPolicyValidation(t *testing.T) {
 		t.Fatal(err)
 	}
 	for name, mutate := range map[string]func(*policy){
-		"root account":      func(p *policy) { p.PanelUser = "root" },
-		"account injection": func(p *policy) { p.PanelUser = "user\nUser=root" },
-		"unsafe root":       func(p *policy) { p.ManagedRoot = "/etc/minecraft" },
-		"broad root":        func(p *policy) { p.ManagedRoot = "/var" },
-		"root traversal":    func(p *policy) { p.ManagedRoot = "/srv/a/../b" },
-		"root overlap":      func(p *policy) { p.AdoptRoots = []string{p.ManagedRoot + "/adopt"} },
-		"empty java":        func(p *policy) { p.JavaPaths = nil },
-		"java arguments":    func(p *policy) { p.JavaPaths = []string{"/usr/bin/java -agentpath=evil"} },
-		"java duplicate":    func(p *policy) { p.JavaPaths = append(p.JavaPaths, p.JavaPaths[0]) },
-		"memory":            func(p *policy) { p.MaxMemoryMB = 0 },
+		"root account":               func(p *policy) { p.PanelUser = "root" },
+		"account injection":          func(p *policy) { p.PanelUser = "user\nUser=root" },
+		"empty managed root":         func(p *policy) { p.ManagedRoot = "" },
+		"unsafe root":                func(p *policy) { p.ManagedRoot = "/etc/minecraft" },
+		"broad root":                 func(p *policy) { p.ManagedRoot = "/var" },
+		"root traversal":             func(p *policy) { p.ManagedRoot = "/srv/a/../b" },
+		"root overlap":               func(p *policy) { p.AdoptRoots = []string{p.ManagedRoot + "/adopt"} },
+		"reserved adoption root":     func(p *policy) { p.AdoptRoots = []string{"/var/tmp/servers"} },
+		"overlapping adoption roots": func(p *policy) { p.AdoptRoots = []string{"/srv/adopt", "/srv/adopt/nested"} },
+		"empty java":                 func(p *policy) { p.JavaPaths = nil },
+		"too many java paths": func(p *policy) {
+			p.JavaPaths = make([]string, 33)
+			for i := range p.JavaPaths {
+				p.JavaPaths[i] = fmt.Sprintf("/usr/lib/jvm/java-%d/bin/java", i)
+			}
+		},
+		"java arguments":   func(p *policy) { p.JavaPaths = []string{"/usr/bin/java -agentpath=evil"} },
+		"java duplicate":   func(p *policy) { p.JavaPaths = append(p.JavaPaths, p.JavaPaths[0]) },
+		"memory":           func(p *policy) { p.MaxMemoryMB = 0 },
+		"excessive memory": func(p *policy) { p.MaxMemoryMB = 1<<20 + 1 },
 	} {
 		t.Run(name, func(t *testing.T) {
 			p := testPolicy()
@@ -87,6 +97,10 @@ func TestInstanceValidation(t *testing.T) {
 		"external not adopted":     func(i *model.Instance) { i.Root = "/srv/adopt/server" },
 		"adopt escape":             func(i *model.Instance) { i.Adopted = true; i.Root = "/srv/adopt-other/server" },
 		"adopt allowroot itself":   func(i *model.Instance) { i.Adopted = true; i.Root = "/srv/adopt" },
+		"invalid UTF-8 name":       func(i *model.Instance) { i.Name = string([]byte{0xff}) },
+		"control character name":   func(i *model.Instance) { i.Name = "Test\nserver" },
+		"missing creation time":    func(i *model.Instance) { i.CreatedAt = time.Time{} },
+		"invalid loader version":   func(i *model.Instance) { i.LoaderVersion = "" },
 		"arbitrary executable":     func(i *model.Instance) { i.JavaPath = "/bin/sh" },
 		"executable arguments":     func(i *model.Instance) { i.JavaPath += " --bad" },
 		"jar traversal":            func(i *model.Instance) { i.Jar = "../outside.jar" },
@@ -96,7 +110,9 @@ func TestInstanceValidation(t *testing.T) {
 		"jar newline":              func(i *model.Instance) { i.Jar = "evil.jar\nExecStart=/bin/sh" },
 		"jar argfile":              func(i *model.Instance) { i.Jar = "@args.jar" },
 		"memory overflow":          func(i *model.Instance) { i.MemoryMB = 8193 },
+		"memory below minimum":     func(i *model.Instance) { i.MemoryMB = 255 },
 		"privileged port":          func(i *model.Instance) { i.Port = 22 },
+		"port exceeds range":       func(i *model.Instance) { i.Port = 65536 },
 		"same ports":               func(i *model.Instance) { i.RCONPort = i.Port },
 		"eula":                     func(i *model.Instance) { i.EULA = false },
 		"id":                       func(i *model.Instance) { i.ID = "bad" },
@@ -118,7 +134,8 @@ func TestInstanceValidation(t *testing.T) {
 }
 
 func TestBoundedJSON(t *testing.T) {
-	for _, text := range []string{`{"unknown":"secret"}`, `{} {}`, `{"id":"x"} trailing`, `{"id":"a","ID":"b"}`, strings.Repeat(" ", maxJSON+1)} {
+	deepJSON := strings.Repeat("[", 65) + "0" + strings.Repeat("]", 65)
+	for _, text := range []string{`{"unknown":"secret"}`, `{} {}`, `{"id":"x"} trailing`, `{"id":"a","ID":"b"}`, `{"nested":{"name":1,"NAME":2}}`, deepJSON, strings.Repeat(" ", maxJSON+1)} {
 		var i model.Instance
 		if err := decode(strings.NewReader(text), &i); err == nil {
 			t.Fatal("accepted invalid/oversize JSON")
@@ -184,6 +201,8 @@ func TestFirewallFailsClosed(t *testing.T) {
 	}
 	for name, data := range map[string][]byte{
 		"empty": nil, "wrong port": firewallJSON(25576), "accept rule": bytes.ReplaceAll(good, []byte(`"drop":null`), []byte(`"accept":null`)), "wrong hook": bytes.ReplaceAll(good, []byte(`"input"`), []byte(`"forward"`)), "wrong priority": bytes.ReplaceAll(good, []byte(`-150`), []byte(`0`)), "wrong interface": bytes.ReplaceAll(good, []byte(`"lo"`), []byte(`"eth0"`)),
+		"unknown nft object": bytes.Replace(good, []byte(`{"metainfo"`), []byte(`{"set":{"family":"inet"}},{"metainfo"`), 1),
+		"duplicate table":    bytes.Replace(good, []byte(`{"metainfo"`), []byte(`{"table":{"family":"inet","name":"nec_`+testID+`"}},{"metainfo"`), 1),
 	} {
 		t.Run(name, func(t *testing.T) {
 			if validFirewall(data, "nec_"+testID, 25575) {
@@ -278,10 +297,16 @@ func TestFixedStatusLogsAndUpdater(t *testing.T) {
 	if _, err := dispatch(context.Background(), r, request{op: "status", id: testID}, manifest{}); err == nil {
 		t.Fatal("missing unit masqueraded as offline")
 	}
+	if _, err := dispatch(context.Background(), r, request{op: "unsupported", id: testID}, manifest{}); err == nil {
+		t.Fatal("unsupported operation was dispatched")
+	}
 }
 
 func TestOutputBound(t *testing.T) {
 	var b boundedBuffer
+	if _, err := b.Write(make([]byte, maxOutput+1)); err == nil || b.Len() != 0 {
+		t.Fatal("oversized write changed the output buffer")
+	}
 	if _, err := b.Write(make([]byte, maxOutput)); err != nil {
 		t.Fatal(err)
 	}

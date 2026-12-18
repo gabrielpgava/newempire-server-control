@@ -1,0 +1,108 @@
+DUPLICATE score=1.00
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/content.go:82-93
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/runtime.go:105-116
+
+DUPLICATE score=1.00
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/files.go:48-51
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/auth/auth.go:63-66
+
+DUPLICATE score=1.00
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/files.go:48-51
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/storage/sign.go:15-18
+
+DUPLICATE score=1.00
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/auth/auth.go:63-66
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/storage/sign.go:15-18
+
+DUPLICATE score=1.00
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/fabric/client.go:371-374
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/fabric/client.go:376-379
+
+DUPLICATE score=1.00
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/modpacks/export.go:204-209
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/modrinth/files.go:300-305
+
+DUPLICATE score=1.00
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/modpacks/export.go:204-209
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/updates/files.go:215-220
+
+DUPLICATE score=1.00
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/modpacks/pack.go:383-390
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/modrinth/plan.go:318-325
+
+DUPLICATE score=1.00
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/modrinth/files.go:300-305
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/updates/files.go:215-220
+
+DUPLICATE score=1.00
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/modrinth/files.go:423-430
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/updates/files.go:158-165
+
+DUPLICATE score=1.00
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/notifications/config.go:116-126
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/storage/config.go:68-78
+
+DUPLICATE score=1.00
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/runtime/systemd.go:73-82
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/runtime/systemd.go:89-98
+
+DUPLICATE score=0.92
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/content.go:174-186
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/files.go:681-693
+
+DUPLICATE score=0.89
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/modpacks/pack.go:410-431
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/modrinth/transaction.go:228-246
+
+DUPLICATE score=0.89
+  /Users/gabrielpgava/GitHub/newempire-server-control/deploy/bootstrap.py:34-49
+  /Users/gabrielpgava/GitHub/newempire-server-control/deploy/install.py:130-145
+
+DUPLICATE score=0.88
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/automation.go:25-34
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/updates.go:44-56
+
+DUPLICATE score=0.88
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/modrinth/client.go:190-203
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/modrinth/client.go:222-235
+
+DUPLICATE score=0.87
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/files.go:681-693
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/instance_archive.go:23-35
+
+DUPLICATE score=0.86
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/content.go:174-186
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/instance_archive.go:23-35
+
+DUPLICATE score=0.86
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/accounts.go:10-30
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/accounts.go:31-51
+
+DUPLICATE score=0.84
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/content.go:82-93
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/files.go:681-693
+
+DUPLICATE score=0.84
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/files.go:681-693
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/runtime.go:105-116
+
+DUPLICATE score=0.83
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/modpacks/export.go:204-209
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/storage/client.go:356-361
+
+DUPLICATE score=0.83
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/modrinth/files.go:300-305
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/storage/client.go:356-361
+
+DUPLICATE score=0.83
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/storage/client.go:356-361
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/updates/files.go:215-220
+
+DUPLICATE score=0.81
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/content.go:82-93
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/content.go:174-186
+
+DUPLICATE score=0.81
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/content.go:174-186
+  /Users/gabrielpgava/GitHub/newempire-server-control/internal/api/runtime.go:105-116
+Wrote /Users/gabrielpgava/GitHub/newempire-server-control/.quality/reports/duplication/dryer-root-nzq1js4u/.metrics/dry.edn

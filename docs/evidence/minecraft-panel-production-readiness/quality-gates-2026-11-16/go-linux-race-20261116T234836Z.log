@@ -1,0 +1,28 @@
+go version go1.27.3 linux/arm64
+ok  	github.com/gabrielpgava/newempire-server-control/cmd/control	83.613s	coverage: 35.2% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/api	142.908s	coverage: 60.6% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/auth	61.307s	coverage: 71.2% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/backups	1.455s	coverage: 77.3% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/config	1.022s	coverage: 76.3% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/database	4.876s	coverage: 76.5% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/fabric	6.367s	coverage: 87.2% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/files	2.297s	coverage: 72.4% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/importer	1.414s	coverage: 72.5% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/instances	1.270s	coverage: 35.8% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/jobs	3.280s	coverage: 55.6% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/lock	1.029s	coverage: 88.2% of statements
+	github.com/gabrielpgava/newempire-server-control/internal/model		coverage: 0.0% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/modpacks	6.029s	coverage: 76.9% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/modrinth	3.573s	coverage: 75.1% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/netguard	1.011s	coverage: 17.9% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/notifications	1.429s	coverage: 85.1% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/panelupdate	1.044s	coverage: 55.1% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/rcon	1.317s	coverage: 86.3% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/runtime	2.103s	coverage: 90.3% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/scheduler	1.041s	coverage: 28.9% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/secrets	1.037s	coverage: 76.8% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/servicehelper	1.214s	coverage: 81.3% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/storage	3.582s	coverage: 88.3% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/updates	10.148s	coverage: 83.7% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/internal/uploads	1.296s	coverage: 74.2% of statements
+ok  	github.com/gabrielpgava/newempire-server-control/web	1.020s	coverage: 75.0% of statements

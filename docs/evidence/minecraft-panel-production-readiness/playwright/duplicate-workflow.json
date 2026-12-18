@@ -1,0 +1,27 @@
+{
+  "workflow": "review-and-create-instance-duplicate",
+  "source": "Source survival",
+  "duplicate": "Copied survival",
+  "actions": [
+    "Opened the source dashboard.",
+    "Reviewed selected ports and world data.",
+    "Confirmed creation after reviewing the preview.",
+    "Followed the completed job to the new instance."
+  ],
+  "screenshots": [
+    "duplicate-review-desktop.png",
+    "duplicate-review-mobile.png"
+  ],
+  "desktopViewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "mobileViewport": {
+    "viewportWidth": 390,
+    "documentWidth": 390
+  },
+  "previewCount": 1,
+  "applyCount": 1,
+  "apiFailureCount": 0,
+  "pageErrorCount": 0
+}

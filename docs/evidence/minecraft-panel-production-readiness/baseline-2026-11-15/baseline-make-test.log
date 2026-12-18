@@ -1,0 +1,104 @@
+npm --prefix web ci
+
+added 343 packages, and audited 344 packages in 5s
+
+66 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   fsevents@2.3.3 (install: (install scripts present))
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+npm --prefix web run typecheck
+
+> newempire-admin-web@0.1.0 typecheck
+> tsc -b
+
+npm --prefix web test
+
+> newempire-admin-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /private/var/folders/9b/_93lfybj5992zvh8qn4ybgf00000gn/T/tmp.MNDv001RS6/baseline-snapshot/web
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+
+ Test Files  8 passed (8)
+      Tests  108 passed (108)
+   Start at  22:42:13
+   Duration  3.25s (tests 52%, environment 30%, import 7%, transform 5%, setup 4%)
+
+npm --prefix web run build
+
+> newempire-admin-web@0.1.0 build
+> tsc -b && vite build
+
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 1648 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.50 kB │ gzip:   0.30 kB
+dist/assets/index-tp6Uw0dI.css   26.93 kB │ gzip:   6.98 kB
+dist/assets/index-BlRWjtTq.js   445.21 kB │ gzip: 130.74 kB
+
+[32m✓ built in 234ms[39m
+python3 -B -m unittest discover -s scripts/tests -p 'test_*.py'
+..................
+----------------------------------------------------------------------
+Ran 18 tests in 1.071s
+
+OK
+python3 -B -m unittest discover -s deploy -p 'test_*.py'
+...............ss..................s..............
+----------------------------------------------------------------------
+Ran 50 tests in 0.892s
+
+OK (skipped=3)
+go test -race -count=1 -timeout=5m ./...
+go: downloading golang.org/x/sys v0.49.0
+go: downloading github.com/go-chi/chi/v5 v5.5.0
+go: downloading golang.org/x/crypto v0.58.0
+go: downloading github.com/klauspost/compress v1.20.3
+go: downloading github.com/tus/tusd/v2 v2.10.1
+go: downloading modernc.org/sqlite v1.61.1
+go: downloading golang.org/x/exp v0.0.0-20260611194520-c48552f49976
+go: downloading modernc.org/libc v1.79.0
+go: downloading github.com/google/uuid v1.6.0
+go: downloading github.com/ncruces/go-strftime v1.1.0
+go: downloading github.com/dustin/go-humanize v1.1.0
+go: downloading github.com/mattn/go-isatty v0.0.24
+go: downloading modernc.org/memory v1.12.1
+go: downloading modernc.org/mathutil v1.7.1
+go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+ok  	github.com/gabrielpgava/newempire-server-control/cmd/control	38.673s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/api	77.669s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/auth	35.932s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/backups	1.896s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/config	1.252s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/database	2.830s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/fabric	4.991s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/files	1.919s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/importer	1.863s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/instances	1.562s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/jobs	1.788s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/lock	1.237s
+?   	github.com/gabrielpgava/newempire-server-control/internal/model	[no test files]
+ok  	github.com/gabrielpgava/newempire-server-control/internal/modpacks	2.776s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/modrinth	4.225s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/netguard	1.239s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/notifications	1.653s
+?   	github.com/gabrielpgava/newempire-server-control/internal/panelupdate	[no test files]
+ok  	github.com/gabrielpgava/newempire-server-control/internal/rcon	1.379s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/runtime	2.292s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/scheduler	1.275s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/secrets	1.405s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/servicehelper	1.338s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/storage	4.108s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/updates	8.654s
+ok  	github.com/gabrielpgava/newempire-server-control/internal/uploads	1.947s
+ok  	github.com/gabrielpgava/newempire-server-control/web	1.268s
