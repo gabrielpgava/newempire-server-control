@@ -2,9 +2,9 @@
 
 A self-hosted control panel for headless Minecraft Java/Fabric servers. It uses Go, an embedded React interface, and SQLite. Linux with systemd is the primary runtime.
 
-**Evaluation-stage software.** A signed release or passing local checks is not proof of a verified host deployment. Test with disposable data before trusting valuable worlds.
+**Evaluation-stage software.** The first signed stable release ([v0.1.0](https://github.com/gabrielpgava/newempire-server-control/releases/tag/v0.1.0), Linux amd64/arm64) is published, but a signed release or passing local checks is not proof of a verified host deployment. Test with disposable data before trusting valuable worlds.
 
-See [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) for current evidence, tested boundaries, and unresolved production blockers.
+See [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) and [docs/acceptance.md](docs/acceptance.md) for current evidence, tested boundaries, and unresolved production blockers.
 
 ## Install on Linux
 
