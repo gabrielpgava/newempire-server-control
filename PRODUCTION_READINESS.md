@@ -1,13 +1,19 @@
 # New Empire Server Control Production Readiness
 
-**Decision date:** 2026-11-16  
-**Status:** **NOT PRODUCTION READY**
+**Decision date:** 2026-12-18 (supersedes 2026-11-16 functional hosting blockers; quality-gates baseline preserved below)  
+**Status:** **NOT PRODUCTION READY** (Functional hosting live-verified on Debian 13 ARM64 at `86c9bb5`; blocked on `quality-gates-remediation`, physical amd64 validation, published signed `v0.2.0` release, and live self-updater rollback drill)
 
 This report evaluates the current shared checkout and the evidence listed below. The worktree is intentionally dirty and contains pre-existing, separate quality-gates-remediation work. No existing files, credentials, or server data were reset or discarded. The linked command logs, browser artifacts, and review records identify the inspected behavior and source boundaries.
 
 The PRD has 14 numbered functional requirements; the user-requested scope names 20 production-readiness areas. The table below is an explicit crosswalk derived from the Intent, PRD, test plan, and user objective, rather than a claim that the original prompt assigned these exact numbers.
 
-## Decision summary
+## Update — 2026-12-18 live Debian 13 ARM64 hosting verification (`86c9bb5`)
+
+Subsequent commits merged to `origin/main` (PRs `#18`–`#24`, `2d555dd` through `86c9bb5`) resolved the functional automated-hosting gaps noted in the 2026-11-16 snapshot below and passed live verification on a disposable Debian 13.8 ARM64 QEMU guest (`systemd 257`, `sudo 1.9.16p2`, `nftables v1.1.3`, `OpenJDK 21.0.13.1`, Fabric `1.21.1`): per-instance `auto_start` and `auto_restart_on_crash` recovery policies, runtime-update startup log verification (`runtime_jobs.go`), unified `backup-capture` + `restore-commit` sudoers and panel-owned staging/recovery workspaces (`ADR-0007`), `treeStatManifest` restore preview with `0600` Minecraft files, full verified online backup + offline restore, RCON firewall enforcement, and panel restart without disrupting Minecraft PID. See [`docs/evidence/automated-hosting-readiness/linux-systemd-acceptance-2026-12-17.md`](docs/evidence/automated-hosting-readiness/linux-systemd-acceptance-2026-12-17.md) and [`docs/acceptance.md`](docs/acceptance.md).
+
+Remaining blockers preventing a `PRODUCTION READY` declaration remain: (1) `quality-gates-remediation` (CRAP, duplication, Go/Python/TypeScript mutation gates still open in the preserved worktree), (2) publishing a signed `v0.2.0` release for `install.sh` + live `new-empire-update` rollback verification with running Minecraft, and (3) physical amd64 validation.
+
+## Historical baseline — 2026-11-16 decision summary
 
 The required local Go race suites, final repository regression suite, production build, and security command completed successfully. The root `make test` run on 2026-11-16 passed 113 frontend tests, all Go race packages, 18 script tests, and 50 deployment tests with three root-only tests skipped on macOS. The complete Chromium workflow suite previously passed 18 tests after the E2E runner was corrected to exclude active Stryker sandboxes. The live HTTP endpoint returned the expected response, and the actual sign-in page was checked at desktop and mobile sizes.
 
