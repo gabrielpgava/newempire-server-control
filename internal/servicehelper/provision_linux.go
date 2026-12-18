@@ -407,7 +407,18 @@ func provisionDataRoot(instance model.Instance, panel, mc account) (*os.File, er
 	if instance.Adopted {
 		return dataDir(instance.Root)
 	}
-	return ensureManagedRoot(instance.Root, panel.uid, mc.gid)
+	root, err := ensureManagedRoot(instance.Root, panel.uid, mc.gid)
+	if err != nil {
+		return nil, err
+	}
+	parentDir := filepath.Dir(instance.Root)
+	for _, workspace := range []string{".nesc-staging", ".nesc-recovery-" + instance.ID} {
+		if err := ensurePanelManagedDir(parentDir, workspace, panel.uid, panel.gid); err != nil {
+			root.Close()
+			return nil, err
+		}
+	}
+	return root, nil
 }
 
 func requireProvisionUnitStopped(ctx context.Context, r runner, id string, uid uint32, unitPath string) error {

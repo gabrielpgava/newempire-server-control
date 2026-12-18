@@ -12,7 +12,7 @@ Never reuse an already listed number, even if the work was performed in an isola
 
 ## Next available number
 
-`ADR-0007`
+`ADR-0008`
 
 ## Registered ADRs
 
@@ -24,3 +24,4 @@ Never reuse an already listed number, even if the work was performed in an isola
 | ADR-0004 | [Do not stop Minecraft during scheduled backup recovery](ADR-0004-scheduled-backup-save-recovery.md) | `non-disruptive-scheduled-backups` |
 | ADR-0005 | [Capture managed online backups as the instance user](ADR-0005-online-backup-instance-identity.md) | `non-disruptive-scheduled-backups` |
 | ADR-0006 | [Per-instance recovery policy, startup log verification, and installer hosting defaults](ADR-0006-instance-recovery-and-installer-hosting-defaults.md) | `automated-hosting-readiness` |
+| ADR-0007 | [Panel-owned same-filesystem restore/trash workspaces and privileged restore-commit](ADR-0007-managed-restore-staging-and-privileged-commit.md) | `automated-hosting-readiness` |

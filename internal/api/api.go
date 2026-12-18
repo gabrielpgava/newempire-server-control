@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/gabrielpgava/newempire-server-control/internal/auth"
+	"github.com/gabrielpgava/newempire-server-control/internal/backups"
 	"github.com/gabrielpgava/newempire-server-control/internal/config"
 	"github.com/gabrielpgava/newempire-server-control/internal/database"
 	"github.com/gabrielpgava/newempire-server-control/internal/fabric"
@@ -57,6 +58,7 @@ type App struct {
 	Content       *modrinth.Service
 	Provision     func(context.Context, model.Instance, bool) error
 	Prepare       func(context.Context, model.Instance) error
+	CommitRestore func(context.Context, model.Instance, string) (backups.RestoreResult, error)
 	uploadRoot    *os.Root
 	cancel        context.CancelFunc
 	wg            sync.WaitGroup

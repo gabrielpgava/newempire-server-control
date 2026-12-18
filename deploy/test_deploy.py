@@ -387,6 +387,7 @@ class ReleaseVerificationTests(unittest.TestCase):
             with contextlib.redirect_stdout(output), mock.patch.object(installer, "directory", directory), mock.patch.object(installer, "ensure_panel", return_value=(1000, 1000)), mock.patch.object(installer, "write_once"), mock.patch.object(installer, "current"), mock.patch.object(installer, "command") as command, mock.patch.object(installer.os, "readlink", side_effect=FileNotFoundError):
                 installer.install(installer.argparse.Namespace(version="1.2.0"), stage, ["/usr/bin/java"])
         self.assertIn((installer.INSTALL + "/updates", (0, 0), 0o700), calls)
+        self.assertIn((installer.MANAGED + "/.nesc-staging", (1000, 1000), 0o700), calls)
         self.assertIn((installer.DATA, (1000, 1000), 0o700), calls)
         self.assertEqual(command.call_args.args, ("/usr/bin/systemctl", "enable", "--now", "new-empire-control.service"))
         self.assertLess(output.getvalue().index("Starting"), output.getvalue().index("enabled and started"))
@@ -453,10 +454,12 @@ class InstallerMainTests(unittest.TestCase):
         self.assertLess(output.index("Installed signed release"), output.index("First-owner setup code:"))
         self.assertNotIn("install-service", output)
 
-    def test_sudoers_allows_backup_capture_operation(self):
+    def test_sudoers_allows_backup_capture_and_restore_commit_operations(self):
         policy = (HERE / "sudoers/new-empire-control").read_text()
         self.assertIn("backup-capture", policy)
+        self.assertIn("restore-commit", policy)
         self.assertRegex("backup-capture " + "a" * 32, r"^(start|stop|restart|status|prepare|reconfigure|backup-capture) [0-9a-f]{32}$")
+        self.assertRegex("restore-commit " + "a" * 32 + " " + "b" * 32, r"^restore-commit [0-9a-f]{32} [0-9a-f]{32}$")
 
     def test_install_failure_does_not_report_setup_code_or_success(self):
         failure = installer.subprocess.CalledProcessError(1, ["systemctl", "enable", "--now"])

@@ -297,3 +297,51 @@ func verifyManagedRootOwner(root *os.File, uid uint32) error {
 	}
 	return nil
 }
+
+func ensurePanelManagedDir(parentPath, name string, uid, gid uint32) error {
+	parent, err := trustedDir(parentPath)
+	if err != nil {
+		return err
+	}
+	defer parent.Close()
+	parentDev, _, err := identity(parent)
+	if err != nil {
+		return err
+	}
+	created, err := createManagedRoot(parent, name)
+	if err != nil {
+		return err
+	}
+	fd, err := unix.Openat(int(parent.Fd()), name, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0)
+	if err != nil {
+		return errors.New("panel workspace directory is unavailable, linked, or not a directory")
+	}
+	dir := os.NewFile(uintptr(fd), name)
+	defer dir.Close()
+	if created {
+		if err := initializePanelManagedDir(dir, parent, uid, gid); err != nil {
+			return err
+		}
+	}
+	var st unix.Stat_t
+	if err := unix.Fstat(int(dir.Fd()), &st); err != nil {
+		return err
+	}
+	if st.Mode&unix.S_IFMT != unix.S_IFDIR || st.Uid != uid || st.Gid != gid || st.Mode&0077 != 0 || uint64(st.Dev) != parentDev {
+		return fmt.Errorf("existing panel workspace %s has unsafe ownership or permissions", name)
+	}
+	return nil
+}
+
+func initializePanelManagedDir(dir, parent *os.File, uid, gid uint32) error {
+	if err := dir.Chown(int(uid), int(gid)); err != nil {
+		return err
+	}
+	if err := unix.Fchmod(int(dir.Fd()), 0700); err != nil {
+		return err
+	}
+	if err := dir.Sync(); err != nil {
+		return err
+	}
+	return parent.Sync()
+}
