@@ -190,6 +190,26 @@ describe('immutable host configuration and property dirty state', () => {
     renderUI(<Settings user={owner} instance={instance} instances={[instance]} />)
     expect(await screen.findByText('Applied property changes are pending a server restart.')).toBeVisible()
   })
+  it('saves instance boot and crash recovery policy for admins', async () => {
+    let sent: { path: string; method?: string; body: unknown } | undefined
+    mockAPI((path, init) => {
+      if (init.method === 'PUT') { sent = { path, method: init.method, body: JSON.parse(String(init.body)) }; return instance }
+      return { properties: { motd: 'Original' }, restart_required: false }
+    })
+    const user = userEvent.setup()
+    renderUI(<Settings user={owner} instance={{ ...instance, auto_start: false, auto_restart_on_crash: true }} instances={[instance]} />)
+    const autoStart = await screen.findByRole('checkbox', { name: /Start automatically on host boot/ })
+    const autoRestart = screen.getByRole('checkbox', { name: /Restart automatically on unexpected crash/ })
+    expect(autoStart).not.toBeChecked()
+    expect(autoRestart).toBeChecked()
+    await user.click(autoStart)
+    await user.click(screen.getByRole('button', { name: 'Save recovery policy' }))
+    await waitFor(() => expect(sent).toEqual({
+      path: `/instances/${instance.id}/recovery-policy`,
+      method: 'PUT',
+      body: { auto_start: true, auto_restart_on_crash: true },
+    }))
+  })
 })
 
 describe('local and offsite backup boundaries', () => {

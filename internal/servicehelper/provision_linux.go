@@ -450,6 +450,10 @@ func persistProvisionedManifestAt(ctx context.Context, r runner, req request, m 
 		}
 	}
 	_, err = r.run(ctx, systemctl, nil, "daemon-reload")
+	if err != nil || req.op != "reconfigure" || m.Instance.AutoStart {
+		return err
+	}
+	_, err = r.run(ctx, systemctl, nil, "disable", unitName(m.Instance.ID))
 	return err
 }
 

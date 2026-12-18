@@ -306,7 +306,7 @@ def print_installation_access():
         if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username or parsed.password:
             raise ValueError("invalid dashboard URL")
         print("Dashboard URL: " + url)
-        print("Default localhost address (fresh installs): http://127.0.0.1:8080 (http://localhost:8080)")
+        print("Default loopback address (fresh installs): http://127.0.0.1:8080 (use the exact Dashboard URL above for CSRF/origin checks)")
         addresses = local_addresses()
         print("Local interface addresses (not dashboard listeners): " + (", ".join(addresses) if addresses else "unavailable"))
         print("Loopback is the default. Remote access requires an SSH tunnel or a configured HTTPS reverse proxy; no network binding was changed.")
@@ -415,7 +415,7 @@ def main():
             install(args, stage, java_paths)
         print("Installed signed release " + args.version + ".")
         print_installation_access()
-        print("Minecraft instances require independent root registration with install-service; none were started.")
+        print("No Minecraft instances were started. Create, import, or adopt instances in the dashboard after completing first-owner setup.")
     except (ValueError, TypeError, KeyError, OSError, EOFError, tarfile.TarError, subprocess.SubprocessError) as error:
         parser.exit(1, "Installation stopped: " + str(error) + ". Existing instance data was not modified. Review partial host setup before retrying.\n")
 

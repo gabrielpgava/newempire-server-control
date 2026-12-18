@@ -114,3 +114,40 @@ func (a *App) applyRuntime(w http.ResponseWriter, r *http.Request) {
 	}
 	a.enqueue(w, r, instance(r).ID, "runtime", body)
 }
+
+type recoveryPolicyRequest struct {
+	AutoStart          bool `json:"auto_start"`
+	AutoRestartOnCrash bool `json:"auto_restart_on_crash"`
+}
+
+func (a *App) updateRecoveryPolicy(w http.ResponseWriter, r *http.Request) {
+	var body recoveryPolicyRequest
+	if err := decode(r, &body); err != nil {
+		fail(w, 400, err)
+		return
+	}
+	i := instance(r)
+	if err := a.checkRestorePending(r.Context(), i.ID); err != nil {
+		fail(w, 409, err)
+		return
+	}
+	if err := a.assertStopped(r.Context(), i); err != nil {
+		fail(w, 409, err)
+		return
+	}
+	i.AutoStart = body.AutoStart
+	i.AutoRestartOnCrash = body.AutoRestartOnCrash
+	if err := a.provision(r.Context(), i, true); err != nil {
+		fail(w, 500, err)
+		return
+	}
+	if err := a.Instances.Update(r.Context(), i); err != nil {
+		fail(w, 500, err)
+		return
+	}
+	if err := a.audit(r.Context(), session(r).User.ID, "instance.recovery_policy", i.ID, fmt.Sprintf("auto_start=%t auto_restart_on_crash=%t", i.AutoStart, i.AutoRestartOnCrash)); err != nil {
+		fail(w, 500, err)
+		return
+	}
+	respond(w, 200, i)
+}

@@ -370,10 +370,16 @@ func unitName(id string) string { return "nec-mc-" + id + ".service" }
 func accountName(id string) string { return "nec-mc-" + id[:24] }
 
 func renderUnit(i model.Instance) []byte {
+	unitExtra := ""
+	restartPolicy := "Restart=no"
+	if i.AutoRestartOnCrash {
+		unitExtra = "StartLimitIntervalSec=300\nStartLimitBurst=3\n"
+		restartPolicy = "Restart=on-failure\nRestartSec=10s"
+	}
 	return []byte(fmt.Sprintf(`[Unit]
 Description=New Empire Minecraft instance %s
 After=network.target
-
+%s
 [Service]
 Type=simple
 User=%s
@@ -385,7 +391,7 @@ KillSignal=SIGTERM
 KillMode=control-group
 TimeoutStopSec=120s
 SendSIGKILL=no
-Restart=no
+%s
 UMask=0007
 NoNewPrivileges=yes
 CapabilityBoundingSet=
@@ -418,5 +424,5 @@ StandardError=journal
 
 [Install]
 WantedBy=multi-user.target
-`, i.ID, accountName(i.ID), accountName(i.ID), i.Root, controlPath, i.ID, i.JavaPath, i.MemoryMB, i.Jar, i.Root, i.MemoryMB+1024))
+`, i.ID, unitExtra, accountName(i.ID), accountName(i.ID), i.Root, controlPath, i.ID, i.JavaPath, i.MemoryMB, i.Jar, restartPolicy, i.Root, i.MemoryMB+1024))
 }

@@ -1,0 +1,15 @@
+# Example Caddy reverse proxy for New Empire Server Control.
+# Replace panel.example.com with your domain and configure /etc/new-empire-control/config.json:
+#   "public_url": "https://panel.example.com"
+#   "secure_cookies": true
+# Keep "listen": "127.0.0.1:8080" so the Go HTTP listener remains loopback-only.
+
+panel.example.com {
+	encode gzip
+
+	reverse_proxy 127.0.0.1:8080 {
+		flush_interval -1
+		header_up Host {host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+}

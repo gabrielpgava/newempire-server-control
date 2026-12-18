@@ -1,0 +1,9 @@
+# Implementation review — Automated hosting readiness
+
+2026-12-17 · **Approved with owner-recorded quality-gate exception**
+
+- Per-instance `auto_start` and `auto_restart_on_crash` fields live on `model.Instance` (`instances.data` JSON, keeping SQLite `SchemaVersion = 3`), are configurable at creation (`POST /instances`) and via `PUT /instances/{id}/recovery-policy` (admin-only, stopped-only), and are rendered/enforced inside `internal/servicehelper` (`renderUnit`, `dispatchInstanceOperation`, `persistProvisionedManifestAt`) and `web/src/pages/{NewInstance,Settings}.tsx`.
+- `verifyStartupLogs` in `internal/api/runtime_jobs.go` inspects 100 recent runtime log lines after `awaitReady` succeeds, redacts `RCONSecret`, fails into the existing `completeRuntimeStart(..., false)` rollback path on fatal signatures or log-read errors, and records a redacted tail on success.
+- `deploy/sudoers/new-empire-control`, `deploy/install.py`, `deploy/bootstrap.py`, and `install.sh` align `backup-capture` permissions and exact loopback output; Caddy and Nginx templates live under `deploy/reverse-proxy/` and are documented in `docs/operator-runbook.md`.
+- `scripts/check.{py,sh}`, `scripts/check_test.py`, `scripts/release.py`, `scripts/release_test.py`, `scripts/release/main{.go,_test.go}`, and `scripts/test-sandbox.sh` are restored and aligned with `database.SchemaVersion` (`3`) and `scripts/tests/` / `scripts/governance-audit.sh`.
+- Verified via `make test` (114 Vitest tests, 18 script governance tests, 51 deploy tests with 3 root-only macOS skips, all Go race suites), `make release-test` (40 release/check Python tests + Go `scripts/release`), `GOOS=linux go test -c -o /dev/null ./internal/servicehelper`, `make build`, `make security`, and `scripts/governance-audit.sh`. Pre-existing CRAP/duplication/mutation baselines carry an explicit owner-approved exception deferred to `quality-gates-remediation`.

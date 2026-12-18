@@ -68,7 +68,7 @@ describe('instance creation', () => {
     await user.click(screen.getByRole('button', { name: 'Create Fabric server' }))
     expect(created).toBeUndefined()
     await user.click(screen.getByRole('button', { name: 'Create instance' }))
-    await waitFor(() => expect(created).toMatchObject({ mode: 'create', name: 'Test survival', eula: true, minecraft_version: 'test-game', installer_version: 'test-installer' }))
+    await waitFor(() => expect(created).toMatchObject({ mode: 'create', name: 'Test survival', eula: true, auto_start: true, auto_restart_on_crash: true, minecraft_version: 'test-game', installer_version: 'test-installer' }))
     expect(await screen.findByText('Job queued')).toBeVisible()
     expect(screen.queryByText('Instance created.')).not.toBeInTheDocument()
   })

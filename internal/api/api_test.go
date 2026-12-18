@@ -40,6 +40,8 @@ type fakeRuntime struct {
 	failStart  bool
 	commandErr error
 	commands   []string
+	logs       []model.LogLine
+	logsErr    error
 }
 
 func (f *fakeRuntime) Status(context.Context, model.Instance) (model.RuntimeStatus, error) {
@@ -75,6 +77,14 @@ func (f *fakeRuntime) Restart(ctx context.Context, i model.Instance) error {
 	return f.Start(ctx, i)
 }
 func (f *fakeRuntime) Logs(context.Context, model.Instance, int) ([]model.LogLine, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.logsErr != nil {
+		return nil, f.logsErr
+	}
+	if f.logs != nil {
+		return append([]model.LogLine(nil), f.logs...), nil
+	}
 	return []model.LogLine{{Time: time.Now(), Message: "fixture dummy-rcon-secret"}}, nil
 }
 func (f *fakeRuntime) Command(_ context.Context, i model.Instance, command string) (string, error) {

@@ -214,6 +214,7 @@ class InstallationAccessTests(unittest.TestCase):
         output = self.report()
         self.assertIn("Dashboard URL: https://panel.example.test", output)
         self.assertIn("127.0.0.1:8080", output)
+        self.assertNotIn("http://localhost:8080", output)
         self.assertIn("192.168.1.20", output)
         self.assertIn("fd12::20", output)
         self.assertIn("not dashboard listeners", output)
@@ -450,6 +451,12 @@ class InstallerMainTests(unittest.TestCase):
         install.assert_called_once()
         access_report.assert_called_once()
         self.assertLess(output.index("Installed signed release"), output.index("First-owner setup code:"))
+        self.assertNotIn("install-service", output)
+
+    def test_sudoers_allows_backup_capture_operation(self):
+        policy = (HERE / "sudoers/new-empire-control").read_text()
+        self.assertIn("backup-capture", policy)
+        self.assertRegex("backup-capture " + "a" * 32, r"^(start|stop|restart|status|prepare|reconfigure|backup-capture) [0-9a-f]{32}$")
 
     def test_install_failure_does_not_report_setup_code_or_success(self):
         failure = installer.subprocess.CalledProcessError(1, ["systemctl", "enable", "--now"])

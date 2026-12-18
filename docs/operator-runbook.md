@@ -4,7 +4,11 @@ This runbook covers the installed Linux/systemd panel. Minecraft lifecycle behav
 
 ## Network access
 
-The panel's HTTP listener is loopback-only. Do not set `NEC_LISTEN` to a wildcard or LAN address: the application does not terminate TLS. For remote browser access, use an SSH tunnel or a same-host HTTPS reverse proxy to `127.0.0.1:8080`. The configured `public_url` must match the browser-facing origin; HTTPS enables secure session cookies. The installer also prints `localhost` as an alias on fresh installs even though the default origin is `127.0.0.1`; use the printed **Dashboard URL** exactly because origin/CSRF checks are exact.
+The panel's HTTP listener is loopback-only. Do not set `NEC_LISTEN` to a wildcard or LAN address: the application does not terminate TLS. For remote browser access, use an SSH tunnel or a same-host HTTPS reverse proxy to `127.0.0.1:8080` (examples are provided in [deploy/reverse-proxy/Caddyfile.example](../deploy/reverse-proxy/Caddyfile.example) and [deploy/reverse-proxy/nginx.conf.example](../deploy/reverse-proxy/nginx.conf.example)). When exposing behind HTTPS, set `public_url` in `/etc/new-empire-control/config.json` to your exact HTTPS origin and set `"secure_cookies": true`, then restart `new-empire-control.service`. Origin/CSRF checks are exact.
+
+## Host firewall and Minecraft ports
+
+Each instance configures its own `nftables` ingress drop rule for its RCON port (`iifname != "lo" tcp dport <rcon_port> drop`) before startup. Open only the configured Minecraft game TCP port (default `25565`) in your host/cloud firewall (`ufw`/`nftables`) for players; never expose `8080` or instance RCON ports publicly.
 
 First-owner setup uses a protected one-time token in the panel data directory. Read it locally from an interactive terminal and enter it in the setup page. Do not paste the token into logs, tickets, or screenshots. The installer omits it from non-interactive output.
 
@@ -43,6 +47,10 @@ Use the Jobs page to inspect a durable job's last step, result, and recovery sta
 For online backup-save recovery and restore previews, follow [Job and transaction recovery](job-recovery-operations.md). Restore confirmation must use the exact `preview_hash` from the latest preview. A verified archive is not proof that a restore has been rehearsed.
 
 For instance measurements and notifications, see [Administration overview](admin-dashboard-operations.md). Missing systemd counters or runtime samples are reported as unavailable rather than as measured zero.
+
+## Instance boot and crash recovery
+
+Instances support per-instance `auto_start` (enables the unit on explicit `start` and disables it on explicit `stop`, so intentionally stopped instances remain off across host reboots) and `auto_restart_on_crash` (`Restart=on-failure`, `RestartSec=10s`, bounded by `StartLimitBurst=3` in `300s`). Update these flags in the instance **Settings** page while the instance is stopped.
 
 ## Evidence and deployment limits
 
