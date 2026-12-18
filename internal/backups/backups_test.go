@@ -373,3 +373,46 @@ func TestRecoveryAfterInterruptedRenameAndHiddenStageInjection(t *testing.T) {
 		t.Fatalf("interrupted original lost: %q %v", data, err)
 	}
 }
+
+func TestCommitRestoreSupportsStagingWorkspaceAndRejectsUnsafePrefixes(t *testing.T) {
+	ctx := context.Background()
+	parent, storage := rootFixture(t), rootFixture(t)
+	source := sourceFixture(t, parent)
+	b, err := Create(ctx, source, storage, ZIP, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = source.WriteFile("world/level.dat", []byte("modified world"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err = parent.Mkdir(".nesc-staging", 0700); err != nil {
+		t.Fatal(err)
+	}
+	staging, err := parent.OpenRoot(".nesc-staging")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer staging.Close()
+	stage, err := StageRestore(ctx, storage, b.ID, staging, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = CommitRestore(ctx, parent, "server", "other/"+stage.Name); !errors.Is(err, files.ErrUnsafePath) {
+		t.Fatalf("expected unsafe prefix error, got %v", err)
+	}
+	result, err := CommitRestore(ctx, parent, "server", ".nesc-staging/"+stage.Name)
+	if err != nil || !result.Installed {
+		t.Fatalf("staged workspace restore failed: %+v %v", result, err)
+	}
+	restored, err := parent.ReadFile("server/world/level.dat")
+	if err != nil || string(restored) != "original world" {
+		t.Fatalf("unexpected restored data: %q %v", restored, err)
+	}
+	retained, err := parent.ReadFile(result.Recovery + "/world/level.dat")
+	if err != nil || string(retained) != "modified world" {
+		t.Fatalf("original tree not retained in parent: %q %v", retained, err)
+	}
+	if _, err = parent.Stat(result.Journal); err != nil {
+		t.Fatalf("journal absent in parent: %v", err)
+	}
+}

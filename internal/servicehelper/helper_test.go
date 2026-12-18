@@ -34,14 +34,14 @@ func testInstance() model.Instance {
 
 func TestRequestValidation(t *testing.T) {
 	for _, args := range [][]string{
-		{"start", testID}, {"stop", testID}, {"restart", testID}, {"status", testID}, {"logs", testID}, {"logs", testID, "1000"}, {"panel-update"}, {"protect", testID}, {"provision"}, {"reconfigure", testID}, {"prepare", testID},
+		{"start", testID}, {"stop", testID}, {"restart", testID}, {"status", testID}, {"logs", testID}, {"logs", testID, "1000"}, {"panel-update"}, {"protect", testID}, {"provision"}, {"reconfigure", testID}, {"prepare", testID}, {"backup-capture", testID}, {"restore-commit", testID, testID},
 	} {
 		if _, err := parseRequest(args); err != nil {
 			t.Errorf("valid args %q: %v", args, err)
 		}
 	}
 	for _, args := range [][]string{
-		nil, {"start"}, {"start", "../../etc/passwd"}, {"start", strings.ToUpper(testID)}, {"start", testID, "/bin/sh"}, {"restart", testID, "--force"}, {"logs", testID, "0"}, {"logs", testID, "1001"}, {"logs", testID, "+5"}, {"logs", testID, "05"}, {"logs", testID, "2", "more"}, {"panel-update", testID}, {"provision", testID}, {"/bin/sh", testID},
+		nil, {"start"}, {"start", "../../etc/passwd"}, {"start", strings.ToUpper(testID)}, {"start", testID, "/bin/sh"}, {"restart", testID, "--force"}, {"logs", testID, "0"}, {"logs", testID, "1001"}, {"logs", testID, "+5"}, {"logs", testID, "05"}, {"logs", testID, "2", "more"}, {"panel-update", testID}, {"provision", testID}, {"restore-commit", testID}, {"restore-commit", testID, "not-hex"}, {"restore-commit", testID, testID, "extra"}, {"/bin/sh", testID},
 	} {
 		if _, err := parseRequest(args); err == nil {
 			t.Errorf("accepted unsafe args %q", args)

@@ -263,10 +263,14 @@ func runRuntimePlatform(ctx context.Context, p policy, req request, stdin io.Rea
 	}
 	defer journal.Close()
 	return runAuditedRuntime(req, journal, func() error {
-		if req.op == "backup-capture" {
+		switch req.op {
+		case "backup-capture":
 			return launchBackupCapture(ctx, p, req.id, stdin, stdout)
+		case "restore-commit":
+			return launchRestoreCommit(ctx, p, processRunner{}, req.id, req.stageID, stdout)
+		default:
+			return runRuntimeOperation(ctx, p, req, stdout, processRunner{})
 		}
-		return runRuntimeOperation(ctx, p, req, stdout, processRunner{})
 	})
 }
 

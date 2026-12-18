@@ -228,6 +228,11 @@ func (a *App) recoveryRoot(i model.Instance) (*os.Root, error) {
 	}
 	defer parent.Close()
 	name := ".nesc-recovery-" + i.ID
+	if root, openErr := parent.OpenRoot(name); openErr == nil {
+		return root, nil
+	} else if !errors.Is(openErr, fs.ErrNotExist) {
+		return nil, openErr
+	}
 	if err := parent.Mkdir(name, 0700); err != nil && !errors.Is(err, fs.ErrExist) {
 		return nil, err
 	}
@@ -806,25 +811,30 @@ func (a *App) registerImportJobs() {
 			return nil, err
 		}
 		defer parent.Close()
+		stageParent, stagePrefix, closeStage, err := a.openRestoreStaging(parent)
+		if err != nil {
+			return nil, err
+		}
+		defer closeStage()
 		storage, err := a.backupRoot(i.ID)
 		if err != nil {
 			return nil, err
 		}
 		defer storage.Close()
-		stage, err := backups.StageRestore(ctx, storage, backup.ID, parent, nil)
+		stage, err := backups.StageRestore(ctx, storage, backup.ID, stageParent, nil)
 		if err != nil {
 			return nil, err
 		}
-		data, err := parent.OpenRoot(stage.Name)
+		data, err := stageParent.OpenRoot(stage.Name)
 		if err != nil {
 			return nil, err
 		}
 		defer data.Close()
 		incomingName := ".nesc-incoming-" + model.NewID()
-		if err := parent.Mkdir(incomingName, 0700); err != nil {
+		if err := stageParent.Mkdir(incomingName, 0700); err != nil {
 			return nil, err
 		}
-		incoming, err := parent.OpenRoot(incomingName)
+		incoming, err := stageParent.OpenRoot(incomingName)
 		if err != nil {
 			return nil, err
 		}
@@ -839,8 +849,12 @@ func (a *App) registerImportJobs() {
 		if err := copyTree(ctx, incoming, data, true); err != nil {
 			return nil, err
 		}
-		if err := writeManifest(ctx, parent, path.Dir(stage.Name), data); err != nil {
+		if err := writeManifest(ctx, stageParent, path.Dir(stage.Name), data); err != nil {
 			return nil, err
+		}
+		stageRel := stage.Name
+		if stagePrefix != "" {
+			stageRel = path.Join(stagePrefix, stage.Name)
 		}
 		if err := t.Progress(ctx, 85, "Staged import validated; committing with retained recovery data"); err != nil {
 			return nil, err
@@ -851,7 +865,7 @@ func (a *App) registerImportJobs() {
 		if err := t.CommitBarrier(ctx); err != nil {
 			return nil, err
 		}
-		result, err := backups.CommitRestore(ctx, parent, target, stage.Name)
+		result, err := a.commitRestore(ctx, i, parent, target, stageRel)
 		return result, err
 	})
 }

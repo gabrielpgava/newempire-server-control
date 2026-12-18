@@ -52,9 +52,10 @@ type manifest struct {
 }
 
 type request struct {
-	op    string
-	id    string
-	lines int
+	op      string
+	id      string
+	stageID string
+	lines   int
 }
 
 func parseRequest(args []string) (request, error) {
@@ -81,6 +82,11 @@ func validateRequestArguments(r *request, args []string) error {
 		if len(args) != 2 {
 			return errors.New("operation does not accept additional arguments")
 		}
+	case "restore-commit":
+		if len(args) != 3 || !model.ValidID(args[2]) {
+			return errors.New("restore-commit requires a 32-character lowercase hexadecimal stage ID")
+		}
+		r.stageID = args[2]
 	case "logs":
 		return parseLogLineCount(r, args)
 	default:

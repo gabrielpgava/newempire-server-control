@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/gabrielpgava/newempire-server-control/internal/auth"
+	"github.com/gabrielpgava/newempire-server-control/internal/backups"
 	"github.com/gabrielpgava/newempire-server-control/internal/model"
 )
 
@@ -231,5 +232,111 @@ func TestRestorePreviewAndRestoreSucceedWithUnreadableInstanceFile(t *testing.T)
 	})
 	if restoreJob.State != "succeeded" {
 		t.Fatalf("restore failed with unreadable instance file before prepare: %+v", restoreJob)
+	}
+}
+
+func TestRestoreStagesInWorkspaceWhenParentIsReadOnly(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("requires unprivileged user so 0555 parent blocks direct parent writes")
+	}
+	h := newHarness(t, fixtureContent(t))
+	parentDir := filepath.Dir(h.instance.Root)
+	stagingDir := filepath.Join(parentDir, ".nesc-staging")
+	if err := os.Mkdir(stagingDir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(parentDir, 0755) })
+
+	createBackupJob := h.queue(t, "/instances/"+h.instance.ID+"/backups", map[string]any{"online": false, "note": "workspace restore"})
+	if createBackupJob.State != "succeeded" {
+		t.Fatalf("backup creation failed: %+v", createBackupJob)
+	}
+	backupsList := decodeResponse[[]struct {
+		ID string `json:"id"`
+	}](t, h.request(t, http.MethodGet, "/instances/"+h.instance.ID+"/backups", nil, &h.session, false), http.StatusOK)
+	if len(backupsList) == 0 {
+		t.Fatal("expected created backup")
+	}
+	backupID := backupsList[0].ID
+
+	preview := decodeResponse[struct {
+		PreviewHash string `json:"preview_hash"`
+	}](t, h.request(t, http.MethodGet, "/instances/"+h.instance.ID+"/backups/"+backupID+"/preview", nil, &h.session, false), http.StatusOK)
+
+	if err := os.Chmod(parentDir, 0555); err != nil {
+		t.Fatal(err)
+	}
+	var committedStage string
+	h.app.CommitRestore = func(ctx context.Context, inst model.Instance, stageRel string) (backups.RestoreResult, error) {
+		committedStage = stageRel
+		if err := os.Chmod(parentDir, 0755); err != nil {
+			return backups.RestoreResult{}, err
+		}
+		defer func() { _ = os.Chmod(parentDir, 0555) }()
+		parent, target, err := h.app.Instances.OpenParent(inst.Root)
+		if err != nil {
+			return backups.RestoreResult{}, err
+		}
+		defer parent.Close()
+		return backups.CommitRestore(ctx, parent, target, stageRel)
+	}
+
+	restoreJob := h.queue(t, "/instances/"+h.instance.ID+"/backups/"+backupID+"/restore", map[string]any{
+		"confirm":      true,
+		"preview_hash": preview.PreviewHash,
+	})
+	if restoreJob.State != "succeeded" {
+		t.Fatalf("restore failed with read-only parent: %+v", restoreJob)
+	}
+	if !strings.HasPrefix(committedStage, ".nesc-staging/.nesc-restore-") {
+		t.Fatalf("expected stage inside .nesc-staging, got %q", committedStage)
+	}
+}
+
+func TestFileTrashAndRecoverWorkWhenParentIsReadOnly(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("requires unprivileged user so 0555 parent blocks direct parent writes")
+	}
+	h := newHarness(t, fixtureContent(t))
+	parentDir := filepath.Dir(h.instance.Root)
+	recoveryDir := filepath.Join(parentDir, ".nesc-recovery-"+h.instance.ID)
+	if err := os.Mkdir(recoveryDir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(parentDir, 0755) })
+
+	if err := os.WriteFile(filepath.Join(h.instance.Root, "notes.txt"), []byte("keep me"), 0660); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(parentDir, 0555); err != nil {
+		t.Fatal(err)
+	}
+
+	trashJob := h.queue(t, "/instances/"+h.instance.ID+"/files", map[string]any{
+		"operation": "trash",
+		"path":      "notes.txt",
+		"confirm":   true,
+	})
+	if trashJob.State != "succeeded" {
+		t.Fatalf("trash failed with read-only parent: %+v", trashJob)
+	}
+	var trashed struct {
+		Token string `json:"token"`
+	}
+	if err := json.Unmarshal(trashJob.Result, &trashed); err != nil || trashed.Token == "" {
+		t.Fatalf("missing trash recovery token: %s (%v)", trashJob.Result, err)
+	}
+
+	recoverJob := h.queue(t, "/instances/"+h.instance.ID+"/files", map[string]any{
+		"operation": "recover",
+		"token":     trashed.Token,
+		"confirm":   true,
+	})
+	if recoverJob.State != "succeeded" {
+		t.Fatalf("recover failed with read-only parent: %+v", recoverJob)
+	}
+	data, err := os.ReadFile(filepath.Join(h.instance.Root, "notes.txt"))
+	if err != nil || string(data) != "keep me" {
+		t.Fatalf("recovered file mismatch: %q %v", data, err)
 	}
 }

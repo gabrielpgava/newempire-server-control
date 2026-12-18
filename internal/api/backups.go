@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -9,6 +10,10 @@ import (
 	"io/fs"
 	"net/http"
 	"os"
+	"os/exec"
+	"path"
+	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -627,34 +632,43 @@ func (a *App) registerBackupJobs() {
 		if err := t.Progress(ctx, 70, "Extracting and validating restore data in same-filesystem staging"); err != nil {
 			return nil, err
 		}
-		stage, err := backups.StageRestore(ctx, storage, body.BackupID, parent, nil)
+		stageParent, stagePrefix, closeStage, err := a.openRestoreStaging(parent)
+		if err != nil {
+			return nil, err
+		}
+		defer closeStage()
+		stage, err := backups.StageRestore(ctx, storage, body.BackupID, stageParent, nil)
 		if err != nil {
 			return nil, err
 		}
 		if manifest.Selection.Selective() {
-			stage, err = mergeSelectiveRestore(ctx, parent, currentRoot, stage, current)
+			stage, err = mergeSelectiveRestore(ctx, stageParent, currentRoot, stage, current)
 			if err != nil {
 				return nil, fmt.Errorf("could not stage the selected restore paths: %w", err)
 			}
 			restoredInstance = i
 		}
 		if manifest.Selection.Covers("server.properties") {
-			stage, err = preserveRestoreRuntimeProperties(ctx, parent, stage, i)
+			stage, err = preserveRestoreRuntimeProperties(ctx, stageParent, stage, i)
 			if err != nil {
 				return nil, fmt.Errorf("could not preserve the active server and RCON configuration: %w", err)
 			}
 		}
+		stageRel := stage.Name
+		if stagePrefix != "" {
+			stageRel = path.Join(stagePrefix, stage.Name)
+		}
 		if err := a.assertStopped(ctx, i); err != nil {
 			return nil, err
 		}
-		recovery := restoreRecovery{BackupID: body.BackupID, PreRestoreBackupID: before.ID, Previous: i, Restored: restoredInstance, Stage: stage.Name, ExpectedManifestHash: manifestHash(stage.Manifest)}
+		recovery := restoreRecovery{BackupID: body.BackupID, PreRestoreBackupID: before.ID, Previous: i, Restored: restoredInstance, Stage: stageRel, ExpectedManifestHash: manifestHash(stage.Manifest)}
 		if err := a.saveSetting(ctx, "restore-pending:"+i.ID, recovery); err != nil {
 			return nil, err
 		}
 		if err := t.CommitBarrier(ctx); err != nil {
 			return nil, err
 		}
-		restored, restoreErr := backups.CommitRestore(ctx, parent, target, stage.Name)
+		restored, restoreErr := a.commitRestore(ctx, i, parent, target, stageRel)
 		recovery.Restore = restored
 		saveErr := a.saveSetting(context.WithoutCancel(ctx), "restore-pending:"+i.ID, recovery)
 		result := map[string]any{"restore": restored, "pre_restore_backup_id": before.ID, "state": "offline", "note": "Minecraft remains stopped so you can review restored runtime/content before starting."}
@@ -676,4 +690,76 @@ func backupExtension(b backups.Backup) string {
 		return ""
 	}
 	return "." + string(b.Format)
+}
+
+func (a *App) openRestoreStaging(parent *os.Root) (*os.Root, string, func(), error) {
+	staging, err := parent.OpenRoot(".nesc-staging")
+	if err == nil {
+		return staging, ".nesc-staging", func() { _ = staging.Close() }, nil
+	}
+	if errors.Is(err, fs.ErrNotExist) {
+		return parent, "", func() {}, nil
+	}
+	return nil, "", nil, err
+}
+
+type boundedRestoreOutput struct {
+	limit int
+	buf   bytes.Buffer
+}
+
+func (b *boundedRestoreOutput) Write(p []byte) (int, error) {
+	if b.buf.Len()+len(p) > b.limit {
+		return 0, files.ErrTooLarge
+	}
+	return b.buf.Write(p)
+}
+
+func parseStagedRestoreID(stageRel string) (string, bool) {
+	if path.Base(stageRel) != "data" {
+		return "", false
+	}
+	outer := path.Dir(stageRel)
+	const prefix = ".nesc-staging/.nesc-restore-"
+	if !strings.HasPrefix(outer, prefix) {
+		return "", false
+	}
+	id := strings.TrimPrefix(outer, prefix)
+	if !model.ValidID(id) {
+		return "", false
+	}
+	return id, true
+}
+
+func (a *App) commitRestore(ctx context.Context, i model.Instance, parent *os.Root, target, stageRel string) (backups.RestoreResult, error) {
+	if a.CommitRestore != nil {
+		return a.CommitRestore(ctx, i, stageRel)
+	}
+	if runtime.GOOS == "linux" && !i.Adopted && filepath.IsAbs(a.Config.RuntimeHelper) && a.Provision == nil {
+		stageID, ok := parseStagedRestoreID(stageRel)
+		if !ok {
+			return backups.RestoreResult{}, files.ErrUnsafePath
+		}
+		execCtx, cancel := context.WithTimeout(ctx, 10*time.Minute)
+		defer cancel()
+		cmd := exec.CommandContext(execCtx, "/usr/bin/sudo", "-n", a.Config.RuntimeHelper, "restore-commit", i.ID, stageID)
+		cmd.Env = []string{"PATH=/usr/sbin:/usr/bin:/sbin:/bin", "LANG=C"}
+		stdout := &boundedRestoreOutput{limit: 16 << 10}
+		cmd.Stdout = stdout
+		err := cmd.Run()
+		var result backups.RestoreResult
+		raw := strings.TrimSpace(stdout.buf.String())
+		var decodeErr error
+		if raw != "" {
+			decodeErr = json.Unmarshal([]byte(raw), &result)
+		}
+		if err != nil {
+			return result, fmt.Errorf("restricted restore commit failed: %w", errors.Join(err, decodeErr))
+		}
+		if decodeErr != nil || !result.Installed {
+			return result, fmt.Errorf("restricted restore commit returned an invalid result: %w", decodeErr)
+		}
+		return result, nil
+	}
+	return backups.CommitRestore(ctx, parent, target, stageRel)
 }

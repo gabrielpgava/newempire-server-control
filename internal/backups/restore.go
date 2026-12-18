@@ -103,14 +103,23 @@ func directory(root *os.Root, name string) (fs.FileInfo, error) {
 	return info, nil
 }
 
+func stageOuter(stage string) (string, bool) {
+	if path.Base(stage) != "data" {
+		return "", false
+	}
+	outer := path.Dir(stage)
+	leaf := strings.TrimPrefix(outer, ".nesc-staging/")
+	if strings.Contains(leaf, "/") || !strings.HasPrefix(leaf, ".nesc-restore-") || !model.ValidID(strings.TrimPrefix(leaf, ".nesc-restore-")) {
+		return "", false
+	}
+	return outer, true
+}
+
 // CommitRestore does not delete any original data. Persist the result even on
 // error; a prepared journal is written and synced before the first rename.
 func CommitRestore(ctx context.Context, parent *os.Root, target, stage string) (RestoreResult, error) {
-	if !strings.HasPrefix(stage, ".nesc-restore-") || path.Base(stage) != "data" || strings.Count(stage, "/") != 1 {
-		return RestoreResult{}, files.ErrUnsafePath
-	}
-	outer := path.Dir(stage)
-	if !model.ValidID(strings.TrimPrefix(outer, ".nesc-restore-")) {
+	outer, ok := stageOuter(stage)
+	if !ok {
 		return RestoreResult{}, files.ErrUnsafePath
 	}
 	r, err := parent.OpenRoot(outer)
