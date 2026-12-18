@@ -188,7 +188,7 @@ func (a *App) previewBackup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer currentRoot.Close()
-	current, err := treeManifest(ctx, currentRoot, "")
+	current, err := treeStatManifest(ctx, currentRoot, "")
 	if err != nil {
 		fail(w, http.StatusServiceUnavailable, errors.New("could not inspect current instance data for the restore preview"))
 		return
@@ -592,7 +592,7 @@ func (a *App) registerBackupJobs() {
 			return nil, err
 		}
 		defer currentRoot.Close()
-		current, err := treeManifest(ctx, currentRoot, "")
+		current, err := treeStatManifest(ctx, currentRoot, "")
 		if err != nil {
 			return nil, err
 		}
@@ -610,7 +610,7 @@ func (a *App) registerBackupJobs() {
 		if err != nil {
 			return nil, err
 		}
-		current, err = treeManifest(ctx, currentRoot, "")
+		current, err = treeStatManifest(ctx, currentRoot, "")
 		if err != nil {
 			return nil, err
 		}

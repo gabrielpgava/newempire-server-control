@@ -587,6 +587,34 @@ func treeManifest(ctx context.Context, root *os.Root, id string) (backups.Manife
 	})
 	return m, err
 }
+
+func treeStatManifest(ctx context.Context, root *os.Root, id string) (backups.Manifest, error) {
+	m := backups.Manifest{Version: 1, ID: id, CreatedAt: time.Now().UTC(), Entries: []importer.Entry{}}
+	err := files.Walk(ctx, root, ".", func(name string, info fs.FileInfo) error {
+		if name == "." {
+			return nil
+		}
+		if len(m.Entries) >= 100000 {
+			return files.ErrTooLarge
+		}
+		e := importer.Entry{Path: name, Directory: info.IsDir()}
+		if !info.IsDir() {
+			size := info.Size()
+			if size < 0 || size > 32<<30 {
+				return files.ErrTooLarge
+			}
+			e.Size = size
+			m.Bytes += size
+			if m.Bytes > 128<<30 {
+				return files.ErrTooLarge
+			}
+		}
+		m.Entries = append(m.Entries, e)
+		return nil
+	})
+	return m, err
+}
+
 func manifestHash(m backups.Manifest) string {
 	raw, _ := json.Marshal(m.Entries)
 	h := sha256.Sum256(raw)
