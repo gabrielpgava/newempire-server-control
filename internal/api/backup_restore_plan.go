@@ -124,7 +124,7 @@ func (a *App) PreviewBackupRestore(ctx context.Context, storage *os.Root, instan
 		return nil, err
 	}
 	defer currentRoot.Close()
-	current, err := treeManifest(ctx, currentRoot, "")
+	current, err := treeStatManifest(ctx, currentRoot, "")
 	if err != nil {
 		return nil, err
 	}

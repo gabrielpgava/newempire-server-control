@@ -191,3 +191,45 @@ func TestRunningRuntimeUpdateVerifiesStartupLogsAndRedactsSecrets(t *testing.T) 
 
 	_ = auth.Token()
 }
+
+func TestRestorePreviewAndRestoreSucceedWithUnreadableInstanceFile(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("requires unprivileged user so 0000 file mode blocks OpenRegular")
+	}
+	h := newHarness(t, fixtureContent(t))
+	levelDat := filepath.Join(h.instance.Root, "world", "level.dat")
+	t.Cleanup(func() { _ = os.Chmod(levelDat, 0660) })
+
+	createBackupJob := h.queue(t, "/instances/"+h.instance.ID+"/backups", map[string]any{"online": false, "note": "before chmod"})
+	if createBackupJob.State != "succeeded" {
+		t.Fatalf("backup creation failed: %+v", createBackupJob)
+	}
+	backupsList := decodeResponse[[]struct {
+		ID string `json:"id"`
+	}](t, h.request(t, http.MethodGet, "/instances/"+h.instance.ID+"/backups", nil, &h.session, false), http.StatusOK)
+	if len(backupsList) == 0 {
+		t.Fatal("expected created backup")
+	}
+	backupID := backupsList[0].ID
+
+	if err := os.Chmod(levelDat, 0000); err != nil {
+		t.Fatal(err)
+	}
+	preview := decodeResponse[struct {
+		PreviewHash string `json:"preview_hash"`
+	}](t, h.request(t, http.MethodGet, "/instances/"+h.instance.ID+"/backups/"+backupID+"/preview", nil, &h.session, false), http.StatusOK)
+	if len(preview.PreviewHash) != 64 {
+		t.Fatalf("expected 64-char preview_hash, got %q", preview.PreviewHash)
+	}
+
+	h.app.Prepare = func(_ context.Context, _ model.Instance) error {
+		return os.Chmod(levelDat, 0660)
+	}
+	restoreJob := h.queue(t, "/instances/"+h.instance.ID+"/backups/"+backupID+"/restore", map[string]any{
+		"confirm":      true,
+		"preview_hash": preview.PreviewHash,
+	})
+	if restoreJob.State != "succeeded" {
+		t.Fatalf("restore failed with unreadable instance file before prepare: %+v", restoreJob)
+	}
+}
