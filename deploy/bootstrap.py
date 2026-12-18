@@ -13,7 +13,7 @@ import sys
 import tempfile
 import time
 
-SOURCE_COMMIT = "21e0cc3fce8e5ce09d98710be234498b87f3fc0b"
+SOURCE_COMMIT = "17ce2591c5f49fa79b9ef373648eb1ddcdf6cbc2"
 FILES = {
     "install.py": "49688d44c6a86daa2f77857b623b357bbba6d13655238f21a55b20d89485e446",
     "install.sh": "e9171efef22e7dc941a4cf866161cc549a0bd4b0035352fd3e24bb74ab2f6467",
