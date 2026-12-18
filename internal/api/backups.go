@@ -5,11 +5,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"net/http"
 	"os"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/gabrielpgava/newempire-server-control/internal/backups"
@@ -86,6 +88,11 @@ type backupRequest struct {
 	OwnerID   string            `json:"owner_id,omitempty"`
 	ProfileID string            `json:"profile_id,omitempty"`
 	Selection backups.Selection `json:"selection,omitempty"`
+}
+
+type backupJobRequest struct {
+	backupRequest
+	Scheduled bool `json:"scheduled"`
 }
 
 func (a *App) createBackup(w http.ResponseWriter, r *http.Request) {
@@ -266,6 +273,14 @@ func (a *App) safetyBackup(ctx context.Context, t *jobs.Task, i model.Instance, 
 	return a.createLocalBackup(ctx, t, i, note, backups.ZIP, backups.Selection{})
 }
 func (a *App) createLocalBackup(ctx context.Context, t *jobs.Task, i model.Instance, note string, format backups.Format, selection backups.Selection) (backups.Backup, error) {
+	b, err := a.captureLocalBackup(ctx, t, i, format, selection)
+	if err != nil {
+		return b, err
+	}
+	return b, a.saveBackupMetadata(ctx, i, b, note)
+}
+
+func (a *App) captureLocalBackup(ctx context.Context, t *jobs.Task, i model.Instance, format backups.Format, selection backups.Selection) (backups.Backup, error) {
 	root, err := a.Instances.OpenRoot(i.Root)
 	if err != nil {
 		return backups.Backup{}, err
@@ -317,21 +332,42 @@ func (a *App) createLocalBackup(ctx context.Context, t *jobs.Task, i model.Insta
 			cancel()
 		}
 	}
-	b, err := backups.CreateSelected(backupCtx, root, storage, format, selection, progress)
+	return backups.CreateSelected(backupCtx, root, storage, format, selection, progress)
+}
+
+func (a *App) saveBackupMetadata(ctx context.Context, i model.Instance, b backups.Backup, note string) error {
+	storage, err := a.backupRoot(i.ID)
 	if err != nil {
-		return b, err
+		return err
 	}
+	defer storage.Close()
 	if err := a.saveSetting(ctx, "backup-note:"+i.ID+":"+b.ID, note); err != nil {
-		return b, fmt.Errorf("backup is verified locally but its note could not be saved: %w", err)
+		return fmt.Errorf("backup is verified locally but its note could not be saved: %w", err)
 	}
 	metadata, err := json.Marshal(i)
 	if err != nil {
-		return b, err
+		return err
 	}
 	if err := files.WriteText(ctx, storage, b.ID+".instance.json", string(metadata), 1<<20); err != nil {
-		return b, fmt.Errorf("archive is verified but portable instance metadata could not be saved: %w", err)
+		return fmt.Errorf("archive is verified but portable instance metadata could not be saved: %w", err)
 	}
-	return b, nil
+	return nil
+}
+
+type onlineBackupSource interface {
+	CaptureBackup(context.Context, model.Instance, backups.Selection, func(io.Reader) error) error
+}
+
+func (a *App) captureOnlineBackup(ctx context.Context, source onlineBackupSource, i model.Instance, format backups.Format, selection backups.Selection, resume func() error) (backups.Backup, error) {
+	storage, err := a.backupRoot(i.ID)
+	if err != nil {
+		return backups.Backup{}, err
+	}
+	defer storage.Close()
+	return backups.CreateCaptured(ctx, storage, format, selection, nil, func(consume func(io.Reader) error) error {
+		err := source.CaptureBackup(ctx, i, selection, consume)
+		return errors.Join(err, resume())
+	})
 }
 func (a *App) registerBackupJobs() {
 	a.Jobs.Register("backup_offline", 0, func(ctx context.Context, t *jobs.Task, raw json.RawMessage) (any, error) {
@@ -352,9 +388,18 @@ func (a *App) registerBackupJobs() {
 		return map[string]any{"backup": b, "state": "offline"}, err
 	})
 	a.Jobs.Register("backup", 0, func(ctx context.Context, t *jobs.Task, raw json.RawMessage) (result any, err error) {
-		var body backupRequest
+		var body backupJobRequest
 		if err := json.Unmarshal(raw, &body); err != nil {
 			return nil, err
+		}
+		if body.Scheduled {
+			defer func() {
+				if err != nil {
+					alertCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+					defer cancel()
+					a.notify(alertCtx, "backup_failed", t.Job.InstanceID, t.Job.ID)
+				}
+			}()
 		}
 		i, err := a.Instances.Get(ctx, t.Job.InstanceID)
 		if err != nil {
@@ -371,33 +416,41 @@ func (a *App) registerBackupJobs() {
 			return nil, err
 		}
 		wasRunning := status.PID > 0 || status.Ready
+		if body.Scheduled {
+			body.Online = status.Ready
+			if !body.Online && (wasRunning || (status.State != "offline" && status.State != "crashed")) {
+				return nil, errors.New("scheduled backup requires a stopped Minecraft server or a ready server with authenticated RCON; Minecraft was not stopped")
+			}
+		}
+		resumeSaving := func() error { return nil }
 		if body.Online {
 			if !status.Ready {
 				return nil, errors.New("online backup requires a ready Minecraft server with authenticated RCON")
 			}
-			recovery := backupSaveRecoveryRecord{BackupJobID: t.Job.ID, OwnerID: body.OwnerID, StartedAt: time.Now().Unix()}
+			recovery := backupSaveRecoveryRecord{BackupJobID: t.Job.ID, OwnerID: body.OwnerID, StartedAt: time.Now().Unix(), NoAutomaticStop: body.Scheduled}
 			if err := a.saveSetting(ctx, backupSaveRecoveryKey(i.ID), recovery); err != nil {
 				return nil, fmt.Errorf("persist Minecraft save recovery state before save-off: %w", err)
 			}
-			defer func() {
+			resumeSaving = sync.OnceValue(func() error {
 				cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
 				defer cancel()
-				method, recoveryErr := a.restoreOnlineBackupSaving(cleanup, i)
+				method, recoveryErr := a.restoreOnlineBackupSaving(cleanup, i, !recovery.NoAutomaticStop)
 				if recoveryErr != nil {
-					err = errors.Join(err, fmt.Errorf("Minecraft save recovery remains pending; retry it from Backups: %w", recoveryErr))
 					a.notify(cleanup, "job_failed", i.ID, t.Job.ID)
-					return
+					return fmt.Errorf("Minecraft save recovery remains pending; retry it from Backups: %w", recoveryErr)
 				}
 				if clearErr := a.clearBackupSaveRecovery(cleanup, i.ID, recovery.BackupJobID); clearErr != nil {
-					err = errors.Join(err, fmt.Errorf("Minecraft saving is safe but its recovery marker remains: %w", clearErr))
 					a.notify(cleanup, "job_failed", i.ID, t.Job.ID)
-					return
+					return fmt.Errorf("Minecraft saving is safe but its recovery marker remains: %w", clearErr)
 				}
 				if method == "server-stopped-after-save-on-failure" {
-					err = errors.Join(err, errors.New("Minecraft was stopped after saving could not be re-enabled; review status before starting it"))
+					return errors.New("Minecraft was stopped after saving could not be re-enabled; review status before starting it")
 				}
-				if err == nil {
-					a.notify(cleanup, "backup_succeeded", i.ID, t.Job.ID)
+				return nil
+			})
+			defer func() {
+				if resumeErr := resumeSaving(); !errors.Is(err, resumeErr) {
+					err = errors.Join(err, resumeErr)
 				}
 			}()
 			if _, err := a.runtimeCommand(ctx, i, "save-off"); err != nil {
@@ -433,9 +486,22 @@ func (a *App) registerBackupJobs() {
 		if body.Format == "tar.zst" {
 			format = backups.TARZSTD
 		}
-		b, err := a.createLocalBackup(ctx, t, i, body.Note, format, body.Selection)
+		var b backups.Backup
+		if source, captures := a.Runtime.(onlineBackupSource); body.Online && !i.Adopted && captures {
+			b, err = a.captureOnlineBackup(ctx, source, i, format, body.Selection, resumeSaving)
+		} else {
+			b, err = a.captureLocalBackup(ctx, t, i, format, body.Selection)
+		}
+		if resumeErr := resumeSaving(); resumeErr != nil && !errors.Is(err, resumeErr) {
+			err = errors.Join(err, resumeErr)
+		}
+		if err == nil {
+			err = a.saveBackupMetadata(ctx, i, b, body.Note)
+		}
 		if err != nil {
-			a.notify(ctx, "backup_failed", i.ID, t.Job.ID)
+			if !body.Scheduled {
+				a.notify(ctx, "backup_failed", i.ID, t.Job.ID)
+			}
 			return nil, err
 		}
 		remote, remoteErr := a.replicateBackup(ctx, i.ID, b)
@@ -444,7 +510,7 @@ func (a *App) registerBackupJobs() {
 			a.notify(ctx, "offsite_failed", i.ID, t.Job.ID)
 			return result, fmt.Errorf("local backup %s is verified; offsite replication failed: %w", b.ID, remoteErr)
 		}
-		if !body.Online && !wasRunning {
+		if body.Online || !wasRunning {
 			a.notify(ctx, "backup_succeeded", i.ID, t.Job.ID)
 		}
 		return result, nil

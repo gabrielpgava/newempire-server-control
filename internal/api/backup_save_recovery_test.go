@@ -60,6 +60,63 @@ func TestOnlineBackupPersistsRecoveryMarkerWhenSaveOnCannotBeAcknowledged(t *tes
 	}
 }
 
+func TestScheduledBackupSaveRecoveryDoesNotStopMinecraftAutomatically(t *testing.T) {
+	h := newHarness(t, nil)
+	old := h.app
+	old.Wait()
+	h.runtime.ready = true
+	rt := &backupSaveRecoveryRuntime{fakeRuntime: h.runtime, saveOnErr: errors.New("controlled save-on failure")}
+	begin := func() {
+		h.app = New(old.Config, old.DB, old.Vault, rt, old.Version, nil)
+		if err := h.app.Start(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(h.app.Wait)
+		h.handler = h.app.Router()
+	}
+	assertPendingWithoutStop := func() {
+		t.Helper()
+		record, pending, err := h.app.backupSaveRecoveryState(t.Context(), h.instance.ID)
+		if err != nil || !pending || !record.NoAutomaticStop {
+			t.Fatalf("expected non-disruptive save recovery fence: %+v, %v", record, err)
+		}
+		h.runtime.mu.Lock()
+		defer h.runtime.mu.Unlock()
+		if slices.Contains(h.runtime.commands, "stop") {
+			t.Fatalf("automatic recovery sent stop: %v", h.runtime.commands)
+		}
+	}
+
+	begin()
+	job, err := h.app.Jobs.Enqueue(t.Context(), h.instance.ID, "backup", map[string]bool{"scheduled": true}, "", -10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if outcome := h.wait(t, job.ID); outcome.State != "failed" || !strings.Contains(outcome.Error, "save recovery remains pending") {
+		t.Fatalf("expected actionable scheduled failure, got %+v", outcome)
+	}
+	assertPendingWithoutStop()
+	h.app.Wait()
+
+	begin()
+	reconcile := decodeResponse[backupSaveRecoveryView](t, h.request(t, http.MethodGet, "/instances/"+h.instance.ID+"/backups/save-recovery", nil, &h.session, false), http.StatusOK)
+	// The automatic job may have already failed by the time the API reads it.
+	if reconcile.RecoveryJobID == "" {
+		if err := h.app.DB.QueryRowContext(t.Context(), "SELECT id FROM jobs WHERE instance_id=? AND kind=?", h.instance.ID, backupSaveRecoveryKind).Scan(&reconcile.RecoveryJobID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if outcome := h.wait(t, reconcile.RecoveryJobID); outcome.State != "failed" {
+		t.Fatalf("automatic recovery should fail without stopping Minecraft: %+v", outcome)
+	}
+	assertPendingWithoutStop()
+	confirmed := h.queue(t, "/instances/"+h.instance.ID+"/backups/recover-save", map[string]bool{"confirm": true})
+	mustSucceed(t, confirmed)
+	if _, pending, err := h.app.backupSaveRecoveryState(t.Context(), h.instance.ID); err != nil || pending {
+		t.Fatalf("confirmed recovery did not clear the fence: pending=%v err=%v", pending, err)
+	}
+}
+
 func TestPanelRestartReconcilesInterruptedOnlineBackupSaving(t *testing.T) {
 	h := newHarness(t, nil)
 	original := h.app

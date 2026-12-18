@@ -12,6 +12,8 @@ Content and runtime transactions retain their recovery receipts until the result
 
 An online backup temporarily suspends Minecraft saving. If the panel cannot confirm `save-on`, it preserves a recovery marker and exposes **Online backup recovery** on the Backups page. Other mutations for that instance remain blocked until the recovery job re-enables saving or confirms Minecraft is stopped; independent instances remain available.
 
+Scheduled backups run online on a ready server, offline only on a confirmed stopped server, and fail if neither mode is safe. Neither the scheduled backup nor its automatic save recovery stops the server. If automatic recovery fails, check the failed job promptly: saving may still be disabled even while players remain connected. Confirmed recovery by an administrator can stop Minecraft if RCON cannot re-enable saving.
+
 1. Open the recovery job linked from the Backups page and review its step and result.
 2. If automatic recovery is still pending, an administrator can use **Recover Minecraft saving** to retry it explicitly.
 3. If RCON cannot confirm saving and the service cannot be stopped, keep the instance blocked and review the diagnostics before retrying. Do not start another online backup or mutate the instance.

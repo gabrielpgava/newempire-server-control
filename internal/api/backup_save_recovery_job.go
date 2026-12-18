@@ -11,7 +11,7 @@ import (
 	"github.com/gabrielpgava/newempire-server-control/internal/model"
 )
 
-func (a *App) restoreOnlineBackupSaving(ctx context.Context, instance model.Instance) (string, error) {
+func (a *App) restoreOnlineBackupSaving(ctx context.Context, instance model.Instance, allowStop bool) (string, error) {
 	status, err := a.runtimeStatus(ctx, instance)
 	if err != nil {
 		return "", err
@@ -19,18 +19,20 @@ func (a *App) restoreOnlineBackupSaving(ctx context.Context, instance model.Inst
 	if status.PID == 0 && (status.State == "offline" || status.State == "crashed") {
 		return "server-stopped", nil
 	}
-	if _, err := a.runtimeCommand(ctx, instance, "save-on"); err == nil {
+	_, saveErr := a.runtimeCommand(ctx, instance, "save-on")
+	if saveErr == nil {
 		return "save-on", nil
-	} else {
-		saveErr := err
-		if err := a.stopMinecraft(ctx, instance); err != nil {
-			return "", errors.Join(fmt.Errorf("re-enable Minecraft saving: %w", saveErr), fmt.Errorf("stop Minecraft: %w", err))
-		}
-		if err := a.assertStopped(ctx, instance); err != nil {
-			return "", errors.Join(fmt.Errorf("re-enable Minecraft saving: %w", saveErr), err)
-		}
-		return "server-stopped-after-save-on-failure", nil
 	}
+	if !allowStop {
+		return "", fmt.Errorf("re-enable Minecraft saving without stopping the server: %w", saveErr)
+	}
+	if err := a.stopMinecraft(ctx, instance); err != nil {
+		return "", errors.Join(fmt.Errorf("re-enable Minecraft saving: %w", saveErr), fmt.Errorf("stop Minecraft: %w", err))
+	}
+	if err := a.assertStopped(ctx, instance); err != nil {
+		return "", errors.Join(fmt.Errorf("re-enable Minecraft saving: %w", saveErr), err)
+	}
+	return "server-stopped-after-save-on-failure", nil
 }
 
 func (a *App) clearBackupSaveRecovery(ctx context.Context, instanceID, backupJobID string) error {

@@ -16,9 +16,10 @@ import (
 const backupSaveRecoveryKind = "backup_save_reconcile"
 
 type backupSaveRecoveryRecord struct {
-	BackupJobID string `json:"backup_job_id"`
-	OwnerID     string `json:"owner_id,omitempty"`
-	StartedAt   int64  `json:"started_at"`
+	BackupJobID     string `json:"backup_job_id"`
+	OwnerID         string `json:"owner_id,omitempty"`
+	StartedAt       int64  `json:"started_at"`
+	NoAutomaticStop bool   `json:"no_automatic_stop,omitempty"`
 }
 
 type backupSaveRecoveryRequest struct {
@@ -150,6 +151,7 @@ func (a *App) recoverBackupSaving(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	body.OwnerID = session(r).User.ID
+	body.Automatic = false
 	a.enqueue(w, r, instance(r).ID, backupSaveRecoveryKind, body)
 }
 
@@ -182,8 +184,11 @@ func (a *App) runBackupSaveRecoveryJob(ctx context.Context, task *jobs.Task, raw
 	if err := task.CommitBarrier(ctx); err != nil {
 		return nil, err
 	}
-	method, err := a.restoreOnlineBackupSaving(ctx, instance)
+	method, err := a.restoreOnlineBackupSaving(ctx, instance, !request.Automatic || !record.NoAutomaticStop)
 	if err != nil {
+		if request.Automatic && record.NoAutomaticStop {
+			a.notify(ctx, "backup_failed", instance.ID, record.BackupJobID)
+		}
 		return nil, err
 	}
 	actor := request.OwnerID
