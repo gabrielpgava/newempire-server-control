@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"math"
 	"os/exec"
 	"path/filepath"
@@ -17,6 +18,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/gabrielpgava/newempire-server-control/internal/backups"
 	"github.com/gabrielpgava/newempire-server-control/internal/model"
 	"github.com/gabrielpgava/newempire-server-control/internal/rcon"
 )
@@ -47,14 +49,8 @@ func NewSystemd(helper string) *Systemd {
 }
 
 func (s *Systemd) invoke(ctx context.Context, inst model.Instance, action string, extra ...string) ([]byte, error) {
-	if s.platform != "linux" {
-		return nil, ErrUnsupported
-	}
-	if !model.ValidID(inst.ID) {
-		return nil, errors.New("invalid runtime instance ID")
-	}
-	if !filepath.IsAbs(s.helper) || filepath.Clean(s.helper) != s.helper || strings.ContainsAny(s.helper, "\x00\r\n") {
-		return nil, errors.New("runtime helper must be a clean absolute path")
+	if err := s.validateHelper(inst.ID); err != nil {
+		return nil, err
 	}
 	timeout := 2 * time.Minute
 	if action == "status" || action == "logs" {
@@ -68,6 +64,59 @@ func (s *Systemd) invoke(ctx context.Context, inst model.Instance, action string
 		return nil, fmt.Errorf("runtime helper %s failed; check service diagnostics and current status: %w", action, err)
 	}
 	return output, nil
+}
+
+func (s *Systemd) validateHelper(id string) error {
+	if s.platform != "linux" {
+		return ErrUnsupported
+	}
+	if !model.ValidID(id) {
+		return errors.New("invalid runtime instance ID")
+	}
+	if !filepath.IsAbs(s.helper) || filepath.Clean(s.helper) != s.helper || strings.ContainsAny(s.helper, "\x00\r\n") {
+		return errors.New("runtime helper must be a clean absolute path")
+	}
+	return nil
+}
+
+func (s *Systemd) CaptureBackup(ctx context.Context, inst model.Instance, selection backups.Selection, consume func(io.Reader) error) error {
+	if err := s.validateHelper(inst.ID); err != nil {
+		return err
+	}
+	raw, err := json.Marshal(selection)
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Minute)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "/usr/bin/sudo", "-n", s.helper, "backup-capture", inst.ID)
+	cmd.Stdin = bytes.NewReader(raw)
+	cmd.WaitDelay = 5 * time.Second
+	out, err := cmd.StdoutPipe()
+	if err != nil {
+		return err
+	}
+	defer out.Close()
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	stopClose := context.AfterFunc(ctx, func() { _ = out.Close() })
+	defer stopClose()
+	readErr := consume(out)
+	if readErr == nil {
+		var extra [1]byte
+		if n, err := io.ReadFull(out, extra[:]); n != 0 || err != io.EOF {
+			readErr = errors.New("unexpected data after backup capture")
+		}
+	}
+	contextErr := ctx.Err()
+	if readErr != nil {
+		cancel()
+	}
+	if err := cmd.Wait(); err != nil && readErr == nil {
+		return errors.Join(ctx.Err(), errors.New("backup capture helper failed; check privileged runtime diagnostics"))
+	}
+	return errors.Join(contextErr, readErr)
 }
 
 func (s *Systemd) Start(ctx context.Context, inst model.Instance) error {

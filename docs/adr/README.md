@@ -12,7 +12,7 @@ Never reuse an already listed number, even if the work was performed in an isola
 
 ## Next available number
 
-`ADR-0004`
+`ADR-0006`
 
 ## Registered ADRs
 
@@ -21,3 +21,5 @@ Never reuse an already listed number, even if the work was performed in an isola
 | ADR-0001 | [Configure project-wide quality gates](ADR-0001-project-quality-gates.md) | `gui-quality-gates` |
 | ADR-0002 | [Recoverable instance archival](ADR-0002-recoverable-instance-archive.md) | `minecraft-panel-production-readiness` |
 | ADR-0003 | [Durable online backup save recovery](ADR-0003-durable-online-backup-save-recovery.md) | `minecraft-panel-production-readiness` |
+| ADR-0004 | [Do not stop Minecraft during scheduled backup recovery](ADR-0004-scheduled-backup-save-recovery.md) | `non-disruptive-scheduled-backups` |
+| ADR-0005 | [Capture managed online backups as the instance user](ADR-0005-online-backup-instance-identity.md) | `non-disruptive-scheduled-backups` |

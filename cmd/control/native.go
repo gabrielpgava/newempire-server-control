@@ -18,6 +18,9 @@ import (
 func runtimeHelper(args []string) error {
 	return servicehelper.Run(context.Background(), args, os.Stdin, os.Stdout)
 }
+func backupCaptureWorker(args []string) error {
+	return servicehelper.BackupCaptureWorker(args, os.Stdin, os.Stdout)
+}
 func installService(c config.Config, args []string) error {
 	if len(args) == 0 {
 		return servicehelper.InstallService(context.Background(), os.Stdin)

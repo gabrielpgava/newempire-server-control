@@ -76,7 +76,7 @@ func TestRunRuntimePlatformRejectsMissingControlBeforeSyslog(t *testing.T) {
 		t.Fatal(err)
 	}
 	var output bytes.Buffer
-	if err := runRuntimePlatform(context.Background(), testPolicy(), request{op: "panel-update"}, &output); err == nil {
+	if err := runRuntimePlatform(context.Background(), testPolicy(), request{op: "panel-update"}, nil, &output); err == nil {
 		t.Fatal("runtime operation proceeded without the trusted control executable")
 	}
 	if output.Len() != 0 {

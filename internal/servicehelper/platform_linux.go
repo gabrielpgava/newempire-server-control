@@ -246,14 +246,14 @@ func runPlatformWithPolicy(ctx context.Context, p policy, req request, stdin io.
 	if req.op == "provision" || req.op == "reconfigure" {
 		return provisionPlatform(ctx, stdin, req)
 	}
-	return runRuntimePlatform(ctx, p, req, stdout)
+	return runRuntimePlatform(ctx, p, req, stdin, stdout)
 }
 
 type runtimeAuditLogger interface {
 	Notice(string) error
 }
 
-func runRuntimePlatform(ctx context.Context, p policy, req request, stdout io.Writer) (result error) {
+func runRuntimePlatform(ctx context.Context, p policy, req request, stdin io.Reader, stdout io.Writer) (result error) {
 	if err := checkExecutable(controlPath); err != nil {
 		return err
 	}
@@ -263,6 +263,9 @@ func runRuntimePlatform(ctx context.Context, p policy, req request, stdout io.Wr
 	}
 	defer journal.Close()
 	return runAuditedRuntime(req, journal, func() error {
+		if req.op == "backup-capture" {
+			return launchBackupCapture(ctx, p, req.id, stdin, stdout)
+		}
 		return runRuntimeOperation(ctx, p, req, stdout, processRunner{})
 	})
 }

@@ -1,0 +1,2 @@
+# Additive policy for disposable backup-capture acceptance; not installed by bootstrap.
+new-empire-control ALL=(root) NOPASSWD: NOSETENV: /usr/local/libexec/new-empire-runtime ^backup-capture [0-9a-f]{32}$

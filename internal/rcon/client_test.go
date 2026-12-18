@@ -51,13 +51,22 @@ func authenticate(conn net.Conn) (packet, error) {
 func TestExecuteAuthenticatesAndJoinsAllResponsePackets(t *testing.T) {
 	first := strings.Repeat("a", 4095) + "\xe2"
 	second := "\x82\xac" + strings.Repeat("b", 4096)
-	address, done := mockServer(t, func(conn net.Conn) error {
+	client, server := net.Pipe()
+	defer client.Close()
+	defer server.Close()
+	deadline := time.Now().Add(time.Second)
+	_ = client.SetDeadline(deadline)
+	_ = server.SetDeadline(deadline)
+	handle := func(conn net.Conn) error {
 		auth, err := authenticate(conn)
 		if err != nil {
 			return err
 		}
 		command, err := readPacket(conn)
 		if err != nil {
+			return err
+		}
+		if err := writePacket(conn, packet{command.id, 0, first}); err != nil {
 			return err
 		}
 		end, err := readPacket(conn)
@@ -67,14 +76,16 @@ func TestExecuteAuthenticatesAndJoinsAllResponsePackets(t *testing.T) {
 		if command.body != "list" || command.kind != 2 || end.body != "" || end.kind != 2 || end.id == command.id || end.id == auth.id || command.id == auth.id {
 			return errors.New("invalid command boundary")
 		}
-		for _, p := range []packet{{command.id, 0, first}, {command.id, 0, second}, {end.id, 0, "Unknown command"}} {
+		for _, p := range []packet{{command.id, 0, second}, {end.id, 0, "Unknown command"}} {
 			if err := writePacket(oneByteWriter{conn}, p); err != nil {
 				return err
 			}
 		}
 		return nil
-	})
-	output, err := Execute(t.Context(), address, "secret-never-logged", "list")
+	}
+	done := make(chan error, 1)
+	go func() { done <- handle(server) }()
+	output, err := exchange(client, "secret-never-logged", "list")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -130,15 +141,11 @@ func TestExecuteRejectsUnexpectedIDsAndTruncation(t *testing.T) {
 				if err != nil {
 					return err
 				}
-				end, err := readPacket(conn)
-				if err != nil {
-					return err
-				}
 				switch mode {
 				case "command-id":
 					return writePacket(conn, packet{command.id + 100, 0, "untrusted"})
 				case "boundary-before-response":
-					return writePacket(conn, packet{end.id, 0, ""})
+					return writePacket(conn, packet{command.id + 1, 0, ""})
 				case "oversized-response":
 					for i := 0; i < 66; i++ {
 						if err := writePacket(conn, packet{command.id, 0, strings.Repeat("x", 65000)}); err != nil {

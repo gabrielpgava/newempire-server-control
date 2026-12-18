@@ -15,3 +15,7 @@ func runPlatform(context.Context, request, io.Reader, io.Writer) error {
 func installPlatform(context.Context, io.Reader) error {
 	return errors.New("native service registration requires Linux and systemd")
 }
+
+func BackupCaptureWorker([]string, io.Reader, io.Writer) error {
+	return errors.New("instance backup capture requires Linux")
+}

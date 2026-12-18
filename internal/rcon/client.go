@@ -121,11 +121,6 @@ func exchange(conn net.Conn, password, command string) (string, error) {
 	if err := writePacket(conn, packet{commandID, 2, command}); err != nil {
 		return "", fmt.Errorf("write RCON command: %w", err)
 	}
-	// Minecraft replies to an empty command. Its distinct ID marks the end of
-	// all command chunks without treating a timeout as a successful response.
-	if err := writePacket(conn, packet{endID, 2, ""}); err != nil {
-		return "", fmt.Errorf("write RCON response boundary: %w", err)
-	}
 	var result strings.Builder
 	seen := false
 	for i := 0; i < maxPackets; i++ {
@@ -145,7 +140,13 @@ func exchange(conn net.Conn, password, command string) (string, error) {
 		if p.id != commandID || result.Len()+len(p.body) > MaxResponseBytes {
 			return "", ErrProtocol
 		}
-		seen = true
+		if !seen {
+			// Minecraft can drop coalesced requests; probe only after it replies.
+			if err := writePacket(conn, packet{endID, 2, ""}); err != nil {
+				return "", fmt.Errorf("write RCON response boundary: %w", err)
+			}
+			seen = true
+		}
 		result.WriteString(p.body)
 	}
 	return "", errors.New("RCON response exceeds packet limit")

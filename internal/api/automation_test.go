@@ -1,13 +1,88 @@
 package api
 
 import (
+	"context"
+	"errors"
+	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
 	"time"
 
 	"github.com/gabrielpgava/newempire-server-control/internal/model"
 	"github.com/gabrielpgava/newempire-server-control/internal/scheduler"
 )
+
+type scheduledBackupRuntime struct {
+	*fakeRuntime
+	status model.RuntimeStatus
+}
+
+func (r scheduledBackupRuntime) Status(context.Context, model.Instance) (model.RuntimeStatus, error) {
+	return r.status, nil
+}
+
+func (r scheduledBackupRuntime) Start(context.Context, model.Instance) error {
+	return errors.New("scheduled backup attempted to start Minecraft")
+}
+
+func (r scheduledBackupRuntime) Stop(ctx context.Context, i model.Instance) error {
+	_, err := r.Command(ctx, i, "systemd stop")
+	return err
+}
+
+func TestScheduledBackupNeverStopsMinecraft(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		status model.RuntimeStatus
+		state  string
+		saves  []string
+	}{
+		{"ready", model.RuntimeStatus{State: "running", Ready: true, PID: 123}, "succeeded", []string{"save-off", "save-all flush", "save-on"}},
+		{"stopped", model.RuntimeStatus{State: "stopped"}, "succeeded", nil},
+		{"starting", model.RuntimeStatus{State: "running", PID: 123}, "failed", nil},
+		{"unknown", model.RuntimeStatus{State: "unknown"}, "failed", nil},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			h := newHarness(t, nil)
+			h.app.Wait()
+			h.app = New(h.app.Config, h.app.DB, h.app.Vault, scheduledBackupRuntime{h.runtime, test.status}, h.app.Version, nil)
+			h.app.Prepare = func(context.Context, model.Instance) error { return nil }
+			if err := h.app.Start(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(h.app.Wait)
+
+			job, err := h.app.Jobs.Enqueue(t.Context(), h.instance.ID, "backup", map[string]bool{"scheduled": true}, "", -10)
+			if err != nil {
+				t.Fatal(err)
+			}
+			job = h.wait(t, job.ID)
+			if job.State != test.state {
+				t.Fatalf("job state = %s, want %s: %s", job.State, test.state, job.Error)
+			}
+			h.runtime.mu.Lock()
+			commands := slices.Clone(h.runtime.commands)
+			h.runtime.mu.Unlock()
+			if !slices.Equal(commands, test.saves) {
+				t.Fatalf("commands = %v, want %v", commands, test.saves)
+			}
+			if test.state == "failed" {
+				var alerted bool
+				err := h.app.DB.QueryRowContext(t.Context(), "SELECT EXISTS(SELECT 1 FROM notifications WHERE level='backup_failed' AND json_extract(message, '$.job_id')=?)", job.ID).Scan(&alerted)
+				if err != nil || !alerted {
+					t.Fatalf("missing scheduled backup failure alert: %v", err)
+				}
+			}
+		})
+	}
+}
+
+func TestManualBackupCannotSelectScheduledPolicy(t *testing.T) {
+	h := newHarness(t, nil)
+	response := h.request(t, http.MethodPost, "/instances/"+h.instance.ID+"/backups", map[string]bool{"scheduled": true}, &h.session, true)
+	decodeResponse[map[string]string](t, response, http.StatusBadRequest)
+}
 
 func TestDueScheduleCreatesOneDurableJobAndAdvancesItsRun(t *testing.T) {
 	h := newHarness(t, nil)

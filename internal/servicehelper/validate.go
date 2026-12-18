@@ -77,7 +77,7 @@ func parseInstanceRequest(args []string) (request, error) {
 
 func validateRequestArguments(r *request, args []string) error {
 	switch r.op {
-	case "start", "stop", "restart", "status", "protect", "prepare", "reconfigure":
+	case "start", "stop", "restart", "status", "protect", "prepare", "reconfigure", "backup-capture":
 		if len(args) != 2 {
 			return errors.New("operation does not accept additional arguments")
 		}

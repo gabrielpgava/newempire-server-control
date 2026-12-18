@@ -174,14 +174,10 @@ func Create(ctx context.Context, source, storage *os.Root, format Format, progre
 
 // CreateSelected stores only the selected paths and their required parent directories.
 func CreateSelected(ctx context.Context, source, storage *os.Root, format Format, selection Selection, progress files.Progress) (Backup, error) {
-	ext, err := extension(format)
-	if err != nil {
+	if err := files.DisjointRoots(source, storage); err != nil {
 		return Backup{}, err
 	}
-	if err = files.DisjointRoots(source, storage); err != nil {
-		return Backup{}, err
-	}
-	selection, err = normalizeSelection(selection)
+	selection, err := normalizeSelection(selection)
 	if err != nil {
 		return Backup{}, err
 	}
@@ -189,6 +185,38 @@ func CreateSelected(ctx context.Context, source, storage *os.Root, format Format
 		if _, err := files.Check(source, name); err != nil {
 			return Backup{}, fmt.Errorf("included backup path %q is missing or unsafe: %w", name, err)
 		}
+	}
+	return createArchive(ctx, storage, format, selection, progress, func(visit captureEntry) error {
+		return files.Walk(ctx, source, ".", func(name string, info fs.FileInfo) error {
+			if name == "." || !selection.ArchiveEntry(name) {
+				return nil
+			}
+			if info.IsDir() {
+				return visit(name, 0, true, nil)
+			}
+			in, err := files.OpenRegular(source, name)
+			if err != nil {
+				return err
+			}
+			err = visit(name, info.Size(), false, in)
+			after, statErr := in.Stat()
+			if err = errors.Join(err, statErr, in.Close()); err != nil {
+				return err
+			}
+			if after.Size() != info.Size() || !after.ModTime().Equal(info.ModTime()) {
+				return errors.New("source file changed during backup")
+			}
+			return nil
+		})
+	})
+}
+
+type captureEntry func(name string, size int64, directory bool, data io.Reader) error
+
+func createArchive(ctx context.Context, storage *os.Root, format Format, selection Selection, progress files.Progress, walk func(captureEntry) error) (Backup, error) {
+	ext, err := extension(format)
+	if err != nil {
+		return Backup{}, err
 	}
 	b := Backup{ID: model.NewID(), Format: format, CreatedAt: time.Now().UTC()}
 	tmp := ".nesc-backup-" + b.ID
@@ -198,7 +226,7 @@ func CreateSelected(ctx context.Context, source, storage *os.Root, format Format
 	}
 	defer storage.Remove(tmp)
 	hash := sha256.New()
-	out := io.MultiWriter(f, hash)
+	out := &archiveLimit{out: io.MultiWriter(f, hash), remaining: 32 << 30}
 	var completed int64
 	report := func(n int64) {
 		if progress != nil {
@@ -257,38 +285,25 @@ func CreateSelected(ctx context.Context, source, storage *os.Root, format Format
 	included := make(map[string]bool, len(selection.Include))
 	err = add("data", 0, true, nil)
 	if err == nil {
-		err = files.Walk(ctx, source, ".", func(name string, info fs.FileInfo) error {
-			if name == "." || !selection.ArchiveEntry(name) {
-				return nil
-			}
+		err = walk(func(name string, size int64, directory bool, src io.Reader) error {
 			if selection.Covers(name) {
 				included[name] = true
 			}
-			if len(m.Entries) >= 99998 || info.Size() > 32<<30 || (!info.IsDir() && info.Size() > (128<<30)-m.Bytes) {
+			if len(m.Entries) >= 99998 || size < 0 || size > 32<<30 || (!directory && size > (128<<30)-m.Bytes) {
 				return files.ErrTooLarge
 			}
-			e := importer.Entry{Path: name, Directory: info.IsDir()}
-			if info.IsDir() {
+			e := importer.Entry{Path: name, Directory: directory}
+			if directory {
 				if err := add("data/"+name, 0, true, nil); err != nil {
 					return err
 				}
 			} else {
-				in, err := files.OpenRegular(source, name)
-				if err != nil {
-					return err
-				}
 				h := sha256.New()
-				err = add("data/"+name, info.Size(), false, io.TeeReader(in, h))
-				after, statErr := in.Stat()
-				err = errors.Join(err, statErr, in.Close())
-				if err != nil {
+				if err := add("data/"+name, size, false, io.TeeReader(src, h)); err != nil {
 					return err
 				}
-				if after.Size() != info.Size() || !after.ModTime().Equal(info.ModTime()) {
-					return errors.New("source file changed during backup")
-				}
-				e.Size, e.SHA256 = info.Size(), hex.EncodeToString(h.Sum(nil))
-				m.Bytes += info.Size()
+				e.Size, e.SHA256 = size, hex.EncodeToString(h.Sum(nil))
+				m.Bytes += size
 			}
 			m.Entries = append(m.Entries, e)
 			return nil
@@ -330,22 +345,39 @@ func CreateSelected(ctx context.Context, source, storage *os.Root, format Format
 	b.Bytes, b.ArchiveSHA256 = info.Size(), hex.EncodeToString(hash.Sum(nil))
 	mhash := sha256.Sum256(raw)
 	b.ManifestSHA256 = hex.EncodeToString(mhash[:])
-	if err = files.RenameNoReplace(storage, tmp, b.ID+ext); err != nil {
-		return Backup{}, err
-	}
-	archive, err := files.OpenRegular(storage, b.ID+ext)
+	archive, err := storage.OpenFile(tmp, os.O_RDONLY|unix.O_NOFOLLOW, 0)
 	if err != nil {
 		return Backup{}, err
 	}
 	_, verifyErr := verifyArchive(ctx, archive, b, nil)
 	err = errors.Join(verifyErr, archive.Close())
 	if err != nil {
-		return Backup{}, fmt.Errorf("backup verification failed; archive retained as %s%s: %w", b.ID, ext, err)
+		return Backup{}, fmt.Errorf("backup verification failed: %w", err)
+	}
+	if err = ctx.Err(); err != nil {
+		return Backup{}, err
+	}
+	if err = files.RenameNoReplace(storage, tmp, b.ID+ext); err != nil {
+		return Backup{}, err
 	}
 	if err = writeJSON(storage, b.ID+".json", b); err != nil {
 		return Backup{}, fmt.Errorf("archive retained as %s%s without a complete catalog entry: %w", b.ID, ext, err)
 	}
 	return b, nil
+}
+
+type archiveLimit struct {
+	out       io.Writer
+	remaining int64
+}
+
+func (w *archiveLimit) Write(p []byte) (int, error) {
+	if int64(len(p)) > w.remaining {
+		return 0, files.ErrTooLarge
+	}
+	n, err := w.out.Write(p)
+	w.remaining -= int64(n)
+	return n, err
 }
 
 func writeJSON(root *os.Root, name string, value any) error {

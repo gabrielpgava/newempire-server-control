@@ -47,6 +47,9 @@ func run(args []string) error {
 	}
 	command := args[0]
 	args = args[1:]
+	if command == "backup-capture-worker" {
+		return backupCaptureWorker(args)
+	}
 	if command == "help" || command == "--help" || command == "-h" {
 		return help()
 	}
