@@ -139,8 +139,17 @@ func TestProvisionUnderRegistryLockRejectsUnregisteredInstanceBeforeAudit(t *tes
 }
 
 func TestPersistProvisionedManifestWritesFixtureRegistration(t *testing.T) {
-	for _, reconfigure := range []bool{false, true} {
-		t.Run(map[bool]string{false: "register", true: "reconfigure"}[reconfigure], func(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		reconfigure bool
+		autoStart   bool
+		wantArgs    []string
+	}{
+		{name: "register", reconfigure: false, autoStart: false, wantArgs: []string{"daemon-reload"}},
+		{name: "reconfigure-disable", reconfigure: true, autoStart: false, wantArgs: []string{"daemon-reload", "disable " + unitName(testID)}},
+		{name: "reconfigure-autostart", reconfigure: true, autoStart: true, wantArgs: []string{"daemon-reload"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
 			dir := rootOwnedTestDir(t)
 			unitDir := filepath.Join(dir, "systemd")
 			manifestDir := filepath.Join(dir, "instances")
@@ -151,10 +160,11 @@ func TestPersistProvisionedManifestWritesFixtureRegistration(t *testing.T) {
 				t.Fatal(err)
 			}
 			instance := testInstance()
+			instance.AutoStart = tc.autoStart
 			m := manifest{Instance: instance, Device: 1, Inode: 2, UID: 1001, GID: 1002}
 			unitPath := filepath.Join(unitDir, unitName(instance.ID))
 			manifestPath := filepath.Join(manifestDir, instance.ID+".json")
-			if reconfigure {
+			if tc.reconfigure {
 				if err := os.WriteFile(unitPath, []byte("old unit"), 0600); err != nil {
 					t.Fatal(err)
 				}
@@ -165,7 +175,7 @@ func TestPersistProvisionedManifestWritesFixtureRegistration(t *testing.T) {
 
 			r := &fakeRunner{}
 			op := "provision"
-			if reconfigure {
+			if tc.reconfigure {
 				op = "reconfigure"
 			}
 			if err := persistProvisionedManifestAt(context.Background(), r, request{op: op}, m, unitDir, manifestDir); err != nil {
@@ -186,8 +196,13 @@ func TestPersistProvisionedManifestWritesFixtureRegistration(t *testing.T) {
 					t.Fatalf("file %s mode = %v, %v", path, info, err)
 				}
 			}
-			if len(r.calls) != 1 || r.calls[0].path != systemctl || strings.Join(r.calls[0].args, " ") != "daemon-reload" {
-				t.Fatalf("unexpected daemon reload calls: %+v", r.calls)
+			if len(r.calls) != len(tc.wantArgs) {
+				t.Fatalf("unexpected systemctl calls: %+v", r.calls)
+			}
+			for idx, want := range tc.wantArgs {
+				if r.calls[idx].path != systemctl || strings.Join(r.calls[idx].args, " ") != want {
+					t.Fatalf("call %d = %+v, want %q", idx, r.calls[idx], want)
+				}
 			}
 		})
 	}

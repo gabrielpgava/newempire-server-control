@@ -25,7 +25,7 @@ install_control() (
         --output "$work/bootstrap.py" --write-out '%{http_code}' \
         https://raw.githubusercontent.com/gabrielpgava/newempire-server-control/main/deploy/bootstrap.py)"
     [[ "$status" == 200 ]] || { echo "Bootstrap download did not return HTTP 200." >&2; exit 1; }
-    if ! printf '%s  %s\n' 7f61d9d61d082ef98ad05206c2130c7ac8869d36252e5c39b88733ff7598870b "$work/bootstrap.py" | sha256sum --check --status; then
+    if ! printf '%s  %s\n' bd45695e4474b146434c0406c8aa3053776bb4480bf9a586148a60f3a7192464 "$work/bootstrap.py" | sha256sum --check --status; then
         echo "Bootstrap SHA-256 verification failed." >&2
         exit 1
     fi

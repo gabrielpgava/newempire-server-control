@@ -7,7 +7,7 @@ export interface Session { user: User; csrf_token: string }
 export interface Instance {
   id: string; name: string; root: string; java_path: string; jar: string
   minecraft_version: string; loader_version: string; memory_mb: number; port: number
-  rcon_port: number; eula: boolean; adopted: boolean; created_at: string
+  rcon_port: number; eula: boolean; adopted: boolean; auto_start?: boolean; auto_restart_on_crash?: boolean; created_at: string
   archived_at?: string; archive_backup_id?: string
 }
 export interface RuntimeStatus {
@@ -68,7 +68,7 @@ export interface UpdateState {
 export interface CreateInstance {
   name: string; mode: 'create' | 'import' | 'adopt'; minecraft_version: string
   loader_version: string; java_path: string; memory_mb: number; port: number
-  rcon_port: number; eula: boolean; path?: string; upload_id?: string; preview_hash?: string; jar?: string; installer_version?: string; server_root?: string; reservation_id?: string
+  rcon_port: number; eula: boolean; auto_start?: boolean; auto_restart_on_crash?: boolean; path?: string; upload_id?: string; preview_hash?: string; jar?: string; installer_version?: string; server_root?: string; reservation_id?: string
 }
 export type DuplicateInstanceInput = {
   readonly name: string

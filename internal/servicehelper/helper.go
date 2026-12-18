@@ -28,9 +28,27 @@ func dispatch(ctx context.Context, r runner, req request, m manifest) ([]byte, e
 func dispatchInstanceOperation(ctx context.Context, r runner, req request, m manifest) ([]byte, error) {
 	switch req.op {
 	case "protect", "start", "restart":
-		return dispatchProtectedOperation(ctx, r, req, m.Instance)
+		out, err := dispatchProtectedOperation(ctx, r, req, m.Instance)
+		if err != nil {
+			return out, err
+		}
+		if req.op == "start" && m.Instance.AutoStart {
+			if _, enableErr := r.run(ctx, systemctl, nil, "enable", unitName(req.id)); enableErr != nil {
+				return out, enableErr
+			}
+		}
+		return out, nil
 	case "stop":
-		return r.run(ctx, systemctl, nil, "stop", unitName(req.id))
+		out, err := r.run(ctx, systemctl, nil, "stop", unitName(req.id))
+		if err != nil {
+			return out, err
+		}
+		if m.Instance.AutoStart {
+			if _, disableErr := r.run(ctx, systemctl, nil, "disable", unitName(req.id)); disableErr != nil {
+				return out, disableErr
+			}
+		}
+		return out, nil
 	case "status":
 		return dispatchStatus(ctx, r, req.id)
 	case "logs":

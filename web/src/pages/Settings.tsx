@@ -20,6 +20,26 @@ function Properties({ instance, user }: { instance: Instance; user: User }) {
   }}</QueryState></Section>
 }
 
+function RecoveryPolicy({ instance, user }: { instance: Instance; user: User }) {
+  const operation = useOperation<Instance>()
+  const client = useQueryClient()
+  const allowed = canAdmin(user)
+  return <Section title="Boot and crash recovery" description="Stop Minecraft before updating systemd recovery settings. Intentional stops disable boot startup until you start the server again.">
+    {!!operation.error && <ErrorNotice error={operation.error} />}
+    <SubmitForm key={`${instance.id}:${Boolean(instance.auto_start)}:${Boolean(instance.auto_restart_on_crash)}`} onSubmit={async form => {
+      await operation.run(instancePath(instance.id, '/recovery-policy'), { auto_start: form.get('auto_start') === 'on', auto_restart_on_crash: form.get('auto_restart_on_crash') === 'on' }, 'PUT')
+      await client.invalidateQueries({ queryKey: ['/instances'] })
+    }}>
+      <fieldset disabled={!allowed || operation.isPending}>
+        <CheckField name="auto_start" defaultChecked={Boolean(instance.auto_start)}>Start automatically on host boot when running</CheckField>
+        <CheckField name="auto_restart_on_crash" defaultChecked={Boolean(instance.auto_restart_on_crash)}>Restart automatically on unexpected crash (up to 3 times per 5 minutes)</CheckField>
+        {allowed ? <Button type="submit" variant="primary" busy={operation.isPending}><Save size={16} />Save recovery policy</Button> : <ReadOnly admin />}
+      </fieldset>
+    </SubmitForm>
+    {operation.isSuccess && <Notice tone="success">Recovery policy saved.</Notice>}
+  </Section>
+}
+
 function Runtime({ instance, user }: { instance: Instance; user: User }) {
   const [game, setGame] = useState(instance.minecraft_version)
   const [selection, setSelection] = useState<Record<string, string>>()
@@ -143,5 +163,5 @@ export function Settings({ instance, instances, user }: { instance?: Instance; i
   const [tab, setTab] = useState(instance ? 'server' : 'account')
   const tabs = [...(instance ? [{ id: 'server', label: 'Server properties' }, { id: 'runtime', label: 'Fabric & Java' }] : []), ...(canAdmin(user) ? [{ id: 'panel', label: 'Panel' }, { id: 'audit', label: 'Audit' }] : []), ...(user.role === 'owner' ? [{ id: 'users', label: 'Users & access' }] : []), { id: 'account', label: 'Account security' }]
   const active = tabs.some(item => item.id === tab) ? tab : 'account'
-  return <><PageHeading title="Settings" description="Instance configuration, panel preferences, and access controls." /><div className="tabs" aria-label="Settings sections">{tabs.map(item => <Button key={item.id} className={active === item.id ? 'active' : ''} variant="ghost" aria-pressed={active === item.id} onClick={() => setTab(item.id)}>{item.label}</Button>)}</div>{active === 'server' && instance && <Properties instance={instance} user={user} />}{active === 'runtime' && instance && <Runtime instance={instance} user={user} />}{active === 'panel' && canAdmin(user) && <Panel user={user} />}{active === 'users' && user.role === 'owner' && <Users instances={instances} currentUser={user} />}{active === 'audit' && canAdmin(user) && <Audit />}{active === 'account' && <Account user={user} />}</>
+  return <><PageHeading title="Settings" description="Instance configuration, panel preferences, and access controls." /><div className="tabs" aria-label="Settings sections">{tabs.map(item => <Button key={item.id} className={active === item.id ? 'active' : ''} variant="ghost" aria-pressed={active === item.id} onClick={() => setTab(item.id)}>{item.label}</Button>)}</div>{active === 'server' && instance && <><Properties instance={instance} user={user} /><RecoveryPolicy instance={instance} user={user} /></>}{active === 'runtime' && instance && <Runtime instance={instance} user={user} />}{active === 'panel' && canAdmin(user) && <Panel user={user} />}{active === 'users' && user.role === 'owner' && <Users instances={instances} currentUser={user} />}{active === 'audit' && canAdmin(user) && <Audit />}{active === 'account' && <Account user={user} />}</>
 }

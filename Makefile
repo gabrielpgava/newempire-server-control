@@ -49,6 +49,7 @@ release-plan:
 
 release-test:
 	python3 -B -m unittest discover -s scripts/tests -p 'test_*.py'
+	python3 -B -m unittest discover -s scripts -p '*_test.py'
 	go test -race -count=1 ./scripts/release
 
 # This creates no tag/release and never reads a private signing key.

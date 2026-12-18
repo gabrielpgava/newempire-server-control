@@ -314,3 +314,63 @@ func TestOutputBound(t *testing.T) {
 		t.Fatal("output limit not enforced")
 	}
 }
+
+func TestRenderUnitRecoveryPolicy(t *testing.T) {
+	i := testInstance()
+	disabled := string(renderUnit(i))
+	if !strings.Contains(disabled, "Restart=no\n") || strings.Contains(disabled, "Restart=on-failure") {
+		t.Fatalf("unexpected default restart policy: %s", disabled)
+	}
+	i.AutoRestartOnCrash = true
+	enabled := string(renderUnit(i))
+	for _, want := range []string{
+		"StartLimitIntervalSec=300\n",
+		"StartLimitBurst=3\n",
+		"Restart=on-failure\n",
+		"RestartSec=10s\n",
+	} {
+		if !strings.Contains(enabled, want) {
+			t.Fatalf("missing %q in rendered unit:\n%s", want, enabled)
+		}
+	}
+}
+
+func TestDispatchAutoStartEnableDisable(t *testing.T) {
+	makeRunner := func() *fakeRunner {
+		return &fakeRunner{handle: func(c runCall) ([]byte, error) {
+			if c.path == nft && len(c.input) == 0 {
+				return firewallJSON(25575), nil
+			}
+			return nil, nil
+		}}
+	}
+
+	inst := testInstance()
+	inst.AutoStart = true
+
+	r := makeRunner()
+	if _, err := dispatch(context.Background(), r, request{op: "start", id: testID}, manifest{Instance: inst}); err != nil {
+		t.Fatal(err)
+	}
+	last := r.calls[len(r.calls)-1]
+	if last.path != systemctl || strings.Join(last.args, " ") != "enable "+unitName(testID) {
+		t.Fatalf("expected systemctl enable after start, got %+v", r.calls)
+	}
+
+	r = makeRunner()
+	if _, err := dispatch(context.Background(), r, request{op: "stop", id: testID}, manifest{Instance: inst}); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.calls) != 2 || strings.Join(r.calls[0].args, " ") != "stop "+unitName(testID) || strings.Join(r.calls[1].args, " ") != "disable "+unitName(testID) {
+		t.Fatalf("expected systemctl stop then disable, got %+v", r.calls)
+	}
+
+	inst.AutoStart = false
+	r = makeRunner()
+	if _, err := dispatch(context.Background(), r, request{op: "stop", id: testID}, manifest{Instance: inst}); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.calls) != 1 || strings.Join(r.calls[0].args, " ") != "stop "+unitName(testID) {
+		t.Fatalf("unexpected disable when auto_start is false: %+v", r.calls)
+	}
+}

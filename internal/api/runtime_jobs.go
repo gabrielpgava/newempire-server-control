@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/gabrielpgava/newempire-server-control/internal/fabric"
@@ -141,9 +143,17 @@ func (a *App) registerRuntimeJobs() {
 			}
 			return result, jobs.ErrAwaitingVerification
 		}
+		var logSummary map[string]any
 		healthErr := a.Runtime.Start(ctx, updated)
 		if healthErr == nil {
 			_, healthErr = a.awaitReady(ctx, i.ID, 3*time.Minute)
+		}
+		if healthErr == nil {
+			var logErr error
+			logSummary, logErr = a.verifyStartupLogs(ctx, updated)
+			if logErr != nil {
+				healthErr = logErr
+			}
 		}
 		if healthErr != nil {
 			recoveryCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Minute)
@@ -158,6 +168,44 @@ func (a *App) registerRuntimeJobs() {
 			return result, err
 		}
 		result["health"] = "ready"
+		result["startup_logs"] = logSummary
 		return result, nil
 	})
+}
+
+var fatalStartupLogMarkers = []string{
+	"mixinapplyerror",
+	"uncaught exception in thread",
+	"failed to start the minecraft server",
+	"could not execute entrypoint",
+	"encountered an unexpected exception",
+	"incompatible mods found",
+	"crash report saved to",
+}
+
+func (a *App) verifyStartupLogs(ctx context.Context, i model.Instance) (map[string]any, error) {
+	lines, err := a.Runtime.Logs(ctx, i, 100)
+	if err != nil {
+		return nil, fmt.Errorf("failed to verify startup logs after runtime update: %w", err)
+	}
+	messages := make([]string, 0, len(lines))
+	for _, line := range lines {
+		msg := line.Message
+		if i.RCONSecret != "" {
+			msg = strings.ReplaceAll(msg, i.RCONSecret, "[REDACTED]")
+		}
+		messages = append(messages, msg)
+		lower := strings.ToLower(msg)
+		for _, marker := range fatalStartupLogMarkers {
+			if strings.Contains(lower, marker) {
+				return nil, fmt.Errorf("startup log verification detected fatal error: %s", msg)
+			}
+		}
+	}
+	start := max(0, len(messages)-10)
+	return map[string]any{
+		"checked":    true,
+		"line_count": len(messages),
+		"tail":       messages[start:],
+	}, nil
 }

@@ -26,23 +26,25 @@ import (
 )
 
 type createRequest struct {
-	Mode             string `json:"mode"`
-	Name             string `json:"name"`
-	JavaPath         string `json:"java_path"`
-	Jar              string `json:"jar"`
-	MinecraftVersion string `json:"minecraft_version"`
-	LoaderVersion    string `json:"loader_version"`
-	InstallerVersion string `json:"installer_version"`
-	MemoryMB         int    `json:"memory_mb"`
-	Port             int    `json:"port"`
-	RCONPort         int    `json:"rcon_port"`
-	EULA             bool   `json:"eula"`
-	UploadID         string `json:"upload_id"`
-	Path             string `json:"path"`
-	PreviewHash      string `json:"preview_hash"`
-	ServerRoot       string `json:"server_root,omitempty"`
-	ReservationID    string `json:"reservation_id,omitempty"`
-	Owner            string `json:"owner,omitempty"`
+	Mode               string `json:"mode"`
+	Name               string `json:"name"`
+	JavaPath           string `json:"java_path"`
+	Jar                string `json:"jar"`
+	MinecraftVersion   string `json:"minecraft_version"`
+	LoaderVersion      string `json:"loader_version"`
+	InstallerVersion   string `json:"installer_version"`
+	MemoryMB           int    `json:"memory_mb"`
+	Port               int    `json:"port"`
+	RCONPort           int    `json:"rcon_port"`
+	EULA               bool   `json:"eula"`
+	AutoStart          bool   `json:"auto_start,omitempty"`
+	AutoRestartOnCrash bool   `json:"auto_restart_on_crash,omitempty"`
+	UploadID           string `json:"upload_id"`
+	Path               string `json:"path"`
+	PreviewHash        string `json:"preview_hash"`
+	ServerRoot         string `json:"server_root,omitempty"`
+	ReservationID      string `json:"reservation_id,omitempty"`
+	Owner              string `json:"owner,omitempty"`
 }
 
 func (a *App) javaInstallations(w http.ResponseWriter, r *http.Request) {
@@ -203,7 +205,7 @@ func (a *App) adoptionReservation(ctx context.Context, owner, path, hash, id str
 }
 
 func creationInstance(body createRequest, id string, createdAt time.Time) model.Instance {
-	return model.Instance{ID: id, Name: body.Name, Root: body.Path, JavaPath: body.JavaPath, Jar: body.Jar, MinecraftVersion: body.MinecraftVersion, LoaderVersion: body.LoaderVersion, MemoryMB: body.MemoryMB, Port: body.Port, RCONPort: body.RCONPort, EULA: body.EULA, Adopted: body.Mode == "adopt", CreatedAt: createdAt}
+	return model.Instance{ID: id, Name: body.Name, Root: body.Path, JavaPath: body.JavaPath, Jar: body.Jar, MinecraftVersion: body.MinecraftVersion, LoaderVersion: body.LoaderVersion, MemoryMB: body.MemoryMB, Port: body.Port, RCONPort: body.RCONPort, EULA: body.EULA, Adopted: body.Mode == "adopt", AutoStart: body.AutoStart, AutoRestartOnCrash: body.AutoRestartOnCrash, CreatedAt: createdAt}
 }
 
 func (a *App) adoptionInstance(ctx context.Context, body createRequest, id string) (model.Instance, error) {

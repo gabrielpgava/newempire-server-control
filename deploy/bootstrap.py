@@ -15,7 +15,7 @@ import time
 
 SOURCE_COMMIT = "21e0cc3fce8e5ce09d98710be234498b87f3fc0b"
 FILES = {
-    "install.py": "f17f4543e29f7e2359c7bbd96e7ede5b5adc6b76de59e4f151d1a0a6e02d348f",
+    "install.py": "49688d44c6a86daa2f77857b623b357bbba6d13655238f21a55b20d89485e446",
     "install.sh": "e9171efef22e7dc941a4cf866161cc549a0bd4b0035352fd3e24bb74ab2f6467",
     "verify_release.py": "1dbc963f336721a836b56da47c072cfb9cc87f4a59c38ecc77353a37637803fe",
     "release-public-key.pem": "6fa987ba6fa0a98a74529503328df6edd8e3f570cdc07a750215c99afd488081",
@@ -23,7 +23,7 @@ FILES = {
     "new-empire-runtime": "513469445bba1d54c058b94c262db2e58d776ab56a98701fae7ed6e0028a3d96",
     "systemd/new-empire-control.service": "e5c36842d55aae33b841ab91dc589f69cd4a0e9d251e70ad67981f2191020a9d",
     "systemd/new-empire-update.service": "9ff9f54fe1dff3b1c3c29dc67725ad24f6d7de4c038b8f353731e54c0b80a54c",
-    "sudoers/new-empire-control": "d4c1ce3e2c81386de1ad3074524284c4ab9ac5891c42af7d1677059ce0d0b2cd",
+    "sudoers/new-empire-control": "e5961a84557f9ee03ea9e734bd34e2cb6047102f13469374833ea70395ebb6e6",
 }
 HOST = "raw.githubusercontent.com"
 LIMIT = 65536

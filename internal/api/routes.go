@@ -107,6 +107,7 @@ func (a *App) Router() http.Handler {
 				r.With(a.require("admin")).Put("/mods/policy", a.saveModPolicy)
 				r.With(a.require("admin")).Post("/runtime/plan", a.planRuntime)
 				r.With(a.require("admin")).Post("/runtime/apply", a.applyRuntime)
+				r.With(a.require("admin")).Put("/recovery-policy", a.updateRecoveryPolicy)
 			})
 		})
 	})
